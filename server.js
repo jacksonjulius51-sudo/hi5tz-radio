@@ -120,4 +120,46 @@ app.delete("/api/tracks/:id", requireAdmin, (req, res) => {
   res.json({ ok: true });
 });
 app.use("/music", express.static(MUSIC_DIR, { acceptRanges: true }));
+
+const NEWS_FILE = path.join(__dirname, "storage", "news.json");
+const SHOWS_FILE = path.join(__dirname, "storage", "shows.json");
+const SETTINGS_FILE = path.join(__dirname, "storage", "settings.json");
+for (const [f, initial] of [[NEWS_FILE, "[]"], [SHOWS_FILE, "[]"], [SETTINGS_FILE, JSON.stringify({ autoDj: true })]]) {
+  if (!fs.existsSync(f)) fs.writeFileSync(f, initial);
+}
+const readJson = f => JSON.parse(fs.readFileSync(f, "utf8"));
+const writeJson = (f, value) => fs.writeFileSync(f, JSON.stringify(value, null, 2));
+app.get("/api/news", (req, res) => res.json(readJson(NEWS_FILE)));
+app.get("/api/shows", (req, res) => res.json(readJson(SHOWS_FILE)));
+app.get("/api/settings", (req, res) => res.json({ ...readJson(SETTINGS_FILE), liveStreamConfigured: !!process.env.LIVE_STREAM_URL }));
+app.put("/api/settings", requireAdmin, (req, res) => {
+  const current = readJson(SETTINGS_FILE);
+  if (typeof req.body.autoDj === "boolean") current.autoDj = req.body.autoDj;
+  writeJson(SETTINGS_FILE, current);
+  res.json({ ok: true, ...current });
+});
+app.post("/api/news", requireAdmin, (req, res) => {
+  const title = String(req.body.title || "").trim().slice(0, 120);
+  const body = String(req.body.body || "").trim().slice(0, 3000);
+  if (!title || !body) return res.status(400).json({ error: "Enter a headline and news text." });
+  const items = readJson(NEWS_FILE);
+  const item = { id: Date.now().toString(), title, body, createdAt: new Date().toISOString() };
+  items.unshift(item); writeJson(NEWS_FILE, items.slice(0, 100)); res.json({ ok: true, item });
+});
+app.delete("/api/news/:id", requireAdmin, (req, res) => {
+  writeJson(NEWS_FILE, readJson(NEWS_FILE).filter(x => x.id !== req.params.id)); res.json({ ok: true });
+});
+app.post("/api/shows", requireAdmin, (req, res) => {
+  const title = String(req.body.title || "").trim().slice(0, 120);
+  const time = String(req.body.time || "").trim().slice(0, 100);
+  const description = String(req.body.description || "").trim().slice(0, 1000);
+  if (!title) return res.status(400).json({ error: "Enter a programme name." });
+  const items = readJson(SHOWS_FILE);
+  const item = { id: Date.now().toString(), title, time, description };
+  items.push(item); writeJson(SHOWS_FILE, items); res.json({ ok: true, item });
+});
+app.delete("/api/shows/:id", requireAdmin, (req, res) => {
+  writeJson(SHOWS_FILE, readJson(SHOWS_FILE).filter(x => x.id !== req.params.id)); res.json({ ok: true });
+});
+
 app.listen(PORT, () => console.log(`HI5TZ Radio running at http://localhost:${PORT}`));

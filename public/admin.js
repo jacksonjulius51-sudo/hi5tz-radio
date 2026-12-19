@@ -31,8 +31,9 @@ const renderWorldMap = countries => {
   if(!audienceMap){
     mapElement.innerHTML="";
     audienceMap=L.map(mapElement,{scrollWheelZoom:false,minZoom:2}).setView([15,10],2);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{
-      maxZoom:8,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",{
+      maxZoom:19,
+      attribution:'Tiles &copy; Esri — Sources: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
     }).addTo(audienceMap);
   }
   if(audienceMap.listenerLayer) audienceMap.removeLayer(audienceMap.listenerLayer);

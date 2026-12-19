@@ -53,7 +53,7 @@ function speakStationId() {
 }
 function renderContent(news, shows) {
   const newsBox = document.querySelector("#news-items"), showBox = document.querySelector("#show-items");
-  if (newsBox) newsBox.innerHTML = (news || []).map(n => `<article><span>${new Date(n.createdAt).toLocaleDateString()}</span><h3>${safeText(n.title)}</h3><p>${safeText(n.body)}</p></article>`).join("") || '<p class="hint">No news posted yet.</p>';
+  if (newsBox) newsBox.innerHTML = (news || []).map(n => `<article><span>${new Date(n.createdAt).toLocaleDateString()}</span><h3>${safeText(n.title)}</h3><p>${safeText(n.body)}</p>${n.imageUrl && n.imageUrl.startsWith("/media/") ? `<img class="news-image" src="${safeText(n.imageUrl)}" alt="${safeText(n.title)}" loading="lazy">` : ""}${n.videoUrl && n.videoUrl.startsWith("/media/") ? `<video class="news-video" src="${safeText(n.videoUrl)}" controls preload="metadata"></video>` : ""}</article>`).join("") || '<p class="hint">No news posted yet.</p>';
   if (showBox) showBox.innerHTML = (shows || []).map((s,i) => `<article><span>${String(i+1).padStart(2,"0")} / ${safeText(s.time || "PROGRAMME")}</span><h3>${safeText(s.title)}</h3><p>${safeText(s.description)}</p></article>`).join("") || '<p class="hint">Programme schedule coming soon.</p>';
 }
 async function load() {

@@ -31,8 +31,8 @@ const renderWorldMap = countries => {
   if(!audienceMap){
     mapElement.innerHTML="";
     audienceMap=L.map(mapElement,{scrollWheelZoom:false,minZoom:2}).setView([15,10],2);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
-      maxZoom:8,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",{
+      maxZoom:8,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
     }).addTo(audienceMap);
   }
   if(audienceMap.listenerLayer) audienceMap.removeLayer(audienceMap.listenerLayer);
@@ -42,11 +42,15 @@ const renderWorldMap = countries => {
   Object.entries(countries||{}).forEach(([code,count])=>{
     if(!locations[code] || !(count>0)) return;
     const [lat,lon]=locations[code], name=names.of(code)||code;
-    const marker=L.circleMarker([lat,lon],{
-      radius:Math.min(18,6+Math.sqrt(count)*1.8),
-      color:"#fff4ce",weight:2,fillColor:"#d79e22",fillOpacity:.9
+    const marker=L.marker([lat,lon],{
+      icon:L.divIcon({
+        className:"listener-map-marker",
+        html:'<span class="listener-map-count">'+Number(count).toLocaleString()+'</span>',
+        iconSize:[Math.max(34,Math.min(62,28+String(count).length*8)),30],
+        iconAnchor:[Math.max(17,Math.min(31,14+String(count).length*4)),15]
+      })
     }).bindPopup("<strong>"+esc(name)+"</strong><br>"+Number(count).toLocaleString()+" recorded visits");
-    marker.bindTooltip(name+" · "+count,{direction:"top"});
+    marker.bindTooltip(name+" · "+Number(count).toLocaleString()+" visits",{direction:"top"});
     marker.addTo(layer);mapped++;
   });
   layer.addTo(audienceMap);audienceMap.listenerLayer=layer;

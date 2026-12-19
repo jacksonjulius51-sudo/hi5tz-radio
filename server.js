@@ -330,7 +330,126 @@ app.post("/api/news/media", requireAdmin, (req, res) => {
   });
 });
 app.use("/media", express.static(MEDIA_DIR, { acceptRanges: true }));
-app.get("/api/news", (req, res) => res.json(readJson(NEWS_FILE)));
+
+// External Kiswahili news feeds. The server discovers RSS/Atom links from each
+// publisher page and only stores headlines, short descriptions and source links.
+const NEWS_FEED_SOURCES = [
+  { id: "bbc", name: "BBC Swahili", page: "https://www.bbc.com/swahili" },
+  { id: "voa", name: "VOA Swahili", page: "https://www.voaswahili.com/rssfeeds" },
+  { id: "dw", name: "DW Kiswahili", page: "https://www.dw.com/sw/" },
+  { id: "trt", name: "TRT Kiswahili", page: "https://www.trt.net.tr/kiswahili" },
+  { id: "nhk", name: "NHK WORLD-JAPAN Kiswahili", page: "https://www3.nhk.or.jp/nhkworld/sw/" }
+];
+let syndicatedNews = [];
+let newsFeedStatus = NEWS_FEED_SOURCES.map(s => ({ id:s.id, name:s.name, status:"Waiting for first refresh", count:0 }));
+let newsRefreshPromise = null;
+const decodeXml = value => String(value || "")
+  .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+  .replace(/<[^>]*>/g, " ")
+  .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+  .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'")
+  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+  .replace(/\s+/g, " ").trim();
+const tagValue = (xml, tag) => {
+  const escaped = tag.replace(/[.*+?^\${}()|[\]\\]/g, "\\app.get("/api/news", (req, res) => res.json(readJson(NEWS_FILE)));");
+  const match = xml.match(new RegExp("<(?:[\\w.-]+:)?"+escaped+"(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w.-]+:)?"+escaped+"\\s*>", "i"));
+  return match ? decodeXml(match[1]) : "";
+};
+function parseSyndication(xml, source) {
+  const entries = xml.match(/<(?:item|entry)\b[\s\S]*?<\/(?:item|entry)>/gi) || [];
+  return entries.map(entry => {
+    const title = tagValue(entry, "title");
+    const description = tagValue(entry, "description") || tagValue(entry, "summary") || tagValue(entry, "content");
+    let link = tagValue(entry, "link");
+    if (!link) {
+      const atomLink = entry.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*>/i);
+      if (atomLink) link = atomLink[1];
+    }
+    const published = tagValue(entry, "pubDate") || tagValue(entry, "published") || tagValue(entry, "updated") || tagValue(entry, "date");
+    try { const u = new URL(link); if (!/^https?:$/.test(u.protocol)) return null; link = u.href; } catch { return null; }
+    if (!title) return null;
+    return {
+      id: source.id + ":" + Buffer.from(link).toString("base64url").slice(0, 48),
+      title: title.slice(0, 220),
+      body: description.slice(0, 420),
+      createdAt: Number.isNaN(Date.parse(published)) ? new Date().toISOString() : new Date(published).toISOString(),
+      sourceName: source.name, sourceUrl: link, external: true
+    };
+  }).filter(Boolean).slice(0, 20);
+}
+async function fetchText(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(url, {
+      signal: controller.signal,
+      headers: { "User-Agent": "HI5TZ-Radio-NewsReader/1.0", "Accept": "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.9, */*;q=0.5" }
+    });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    return { text: await response.text(), url: response.url };
+  } finally { clearTimeout(timer); }
+}
+async function discoverFeed(source) {
+  const page = await fetchText(source.page);
+  const candidates = [];
+  const alternate = /<link\b(?=[^>]*\brel=["'][^"']*alternate[^"']*["'])(?=[^>]*\btype=["'][^"']*(?:rss|atom|xml)[^"']*["'])[^>]*>/gi;
+  for (const match of page.text.matchAll(alternate)) {
+    const href = match[0].match(/\bhref=["']([^"']+)["']/i);
+    if (href) candidates.push(new URL(href[1], page.url).href);
+  }
+  if (source.id === "voa") {
+    const anchors = /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+    for (const match of page.text.matchAll(anchors)) {
+      const label = decodeXml(match[2]);
+      if (/^rss$|subscribe/i.test(label)) candidates.push(new URL(match[1], page.url).href);
+    }
+  }
+  const unique = [...new Set(candidates)].filter(url => {
+    try { const u = new URL(url); return /^https?:$/.test(u.protocol); } catch { return false; }
+  });
+  for (const url of unique) {
+    try {
+      const result = await fetchText(url);
+      if (/<(?:rss|feed|rdf:RDF)\b/i.test(result.text.slice(0, 5000))) return { url, xml: result.text };
+    } catch {}
+  }
+  throw new Error("No readable public RSS/Atom feed was discovered on the publisher page.");
+}
+async function refreshExternalNews() {
+  if (newsRefreshPromise) return newsRefreshPromise;
+  newsRefreshPromise = (async () => {
+    const results = await Promise.all(NEWS_FEED_SOURCES.map(async source => {
+      try {
+        const feed = await discoverFeed(source);
+        const items = parseSyndication(feed.xml, source);
+        if (!items.length) throw new Error("Feed returned no readable headlines.");
+        return { source, items, status: { id:source.id, name:source.name, status:"Connected", count:items.length, feedUrl:feed.url, checkedAt:new Date().toISOString() } };
+      } catch (error) {
+        return { source, items:[], status:{ id:source.id, name:source.name, status:"Feed unavailable: " + String(error.message || error).slice(0,150), count:0, checkedAt:new Date().toISOString() } };
+      }
+    }));
+    const byId = new Map();
+    for (const result of results) {
+      newsFeedStatus = newsFeedStatus.filter(s => s.id !== result.source.id).concat(result.status);
+      for (const item of result.items) byId.set(item.sourceUrl, item);
+    }
+    syndicatedNews = [...byId.values()].sort((a,b) => Date.parse(b.createdAt)-Date.parse(a.createdAt)).slice(0,80);
+    return { items:syndicatedNews.length, sources:newsFeedStatus };
+  })();
+  try { return await newsRefreshPromise; } finally { newsRefreshPromise = null; }
+}
+setTimeout(() => refreshExternalNews().catch(err => console.error("News refresh:", err.message)), 2500);
+setInterval(() => refreshExternalNews().catch(err => console.error("News refresh:", err.message)), 15 * 60 * 1000);
+app.get("/api/news/feeds", requireAdmin, (req,res) => res.json({ sources:newsFeedStatus, itemCount:syndicatedNews.length }));
+app.post("/api/news/feeds/refresh", requireAdmin, async (req,res) => {
+  try { res.json(await refreshExternalNews()); }
+  catch (error) { res.status(502).json({ error:"News refresh failed: " + error.message }); }
+});
+
+app.get("/api/news", (req, res) => {
+  const manual = readJson(NEWS_FILE);
+  res.json([...manual, ...syndicatedNews].sort((a,b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0)).slice(0,100));
+});
 app.get("/api/shows", (req, res) => res.json(readJson(SHOWS_FILE)));
 app.get("/api/settings", (req, res) => res.json({ ...readJson(SETTINGS_FILE), liveStreamConfigured: true }));
 app.post("/api/autodj/restart", requireAdmin, (req, res) => { if (liveHostProcess) return res.status(409).json({ error: "Auto DJ cannot restart while another broadcast source is active." }); scheduleAutoDjRestart(); res.json({ ok: true, message: "Auto DJ restart requested." }); });

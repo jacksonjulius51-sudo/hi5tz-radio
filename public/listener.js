@@ -1,8 +1,89 @@
-const audio=document.querySelector("#audio"),play=document.querySelector("#play");
-let tracks=[],index=0;
-async function load(){try{const s=await fetch("/api/status").then(r=>r.json());const t=await fetch("/api/tracks").then(r=>r.json());tracks=t;if(s.liveStreamUrl){audio.src=s.liveStreamUrl;document.querySelector("#track-sub").textContent="Live broadcast";document.querySelector("#player-note").textContent="Connected to the HI5TZ live stream."; }else if(tracks.length){document.querySelector("#track-sub").textContent=tracks.length+" tracks in the Auto DJ library";document.querySelector("#player-note").textContent="Tap play to start the station playlist on this device."; } }catch(e){}}
-function startTrack(){if(!tracks.length)return;audio.src=tracks[index].url;document.querySelector("#track-name").textContent=tracks[index].name;document.querySelector("#track-sub").textContent="HI5TZ Auto DJ";audio.play().catch(()=>{});}
-play.addEventListener("click",()=>{if(audio.paused){if(!audio.src&&tracks.length)startTrack();else audio.play().catch(()=>{});}else audio.pause();});
-audio.addEventListener("play",()=>play.textContent="Ⅱ");audio.addEventListener("pause",()=>play.textContent="▶");
-audio.addEventListener("ended",()=>{index=(index+1)%tracks.length;startTrack();});
-document.querySelector("#year").textContent=new Date().getFullYear();load();
+const audio = document.querySelector("#audio");
+const play = document.querySelector("#play");
+const trackName = document.querySelector("#track-name");
+const trackSub = document.querySelector("#track-sub");
+const playerNote = document.querySelector("#player-note");
+
+let tracks = [];
+let index = 0;
+let usingLiveStream = false;
+
+async function load() {
+  try {
+    const [status, library] = await Promise.all([
+      fetch("/api/status").then(r => r.json()),
+      fetch("/api/tracks").then(r => r.json())
+    ]);
+    tracks = Array.isArray(library) ? library : [];
+
+    if (status.liveStreamUrl) {
+      usingLiveStream = true;
+      audio.src = status.liveStreamUrl;
+      trackSub.textContent = "Connecting to live broadcast…";
+      playerNote.textContent = tracks.length
+        ? "If the live broadcast is unavailable, Auto DJ will play the uploaded playlist on this device."
+        : "The stream is configured. Upload music in Admin to prepare the Auto DJ fallback.";
+    } else if (tracks.length) {
+      trackSub.textContent = tracks.length + " tracks in the Auto DJ library";
+      playerNote.textContent = "Tap play to start the station playlist on this device.";
+    } else {
+      trackSub.textContent = "Music library is empty";
+      playerNote.textContent = "The station is ready. Upload audio in Admin to start Auto DJ.";
+    }
+  } catch (error) {
+    trackSub.textContent = "Unable to load station";
+    playerNote.textContent = "Please refresh the page and try again.";
+  }
+}
+
+function startTrack() {
+  if (!tracks.length) {
+    trackName.textContent = "Welcome to HI5TZ Radio";
+    trackSub.textContent = "No music uploaded yet";
+    playerNote.textContent = "Open Admin and upload at least one audio track to test Auto DJ.";
+    return;
+  }
+
+  usingLiveStream = false;
+  const track = tracks[index % tracks.length];
+  audio.src = track.url;
+  trackName.textContent = track.name;
+  trackSub.textContent = "HI5TZ Auto DJ";
+  playerNote.textContent = "Auto DJ playlist playing on this device.";
+  audio.play().catch(() => {
+    playerNote.textContent = "Tap play to allow audio playback in your browser.";
+  });
+}
+
+play.addEventListener("click", () => {
+  if (audio.paused) {
+    if (!audio.src && tracks.length) startTrack();
+    else audio.play().catch(() => {
+      if (usingLiveStream && tracks.length) startTrack();
+    });
+  } else {
+    audio.pause();
+  }
+});
+
+audio.addEventListener("play", () => { play.textContent = "Ⅱ"; });
+audio.addEventListener("pause", () => { play.textContent = "▶"; });
+
+audio.addEventListener("error", () => {
+  if (usingLiveStream && tracks.length) {
+    playerNote.textContent = "Live broadcast is not available. Switching to Auto DJ…";
+    startTrack();
+  } else if (!tracks.length) {
+    playerNote.textContent = "No audio source is available yet. Upload music in Admin to test Auto DJ.";
+  }
+});
+
+audio.addEventListener("ended", () => {
+  if (!usingLiveStream && tracks.length) {
+    index = (index + 1) % tracks.length;
+    startTrack();
+  }
+});
+
+document.querySelector("#year").textContent = new Date().getFullYear();
+load();

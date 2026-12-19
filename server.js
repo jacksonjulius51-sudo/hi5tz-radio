@@ -3,12 +3,17 @@ const session = require("express-session");
 const multer = require("multer");
 const fs = require("fs");
 const path = require("path");
+const http = require("http");
+const crypto = require("crypto");
+const { WebSocketServer } = require("ws");
 
 const { spawn } = require("child_process");
 const ffmpegPath = process.env.FFMPEG_PATH || "ffmpeg";
 let autoDjProcess = null;
 let autoDjRestartTimer = null;
 let autoDjRetryTimer = null;
+let liveHostProcess = null;
+const liveTokens = new Map();
 const ICECAST_HOST = process.env.ICECAST_HOST || "hi5tz-radio-icecast-stream.railway.internal";
 const ICECAST_PORT = Number(process.env.ICECAST_PORT || 8000);
 const ICECAST_MOUNT = process.env.ICECAST_MOUNT || "/stream";
@@ -22,6 +27,7 @@ function scheduleAutoDjRestart() {
   autoDjRestartTimer = setTimeout(() => { stopAutoDj(); startAutoDj(); }, 1200);
 }
 function startAutoDj() {
+  if (liveHostProcess) return;
   const settings = readJson(SETTINGS_FILE);
   const tracks = readTracks().filter(t => t.onAir !== false && fs.existsSync(path.join(MUSIC_DIR, t.filename)));
   const password = process.env.ICECAST_SOURCE_PASSWORD;
@@ -168,8 +174,17 @@ app.post("/api/login", (req, res) => {
 app.post("/api/logout", (req, res) => req.session.destroy(() => res.json({ ok: true })));
 app.get("/api/status", (req, res) => res.json({
   admin: !!req.session.admin, usedBytes: usedBytes(),
-  maxBytes: MAX_LIBRARY_BYTES, liveStreamUrl: process.env.LIVE_STREAM_URL || ""
+  maxBytes: MAX_LIBRARY_BYTES, liveStreamUrl: process.env.LIVE_STREAM_URL || "", hostLive: !!liveHostProcess
 }));
+
+app.post("/api/live/token", requireAdmin, (req, res) => {
+  if (!process.env.ICECAST_SOURCE_PASSWORD) return res.status(503).json({ error: "Live source is not configured on the radio server." });
+  if (liveHostProcess) return res.status(409).json({ error: "A host is already live." });
+  const token = crypto.randomBytes(32).toString("hex");
+  liveTokens.set(token, Date.now() + 60000);
+  res.json({ token });
+});
+
 app.get("/api/tracks", requireAdmin, (req, res) => res.json(readTracks().map(t => ({ id: t.id, name: t.name, size: t.size, url: t.url, onAir: t.onAir !== false }))));
 app.get("/api/audience", requireAdmin, (req, res) => {
   const stats = JSON.parse(fs.readFileSync(ANALYTICS_FILE, "utf8"));
@@ -273,4 +288,45 @@ app.delete("/api/shows/:id", requireAdmin, (req, res) => {
   writeJson(SHOWS_FILE, readJson(SHOWS_FILE).filter(x => x.id !== req.params.id)); res.json({ ok: true });
 });
 
-app.listen(PORT, () => { console.log(`HI5TZ Radio running at http://localhost:${PORT}`); startAutoDj(); });
+const server = http.createServer(app);
+const liveWss = new WebSocketServer({ noServer: true, maxPayload: 1024 * 1024 });
+server.on("upgrade", (req, socket, head) => {
+  let parsed;
+  try { parsed = new URL(req.url, "http://localhost"); } catch { socket.destroy(); return; }
+  if (parsed.pathname !== "/api/live") { socket.destroy(); return; }
+  const token = parsed.searchParams.get("token");
+  const expires = token && liveTokens.get(token);
+  if (!expires || expires < Date.now() || liveHostProcess) { socket.destroy(); return; }
+  liveTokens.delete(token);
+  liveWss.handleUpgrade(req, socket, head, ws => liveWss.emit("connection", ws, req));
+});
+liveWss.on("connection", ws => {
+  const password = process.env.ICECAST_SOURCE_PASSWORD;
+  if (!password) { ws.close(1011, "Live source not configured"); return; }
+  stopAutoDj();
+  const target = "icecast://source:" + encodeURIComponent(password) + "@" + ICECAST_HOST + ":" + ICECAST_PORT + ICECAST_MOUNT;
+  const child = spawn(ffmpegPath, [
+    "-hide_banner", "-loglevel", "warning", "-f", "webm", "-i", "pipe:0",
+    "-vn", "-c:a", "libmp3lame", "-b:a", "128k", "-content_type", "audio/mpeg", "-f", "mp3", target
+  ], { stdio: ["pipe", "ignore", "pipe"] });
+  liveHostProcess = child;
+  child.stderr.on("data", chunk => console.log("Live host:", String(chunk).trim().slice(0, 500)));
+  child.on("error", err => { console.error("Live host process error:", err.message); if (liveHostProcess === child) liveHostProcess = null; if (ws.readyState === 1) ws.close(1011, "Broadcast process failed"); });
+  child.on("exit", () => {
+    if (liveHostProcess !== child) return;
+    liveHostProcess = null;
+    if (ws.readyState === 1) ws.close(1011, "Broadcast ended");
+    if (readJson(SETTINGS_FILE).autoDj) setTimeout(startAutoDj, 1500);
+  });
+  ws.on("message", data => { if (liveHostProcess === child && child.stdin.writable && !child.stdin.write(data)) ws.pause(); });
+  child.stdin.on("drain", () => { if (ws.readyState === 1) ws.resume(); });
+  ws.on("close", () => {
+    if (liveHostProcess === child) {
+      liveHostProcess = null;
+      child.stdin.end();
+      setTimeout(() => { if (child.exitCode === null) child.kill("SIGTERM"); if (readJson(SETTINGS_FILE).autoDj) startAutoDj(); }, 1200);
+    }
+  });
+  ws.on("error", () => { if (liveHostProcess === child) { liveHostProcess = null; child.kill("SIGTERM"); if (readJson(SETTINGS_FILE).autoDj) setTimeout(startAutoDj, 1500); } });
+});
+server.listen(PORT, () => { console.log(`HI5TZ Radio running at http://localhost:${PORT}`); startAutoDj(); });

@@ -608,11 +608,12 @@ app.get("/api/news", async (req, res) => {
     .slice(0,100));
 });
 app.get("/api/shows", (req, res) => res.json(readJson(SHOWS_FILE)));
-app.get("/api/settings", (req, res) => res.json({ ...readJson(SETTINGS_FILE), liveStreamConfigured: !!process.env.ICECAST_SOURCE_PASSWORD }));
+app.get("/api/settings", (req, res) => res.json({ autoDj: !!readJson(SETTINGS_FILE).autoDj, liveStreamConfigured: !!process.env.ICECAST_SOURCE_PASSWORD }));
 app.get("/api/dw-schedule", requireAdmin, (req, res) => {
   const settings = readJson(SETTINGS_FILE);
   res.json({
     enabled: settings.dwKiswahiliScheduleEnabled !== false,
+    streamUrl: settings.dwKiswahiliStreamUrl || "",
     streamConfigured: !!(settings.dwKiswahiliStreamUrl || process.env.DW_KISWAHILI_STREAM_URL),
     live: !!dwBroadcastProcess,
     timezone: "Africa/Dar_es_Salaam",

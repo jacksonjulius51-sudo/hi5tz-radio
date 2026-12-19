@@ -80,7 +80,7 @@ app.use(session({
   cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" }
 }));
 
-// Store only aggregate daily audience counts and country codes, never visitor IPs.
+// Store aggregate daily audience counts, country codes and referrer categories only.
 const ANALYTICS_FILE = path.join(__dirname, "storage", "audience-stats.json");
 if (!fs.existsSync(ANALYTICS_FILE)) fs.writeFileSync(ANALYTICS_FILE, JSON.stringify({ days: {} }));
 const countryFromHeaders = req => {
@@ -88,14 +88,34 @@ const countryFromHeaders = req => {
   const code = String(raw).trim().toUpperCase();
   return /^[A-Z]{2}$/.test(code) && code !== "XX" ? code : "Unknown";
 };
+const sourceFromHeaders = req => {
+  const raw = req.get("referer") || req.get("referrer");
+  if (!raw) return "Direct";
+  try {
+    const host = new URL(raw).hostname.toLowerCase().replace(/^www\\./, "");
+    if (/(^|\\.)google\\./.test(host) || /(^|\\.)bing\\.com$|(^|\\.)yahoo\\.com$|(^|\\.)duckduckgo\\.com$/.test(host)) return "Search engines";
+    if (/(^|\\.)facebook\\.com$|(^|\\.)fb\\.com$/.test(host)) return "Facebook";
+    if (/(^|\\.)instagram\\.com$/.test(host)) return "Instagram";
+    if (/(^|\\.)whatsapp\\.com$|(^|\\.)wa\\.me$/.test(host)) return "WhatsApp";
+    if (/(^|\\.)tiktok\\.com$/.test(host)) return "TikTok";
+    if (/(^|\\.)youtube\\.com$|(^|\\.)youtu\\.be$/.test(host)) return "YouTube";
+    if (/(^|\\.)x\\.com$|(^|\\.)twitter\\.com$/.test(host)) return "X";
+    return host.slice(0, 100);
+  } catch { return "Other websites"; }
+};
 app.use((req, res, next) => {
   if (req.method === "GET" && (req.path === "/" || req.path === "/index.html") && !req.session.admin && !req.session.audienceCounted) {
     const stats = JSON.parse(fs.readFileSync(ANALYTICS_FILE, "utf8"));
     const day = new Date().toISOString().slice(0, 10);
     const country = countryFromHeaders(req);
-    if (!stats.days[day]) stats.days[day] = { visits: 0, countries: {} };
-    stats.days[day].visits++;
-    stats.days[day].countries[country] = (stats.days[day].countries[country] || 0) + 1;
+    const source = sourceFromHeaders(req);
+    if (!stats.days[day]) stats.days[day] = { visits: 0, countries: {}, sources: {} };
+    const entry = stats.days[day];
+    if (!entry.countries) entry.countries = {};
+    if (!entry.sources) entry.sources = {};
+    entry.visits++;
+    entry.countries[country] = (entry.countries[country] || 0) + 1;
+    entry.sources[source] = (entry.sources[source] || 0) + 1;
     const days = Object.keys(stats.days).sort().slice(-90);
     stats.days = Object.fromEntries(days.map(key => [key, stats.days[key]]));
     fs.writeFileSync(ANALYTICS_FILE, JSON.stringify(stats));
@@ -192,12 +212,13 @@ app.get("/api/tracks", requireAdmin, (req, res) => res.json(readTracks().map(t =
 app.get("/api/audience", requireAdmin, (req, res) => {
   const stats = JSON.parse(fs.readFileSync(ANALYTICS_FILE, "utf8"));
   const today = new Date().toISOString().slice(0, 10);
-  const todayStats = stats.days[today] || { visits: 0, countries: {} };
+  const todayStats = stats.days[today] || { visits: 0, countries: {}, sources: {} };
   const all = Object.values(stats.days).reduce((acc, day) => {
     acc.visits += day.visits || 0;
     for (const [country, count] of Object.entries(day.countries || {})) acc.countries[country] = (acc.countries[country] || 0) + count;
+    for (const [source, count] of Object.entries(day.sources || {})) acc.sources[source] = (acc.sources[source] || 0) + count;
     return acc;
-  }, { visits: 0, countries: {} });
+  }, { visits: 0, countries: {}, sources: {} });
   res.json({ today: todayStats, total: all, daysTracked: Object.keys(stats.days).length });
 });
 app.post("/api/upload", requireAdmin, (req, res) => {

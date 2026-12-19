@@ -13,6 +13,9 @@ let autoDjProcess = null;
 let autoDjRestartTimer = null;
 let autoDjRetryTimer = null;
 let liveHostProcess = null;
+let dwBroadcastProcess = null;
+let dwBroadcastTimer = null;
+let dwBroadcastSlotKey = null;
 const liveTokens = new Map();
 const ICECAST_HOST = process.env.ICECAST_HOST || "hi5tz-radio-icecast-stream.railway.internal";
 const ICECAST_PORT = Number(process.env.ICECAST_PORT || 8000);
@@ -28,7 +31,7 @@ function scheduleAutoDjRestart() {
 }
 function startAutoDj() {
   // Keep exactly one server-side Auto DJ process running, regardless of listener count.
-  if (liveHostProcess || autoDjProcess) return;
+  if (liveHostProcess || dwBroadcastProcess || autoDjProcess) return;
   const settings = readJson(SETTINGS_FILE);
   const tracks = readTracks().filter(t => t.onAir !== false && fs.existsSync(path.join(MUSIC_DIR, t.filename)));
   const password = process.env.ICECAST_SOURCE_PASSWORD;
@@ -79,7 +82,7 @@ function startAutoDj() {
     console.log("AutoDJ stopped:", code, signal);
     if (autoDjProcess !== child) return;
     autoDjProcess = null;
-    if (readJson(SETTINGS_FILE).autoDj) autoDjRetryTimer = setTimeout(startAutoDj, 10000);
+    if (readJson(SETTINGS_FILE).autoDj && !liveHostProcess && !dwBroadcastProcess) autoDjRetryTimer = setTimeout(startAutoDj, 10000);
   });
 }
 
@@ -221,12 +224,12 @@ app.get("/api/status", (req, res) => res.json({
   admin: !!req.session.admin, usedBytes: usedBytes(),
   maxBytes: MAX_LIBRARY_BYTES,
   liveStreamUrl: process.env.LIVE_STREAM_URL || "https://hi5tz-radio-icecast-stream-production.up.railway.app/stream",
-  hostLive: !!liveHostProcess, autoDjRunning: !!autoDjProcess
+  hostLive: !!liveHostProcess, dwNewsLive: !!dwBroadcastProcess, autoDjRunning: !!autoDjProcess
 }));
 
 app.post("/api/live/token", requireAdmin, (req, res) => {
   if (!process.env.ICECAST_SOURCE_PASSWORD) return res.status(503).json({ error: "Live source is not configured on the radio server." });
-  if (liveHostProcess) return res.status(409).json({ error: "A host is already live." });
+  if (liveHostProcess || dwBroadcastProcess) return res.status(409).json({ error: "Another broadcast source is already on air." });
   const token = crypto.randomBytes(32).toString("hex");
   liveTokens.set(token, Date.now() + 60000);
   res.json({ token });
@@ -302,6 +305,95 @@ for (const [f, initial] of [[NEWS_FILE, "[]"], [SHOWS_FILE, "[]"], [SETTINGS_FIL
 }
 const readJson = f => JSON.parse(fs.readFileSync(f, "utf8"));
 const writeJson = (f, value) => fs.writeFileSync(f, JSON.stringify(value, null, 2));
+
+// DW Kiswahili daily relay schedule in Tanzania time (Africa/Dar_es_Salaam).
+// The authorized HTTPS audio source is supplied by the station administrator.
+const DW_NEWS_SLOTS = [
+  { hour: 6, minute: 0, durationMinutes: 30, label: "06:00 AM" },
+  { hour: 13, minute: 0, durationMinutes: 60, label: "01:00 PM" },
+  { hour: 18, minute: 0, durationMinutes: 30, label: "06:00 PM" }
+];
+function darEsSalaamParts(date = new Date()) {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Dar_es_Salaam", year: "numeric", month: "2-digit",
+    day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(date);
+  return Object.fromEntries(parts.filter(p => p.type !== "literal").map(p => [p.type, p.value]));
+}
+function stopDwBroadcast(reason = "DW Kiswahili slot ended") {
+  if (dwBroadcastTimer) clearTimeout(dwBroadcastTimer);
+  dwBroadcastTimer = null;
+  const child = dwBroadcastProcess;
+  if (!child) return;
+  dwBroadcastProcess = null;
+  console.log(reason);
+  child.kill("SIGTERM");
+  if (readJson(SETTINGS_FILE).autoDj && !liveHostProcess) setTimeout(startAutoDj, 1500);
+}
+function startDwBroadcast(slot, slotKey) {
+  const settings = readJson(SETTINGS_FILE);
+  const sourceUrl = String(settings.dwKiswahiliStreamUrl || process.env.DW_KISWAHILI_STREAM_URL || "").trim();
+  if (!sourceUrl || !/^https:\/\//i.test(sourceUrl) || liveHostProcess || dwBroadcastProcess) return false;
+  if (!process.env.ICECAST_SOURCE_PASSWORD) {
+    console.log("DW schedule waiting: ICECAST_SOURCE_PASSWORD is not configured.");
+    return false;
+  }
+  stopAutoDj();
+  const target = "icecast://source:" + encodeURIComponent(process.env.ICECAST_SOURCE_PASSWORD) +
+    "@" + ICECAST_HOST + ":" + ICECAST_PORT + ICECAST_MOUNT;
+  console.log("Starting scheduled DW Kiswahili relay for " + slot.label + " Tanzania time.");
+  const child = spawn(ffmpegPath, [
+    "-hide_banner", "-loglevel", "warning",
+    "-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "5",
+    "-i", sourceUrl, "-vn", "-c:a", "libmp3lame", "-b:a", "128k",
+    "-content_type", "audio/mpeg", "-f", "mp3", target
+  ], { stdio: ["ignore", "ignore", "pipe"] });
+  dwBroadcastProcess = child;
+  child.stderr.on("data", chunk => console.log("DW relay:", String(chunk).trim().slice(0, 500)));
+  child.on("error", err => {
+    console.error("DW relay process error:", err.message);
+    if (dwBroadcastProcess === child) dwBroadcastProcess = null;
+    if (readJson(SETTINGS_FILE).autoDj && !liveHostProcess) setTimeout(startAutoDj, 1500);
+  });
+  child.on("exit", (code, signal) => {
+    if (dwBroadcastProcess !== child) return;
+    dwBroadcastProcess = null;
+    console.log("DW relay ended:", code, signal);
+    if (readJson(SETTINGS_FILE).autoDj && !liveHostProcess) setTimeout(startAutoDj, 1500);
+  });
+  const now = darEsSalaamParts();
+  const elapsedMs = (Number(now.minute) * 60000) + (Number(now.second) * 1000);
+  const remainingMs = Math.max(1000, slot.durationMinutes * 60000 - elapsedMs);
+  dwBroadcastTimer = setTimeout(() => {
+    if (dwBroadcastSlotKey === slotKey) stopDwBroadcast("Scheduled DW Kiswahili slot completed; returning to Auto DJ.");
+  }, remainingMs);
+  return true;
+}
+function checkDwSchedule() {
+  try {
+    const settings = readJson(SETTINGS_FILE);
+    const parts = darEsSalaamParts();
+    const hour = Number(parts.hour), minute = Number(parts.minute);
+    const today = parts.year + "-" + parts.month + "-" + parts.day;
+    const slot = DW_NEWS_SLOTS.find(item => {
+      const elapsed = (hour * 60 + minute) - (item.hour * 60 + item.minute);
+      return elapsed >= 0 && elapsed < item.durationMinutes;
+    });
+    if (!settings.dwKiswahiliScheduleEnabled || !slot) {
+      if (!slot) dwBroadcastSlotKey = null;
+      return;
+    }
+    const slotKey = today + "-" + slot.hour;
+    if (dwBroadcastSlotKey === slotKey) return;
+    const sourceUrl = String(settings.dwKiswahiliStreamUrl || process.env.DW_KISWAHILI_STREAM_URL || "").trim();
+    if (!sourceUrl || !/^https:\/\//i.test(sourceUrl) || liveHostProcess || dwBroadcastProcess) return;
+    if (startDwBroadcast(slot, slotKey)) dwBroadcastSlotKey = slotKey;
+  } catch (error) {
+    console.error("DW schedule check failed:", error.message);
+  }
+}
+
 const mediaStorage = multer.diskStorage({
   destination: MEDIA_DIR,
   filename: (req, file, cb) => {
@@ -516,7 +608,31 @@ app.get("/api/news", async (req, res) => {
     .slice(0,100));
 });
 app.get("/api/shows", (req, res) => res.json(readJson(SHOWS_FILE)));
-app.get("/api/settings", (req, res) => res.json({ ...readJson(SETTINGS_FILE), liveStreamConfigured: true }));
+app.get("/api/settings", (req, res) => res.json({ ...readJson(SETTINGS_FILE), liveStreamConfigured: !!process.env.ICECAST_SOURCE_PASSWORD }));
+app.get("/api/dw-schedule", requireAdmin, (req, res) => {
+  const settings = readJson(SETTINGS_FILE);
+  res.json({
+    enabled: settings.dwKiswahiliScheduleEnabled !== false,
+    streamConfigured: !!(settings.dwKiswahiliStreamUrl || process.env.DW_KISWAHILI_STREAM_URL),
+    live: !!dwBroadcastProcess,
+    timezone: "Africa/Dar_es_Salaam",
+    slots: DW_NEWS_SLOTS
+  });
+});
+app.put("/api/dw-schedule", requireAdmin, (req, res) => {
+  const current = readJson(SETTINGS_FILE);
+  if (typeof req.body.enabled === "boolean") current.dwKiswahiliScheduleEnabled = req.body.enabled;
+  if (typeof req.body.streamUrl === "string") {
+    const value = req.body.streamUrl.trim();
+    if (value && !/^https:\/\//i.test(value)) return res.status(400).json({ error: "Use the authorized HTTPS DW audio stream URL." });
+    current.dwKiswahiliStreamUrl = value;
+  }
+  writeJson(SETTINGS_FILE, current);
+  if (current.dwKiswahiliScheduleEnabled === false && dwBroadcastProcess) stopDwBroadcast("DW Kiswahili schedule disabled by admin.");
+  checkDwSchedule();
+  res.json({ ok: true, enabled: current.dwKiswahiliScheduleEnabled !== false,
+    streamConfigured: !!(current.dwKiswahiliStreamUrl || process.env.DW_KISWAHILI_STREAM_URL) });
+});
 app.post("/api/autodj/restart", requireAdmin, (req, res) => { if (liveHostProcess) return res.status(409).json({ error: "Auto DJ cannot restart while another broadcast source is active." }); scheduleAutoDjRestart(); res.json({ ok: true, message: "Auto DJ restart requested." }); });
 app.put("/api/settings", requireAdmin, (req, res) => {
   const current = readJson(SETTINGS_FILE);
@@ -592,4 +708,4 @@ liveWss.on("connection", ws => {
   });
   ws.on("error", () => { if (liveHostProcess === child) { liveHostProcess = null; child.kill("SIGTERM"); if (readJson(SETTINGS_FILE).autoDj) setTimeout(startAutoDj, 1500); } });
 });
-server.listen(PORT, () => { console.log(`HI5TZ Radio running at http://localhost:${PORT}`); startAutoDj(); });
+server.listen(PORT, () => { console.log("HI5TZ Radio running at http://localhost:" + PORT); startAutoDj(); checkDwSchedule(); setInterval(checkDwSchedule, 15000); });

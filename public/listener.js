@@ -3,7 +3,8 @@ const play = document.querySelector("#play");
 const trackName = document.querySelector("#track-name");
 const trackSub = document.querySelector("#track-sub");
 const playerNote = document.querySelector("#player-note");
-let tracks = [], index = 0, usingLiveStream = false, stationIdSpoken = false, autoDjEnabled = true;
+const volume = document.querySelector("#volume");
+let usingLiveStream = false, stationIdSpoken = false, autoDjEnabled = true;
 
 function safeText(value) {
   return String(value || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -29,14 +30,12 @@ function renderContent(news, shows) {
 }
 async function load() {
   try {
-    const [status, library, settings, news, shows] = await Promise.all([
+    const [status, settings, news, shows] = await Promise.all([
       fetch("/api/status").then(r => r.json()),
-      fetch("/api/tracks").then(r => r.json()),
       fetch("/api/settings").then(r => r.json()),
       fetch("/api/news").then(r => r.json()),
       fetch("/api/shows").then(r => r.json())
     ]);
-    tracks = Array.isArray(library) ? library : [];
     autoDjEnabled = settings.autoDj !== false;
     renderContent(news, shows);
     if (status.liveStreamUrl) {
@@ -56,11 +55,6 @@ async function load() {
     playerNote.textContent = "Please refresh the page and try again.";
   }
 }
-function startTrack() {
-  // Deliberately do not play individual library files in the listener browser.
-  // The server-side Auto DJ is the single continuous source for every listener.
-  trackSub.textContent = "Connecting to the live broadcast…";
-}
 play.addEventListener("click", () => {
   if (!audio.paused) { audio.pause(); return; }
   speakStationId();
@@ -73,12 +67,12 @@ play.addEventListener("click", () => {
 audio.addEventListener("play", () => { play.textContent = "Ⅱ"; });
 audio.addEventListener("pause", () => { play.textContent = "▶"; });
 audio.addEventListener("error", () => {
-  if (usingLiveStream && autoDjEnabled && tracks.length) {
-    playerNote.textContent = "Live broadcast unavailable. Switching to Auto DJ…"; startTrack();
-  } else if (!tracks.length) playerNote.textContent = "No audio source is available yet.";
+  if (usingLiveStream) playerNote.textContent = "Live broadcast unavailable. The station playlist is managed by the admin; please try reconnecting later.";
 });
 audio.addEventListener("ended", () => {
   if (usingLiveStream) playerNote.textContent = "The live connection ended. The station broadcast continues independently; tap Listen to reconnect.";
 });
+volume.addEventListener("input", () => { audio.volume = Number(volume.value); });
+audio.volume = Number(volume.value);
 document.querySelector("#year").textContent = new Date().getFullYear();
 load();

@@ -441,6 +441,7 @@ async function refreshExternalNews() {
 setTimeout(() => refreshExternalNews().catch(err => console.error("News refresh:", err.message)), 2500);
 setInterval(() => refreshExternalNews().catch(err => console.error("News refresh:", err.message)), 15 * 60 * 1000);
 app.get("/api/news/feeds", requireAdmin, (req,res) => res.json({ sources:newsFeedStatus, itemCount:syndicatedNews.length }));
+app.get("/api/news/feeds/status", (req,res) => res.json({ sources:newsFeedStatus.map(({id,name,status,count,checkedAt}) => ({id,name,status,count,checkedAt})), itemCount:syndicatedNews.length }));
 app.post("/api/news/feeds/refresh", requireAdmin, async (req,res) => {
   try { res.json(await refreshExternalNews()); }
   catch (error) { res.status(502).json({ error:"News refresh failed: " + error.message }); }

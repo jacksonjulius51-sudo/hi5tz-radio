@@ -380,7 +380,7 @@ function checkDwSchedule() {
       const elapsed = (hour * 60 + minute) - (item.hour * 60 + item.minute);
       return elapsed >= 0 && elapsed < item.durationMinutes;
     });
-    if (!settings.dwKiswahiliScheduleEnabled || !slot) {
+    if (settings.dwKiswahiliScheduleEnabled === false || !slot) {
       if (!slot) dwBroadcastSlotKey = null;
       return;
     }

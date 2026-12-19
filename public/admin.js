@@ -7,6 +7,12 @@ const settings=await api("/api/settings");$("#dj-toggle").textContent=settings.a
 const tracks=await api("/api/tracks");$("#track-list").innerHTML=tracks.map(t=>'<div class="track-row"><span>'+esc(t.name)+' · '+(t.size/1048576).toFixed(1)+' MB</span><button data-track="'+esc(t.id)+'">Remove</button></div>').join("")||'<p class="hint">No tracks uploaded.</p>';
 const news=await api("/api/news");$("#news-list").innerHTML=news.map(n=>'<div class="track-row"><span><b>'+esc(n.title)+'</b><br>'+esc(n.body)+'</span><button data-news="'+esc(n.id)+'">Delete</button></div>').join("")||'<p class="hint">No news published.</p>';
 const shows=await api("/api/shows");$("#show-list").innerHTML=shows.map(s=>'<div class="track-row"><span><b>'+esc(s.title)+'</b> · '+esc(s.time)+'<br>'+esc(s.description)+'</span><button data-show="'+esc(s.id)+'">Delete</button></div>').join("")||'<p class="hint">No programmes added.</p>';
+const audience=await api("/api/audience");
+$("#audience-today").textContent=audience.today.visits||0;
+$("#audience-total").textContent=audience.total.visits||0;
+const countryNames=new Intl.DisplayNames(["en"],{type:"region"});
+const countries=Object.entries(audience.total.countries||{}).sort((a,b)=>b[1]-a[1]);
+$("#country-list").innerHTML=countries.map(([code,count])=>'<div class="track-row"><span>'+esc(code==="Unknown"?"Country unavailable":(countryNames.of(code)||code))+'</span><strong>'+count+'</strong></div>').join("")||'<p class="hint">No audience visits recorded yet.</p>';
 document.querySelectorAll("[data-track]").forEach(b=>b.onclick=async()=>{await fetch("/api/tracks/"+encodeURIComponent(b.dataset.track),{method:"DELETE"});refresh();});
 document.querySelectorAll("[data-news]").forEach(b=>b.onclick=async()=>{await fetch("/api/news/"+encodeURIComponent(b.dataset.news),{method:"DELETE"});refresh();});
 document.querySelectorAll("[data-show]").forEach(b=>b.onclick=async()=>{await fetch("/api/shows/"+encodeURIComponent(b.dataset.show),{method:"DELETE"});refresh();});

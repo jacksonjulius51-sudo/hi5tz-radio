@@ -4,7 +4,54 @@ const multer = require("multer");
 const fs = require("fs");
 const path = require("path");
 
-const app = express();
+const { spawn } = require("child_process");
+let ffmpegPath;
+try { ffmpegPath = require("ffmpeg-static"); } catch (_) { ffmpegPath = null; }
+let autoDjProcess = null;
+let autoDjRestartTimer = null;
+let autoDjRetryTimer = null;
+const ICECAST_HOST = process.env.ICECAST_HOST || "hi5tz-radio-icecast-stream.railway.internal";
+const ICECAST_PORT = Number(process.env.ICECAST_PORT || 8000);
+const ICECAST_MOUNT = process.env.ICECAST_MOUNT || "/stream";
+function stopAutoDj() {
+  if (autoDjRetryTimer) clearTimeout(autoDjRetryTimer);
+  autoDjRetryTimer = null;
+  if (autoDjProcess) { autoDjProcess.kill("SIGTERM"); autoDjProcess = null; }
+}
+function scheduleAutoDjRestart() {
+  if (autoDjRestartTimer) clearTimeout(autoDjRestartTimer);
+  autoDjRestartTimer = setTimeout(() => { stopAutoDj(); startAutoDj(); }, 1200);
+}
+function startAutoDj() {
+  const settings = readJson(SETTINGS_FILE);
+  const tracks = readTracks().filter(t => fs.existsSync(path.join(MUSIC_DIR, t.filename)));
+  const password = process.env.ICECAST_SOURCE_PASSWORD;
+  if (!settings.autoDj || !tracks.length || !password || !ffmpegPath) {
+    if (!password) console.log("AutoDJ waiting: ICECAST_SOURCE_PASSWORD is not configured.");
+    else if (!ffmpegPath) console.log("AutoDJ waiting: ffmpeg-static binary unavailable.");
+    else if (!tracks.length) console.log("AutoDJ waiting: upload audio to the station library.");
+    return;
+  }
+  const playlistFile = path.join(__dirname, "storage", "autodj-playlist.txt");
+  const escapeConcatPath = p => p.replace(/\\/g, "/").replace(/'/g, "'\\''");
+  fs.writeFileSync(playlistFile, tracks.map(t => "file '" + escapeConcatPath(path.join(MUSIC_DIR, t.filename)) + "'").join("\\n") + "\\n");
+  const target = "icecast://source:" + encodeURIComponent(password) + "@" + ICECAST_HOST + ":" + ICECAST_PORT + ICECAST_MOUNT;
+  console.log("Starting HI5TZ server-side AutoDJ with " + tracks.length + " tracks.");
+  autoDjProcess = spawn(ffmpegPath, [
+    "-hide_banner", "-loglevel", "warning", "-re", "-stream_loop", "-1",
+    "-f", "concat", "-safe", "0", "-i", playlistFile,
+    "-vn", "-c:a", "libmp3lame", "-b:a", "128k",
+    "-content_type", "audio/mpeg", "-f", "mp3", target
+  ], { stdio: ["ignore", "ignore", "pipe"] });
+  autoDjProcess.stderr.on("data", chunk => console.log("AutoDJ:", String(chunk).trim().slice(0, 500)));
+  autoDjProcess.on("error", err => { console.error("AutoDJ process error:", err.message); autoDjProcess = null; });
+  autoDjProcess.on("exit", (code, signal) => {
+    console.log("AutoDJ stopped:", code, signal);
+    autoDjProcess = null;
+    if (readJson(SETTINGS_FILE).autoDj) autoDjRetryTimer = setTimeout(startAutoDj, 10000);
+  });
+}
+\nconst app = express();
 const PORT = process.env.PORT || 3000;
 const ADMIN_USER = process.env.ADMIN_USER || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "change-this-password";
@@ -162,4 +209,4 @@ app.delete("/api/shows/:id", requireAdmin, (req, res) => {
   writeJson(SHOWS_FILE, readJson(SHOWS_FILE).filter(x => x.id !== req.params.id)); res.json({ ok: true });
 });
 
-app.listen(PORT, () => console.log(`HI5TZ Radio running at http://localhost:${PORT}`));
+app.listen(PORT, () => { console.log(`HI5TZ Radio running at http://localhost:${PORT}`); startAutoDj(); });

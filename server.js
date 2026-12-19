@@ -23,7 +23,7 @@ function scheduleAutoDjRestart() {
 }
 function startAutoDj() {
   const settings = readJson(SETTINGS_FILE);
-  const tracks = readTracks().filter(t => fs.existsSync(path.join(MUSIC_DIR, t.filename)));
+  const tracks = readTracks().filter(t => t.onAir !== false && fs.existsSync(path.join(MUSIC_DIR, t.filename)));
   const password = process.env.ICECAST_SOURCE_PASSWORD;
   if (!settings.autoDj || !tracks.length || !password || !ffmpegPath) {
     if (!password) console.log("AutoDJ waiting: ICECAST_SOURCE_PASSWORD is not configured.");
@@ -31,11 +31,7 @@ function startAutoDj() {
     else if (!tracks.length) console.log("AutoDJ waiting: upload audio to the station library.");
     return;
   }
-  // Shuffle each complete playlist cycle so tracks are not repeated until all have played.
-  for (let i = tracks.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [tracks[i], tracks[j]] = [tracks[j], tracks[i]];
-  }
+  // Play the admin-curated playlist in the exact saved order; excluded tracks stay off air.
   const playlistFile = path.join(__dirname, "storage", "autodj-playlist.txt");
   const escapeConcatPath = p => p.replace(/\\/g, "/").replace(/'/g, "'\\''");
   fs.writeFileSync(playlistFile, tracks.map(t => "file '" + escapeConcatPath(path.join(MUSIC_DIR, t.filename)) + "'").join("\n") + "\n");
@@ -198,10 +194,31 @@ app.post("/api/upload", requireAdmin, (req, res) => {
     const tracks = readTracks();
     const track = { id: Date.now().toString(), name: req.file.originalname, filename: req.file.filename,
       size: req.file.size, url: "/music/" + encodeURIComponent(req.file.filename) };
+    track.onAir = true;
     tracks.push(track); saveTracks(tracks);
     scheduleAutoDjRestart();
     res.json({ ok: true, track });
   });
+});
+app.put("/api/tracks/order", requireAdmin, (req, res) => {
+  const ids = req.body && req.body.ids;
+  const tracks = readTracks();
+  if (!Array.isArray(ids) || ids.length !== tracks.length || new Set(ids).size !== tracks.length || !ids.every(id => tracks.some(t => t.id === id))) {
+    return res.status(400).json({ error: "Playlist order must include every track exactly once." });
+  }
+  const byId = new Map(tracks.map(t => [t.id, t]));
+  saveTracks(ids.map(id => byId.get(id)));
+  scheduleAutoDjRestart();
+  res.json({ ok: true });
+});
+app.put("/api/tracks/:id", requireAdmin, (req, res) => {
+  const tracks = readTracks();
+  const track = tracks.find(t => t.id === req.params.id);
+  if (!track) return res.status(404).json({ error: "Track not found" });
+  if (typeof req.body.onAir === "boolean") track.onAir = req.body.onAir;
+  saveTracks(tracks);
+  scheduleAutoDjRestart();
+  res.json({ ok: true, track: { id: track.id, onAir: track.onAir !== false } });
 });
 app.delete("/api/tracks/:id", requireAdmin, (req, res) => {
   const tracks = readTracks();

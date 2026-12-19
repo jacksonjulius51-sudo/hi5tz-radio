@@ -58,7 +58,7 @@ async function startHostMic(){
   $("#host-message").textContent="You are live. Your microphone and music deck are mixed into one broadcast. Press PLAY MUSIC to bring in a track.";
 }
 function stopHostMic(){
-  const recorder=hostRecorder,socket=hostSocket,stream=hostStream;stopMicVisualizer();
+  const recorder=hostRecorder,socket=hostSocket,stream=hostStream;const oldMusic=$("#studio-music");if(oldMusic){oldMusic.pause();oldMusic.currentTime=0;const freshMusic=oldMusic.cloneNode();oldMusic.replaceWith(freshMusic);}stopMicVisualizer();
   hostRecorder=null;hostSocket=null;hostStream=null;
   if(recorder&&recorder.state!=="inactive")recorder.stop();
   if(stream)stream.getTracks().forEach(t=>t.stop());
@@ -70,12 +70,13 @@ function stopHostMic(){
 $("#studio-track").onchange=()=>{const el=$("#studio-music");el.pause();el.src=$("#studio-track").value;el.load();};
 $("#music-play").onclick=async()=>{const el=$("#studio-music");if(!el.src){$("#host-message").textContent="Choose a track from the music deck first.";return;}try{if(audioContext)await audioContext.resume();await el.play();$("#host-message").textContent=hostRecorder?"Music is playing in the live broadcast mix.":"Music preview is playing. Go LIVE to broadcast the mixed audio.";}catch(e){$("#host-message").textContent="Could not play this track. Select it again and retry.";}};
 $("#music-stop").onclick=()=>{$("#studio-music").pause();$("#studio-music").currentTime=0;};
+$("#auto-duck").onchange=e=>{if(musicGain&&audioContext&&!e.target.checked)musicGain.gain.setTargetAtTime(Number($("#music-level").value)/100,audioContext.currentTime,0.08);};
 $("#music-level").oninput=e=>{const v=Number(e.target.value);$("#music-level-value").textContent=v+"%";if(musicGain)musicGain.gain.setTargetAtTime(v/100,audioContext.currentTime,0.04);};
 $("#mic-level").oninput=e=>{const v=Number(e.target.value);$("#mic-level-value").textContent=v+"%";if(micGain)micGain.gain.setTargetAtTime(v/100,audioContext.currentTime,0.04);};
 $("#host-live").onclick=async()=>{
   if(hostRecorder){stopHostMic();return;}
   $("#host-message").textContent="Requesting microphone permission and connecting…";
   try{await startHostMic();}
-  catch(error){if(hostStream)hostStream.getTracks().forEach(t=>t.stop());if(hostSocket)hostSocket.close();hostStream=null;hostSocket=null;hostRecorder=null;stopMicVisualizer();$("#host-status").textContent="MIC OFF";$("#studio-indicator").textContent="STANDBY";$("#host-live").textContent="🎙 GO LIVE";$("#host-message").textContent=error.message;}
+  catch(error){if(hostStream)hostStream.getTracks().forEach(t=>t.stop());if(hostSocket)hostSocket.close();const oldMusic=$("#studio-music");if(oldMusic){oldMusic.pause();oldMusic.currentTime=0;oldMusic.replaceWith(oldMusic.cloneNode());}hostStream=null;hostSocket=null;hostRecorder=null;stopMicVisualizer();$("#host-status").textContent="MIC OFF";$("#studio-indicator").textContent="STANDBY";$("#host-live").textContent="🎙 GO LIVE";$("#host-message").textContent=error.message;}
 };
 window.addEventListener("beforeunload",()=>{if(hostRecorder)stopHostMic();});

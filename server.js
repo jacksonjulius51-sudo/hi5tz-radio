@@ -170,7 +170,7 @@ app.get("/api/status", (req, res) => res.json({
   admin: !!req.session.admin, usedBytes: usedBytes(),
   maxBytes: MAX_LIBRARY_BYTES, liveStreamUrl: process.env.LIVE_STREAM_URL || ""
 }));
-app.get("/api/tracks", requireAdmin, (req, res) => res.json(readTracks().map(({ id, name, size, url }) => ({ id, name, size, url }))));
+app.get("/api/tracks", requireAdmin, (req, res) => res.json(readTracks().map(t => ({ id: t.id, name: t.name, size: t.size, url: t.url, onAir: t.onAir !== false }))));
 app.get("/api/audience", requireAdmin, (req, res) => {
   const stats = JSON.parse(fs.readFileSync(ANALYTICS_FILE, "utf8"));
   const today = new Date().toISOString().slice(0, 10);

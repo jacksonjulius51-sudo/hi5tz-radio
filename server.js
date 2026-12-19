@@ -25,6 +25,44 @@ app.use(express.static(path.join(__dirname, "public")));
 const readTracks = () => JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
 const saveTracks = tracks => fs.writeFileSync(DB_FILE, JSON.stringify(tracks, null, 2));
 const usedBytes = () => readTracks().reduce((n, t) => n + t.size, 0);
+
+// Seed one short, original synthesized instrumental so the player can be tested
+// without using copyrighted recordings. It is generated locally on first boot.
+function seedOriginalDemoTrack() {
+  const tracks = readTracks();
+  const filename = "hi5tz-original-demo.wav";
+  const filePath = path.join(MUSIC_DIR, filename);
+  if (tracks.length || fs.existsSync(filePath)) return;
+  const sampleRate = 22050;
+  const seconds = 18;
+  const samples = sampleRate * seconds;
+  const dataBytes = samples * 2;
+  const wav = Buffer.alloc(44 + dataBytes);
+  wav.write("RIFF", 0); wav.writeUInt32LE(36 + dataBytes, 4);
+  wav.write("WAVE", 8); wav.write("fmt ", 12); wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22);
+  wav.writeUInt32LE(sampleRate, 24); wav.writeUInt32LE(sampleRate * 2, 28);
+  wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34);
+  wav.write("data", 36); wav.writeUInt32LE(dataBytes, 40);
+  const melody = [392, 440, 523.25, 440, 392, 329.63, 392, 440, 587.33, 523.25, 440, 392];
+  for (let i = 0; i < samples; i++) {
+    const t = i / sampleRate;
+    const beat = Math.floor(t / 1.5);
+    const note = melody[beat % melody.length];
+    const local = (t % 1.5) / 1.5;
+    const envelope = Math.min(1, local * 12) * Math.min(1, (1 - local) * 8);
+    const pad = Math.sin(2 * Math.PI * 130.81 * t) * 0.12 +
+      Math.sin(2 * Math.PI * 196 * t) * 0.09;
+    const lead = Math.sin(2 * Math.PI * note * t) * 0.22 * envelope;
+    const value = Math.max(-1, Math.min(1, pad + lead));
+    wav.writeInt16LE(Math.round(value * 32767), 44 + i * 2);
+  }
+  fs.writeFileSync(filePath, wav);
+  tracks.push({ id: "hi5tz-demo-original", name: "HI5TZ Original Instrumental (Demo)", filename,
+    size: wav.length, url: "/music/" + filename });
+  saveTracks(tracks);
+}
+seedOriginalDemoTrack();
 const requireAdmin = (req, res, next) =>
   req.session.admin ? next() : res.status(401).json({ error: "Admin login required" });
 

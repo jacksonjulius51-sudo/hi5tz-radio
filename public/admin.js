@@ -1,10 +1,11 @@
 const $=s=>document.querySelector(s);
+let hostRecorder=null,hostStream=null,hostSocket=null;
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function api(url,options={}){const r=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||"Request failed");return data;}
 async function refresh(){const st=await api("/api/status");$("#login-panel").hidden=st.admin;$("#studio").hidden=!st.admin;if(!st.admin)return;
 $("#used").textContent=(st.usedBytes/1048576).toFixed(1)+" MB";$("#bar-fill").style.width=Math.min(100,st.usedBytes/st.maxBytes*100)+"%";
-const settings=await api("/api/settings");$("#dj-toggle").textContent=settings.autoDj?"Turn Auto DJ off":"Turn Auto DJ on";$("#broadcast-note").textContent=settings.autoDj?"Auto DJ is enabled. Listener devices can play the station playlist.":"Auto DJ is paused.";$("#stream-status").textContent=settings.liveStreamConfigured?"LISTENER STREAM URL CONFIGURED — SOURCE NOT VERIFIED":"NO LIVE STREAM URL CONFIGURED";
-const tracks=await api("/api/tracks");$("#track-list").innerHTML=tracks.map((t,i)=>'<div class="track-row playlist-row"><span class="playlist-name"><b>'+(i+1)+'. '+esc(t.name)+'</b><small>'+(t.size/1048576).toFixed(1)+' MB · '+(t.onAir===false?"OFF AIR":"ON AIR")+'</small></span><div class="playlist-actions"><button type="button" data-move-up="'+esc(t.id)+'" '+(i===0?"disabled":"")+' aria-label="Move up">↑</button><button type="button" data-move-down="'+esc(t.id)+'" '+(i===tracks.length-1?"disabled":"")+' aria-label="Move down">↓</button><button type="button" data-air="'+esc(t.id)+'" data-enabled="'+(t.onAir===false?"false":"true")+'">'+(t.onAir===false?"Put on air":"Take off air")+'</button><button type="button" data-track="'+esc(t.id)+'">Remove</button></div></div>').join("")||'<p class="hint">No tracks uploaded.</p>';
+const settings=await api("/api/settings");$("#dj-toggle").textContent=settings.autoDj?"Turn Auto DJ off":"Turn Auto DJ on";$("#broadcast-note").textContent=settings.autoDj?"Auto DJ is enabled. Listener devices can play the station playlist.":"Auto DJ is paused.";$("#stream-status").textContent=settings.liveStreamConfigured?"LISTENER STREAM URL CONFIGURED":"LISTENER STREAM URL NOT CONFIGURED";$("#host-status").textContent=st.hostLive?"HOST LIVE":"MIC OFF";
+const tracks=await api("/api/tracks");$("#track-list").innerHTML=tracks.map((t,i)=>'<div class="track-row playlist-row"><span class="playlist-name"><b>'+(i+1)+'. '+esc(t.name)+'</b><small>'+(t.size/1048576).toFixed(1)+' MB · '+(t.onAir===false?"OFF AIR":"ON AIR")+'</small></span><div class="playlist-actions"><button type="button" data-preview="'+esc(t.url)+'" data-title="'+esc(t.name)+'">Preview</button><button type="button" data-move-up="'+esc(t.id)+'" '+(i===0?"disabled":"")+' aria-label="Move up">↑</button><button type="button" data-move-down="'+esc(t.id)+'" '+(i===tracks.length-1?"disabled":"")+' aria-label="Move down">↓</button><button type="button" data-air="'+esc(t.id)+'" data-enabled="'+(t.onAir===false?"false":"true")+'">'+(t.onAir===false?"Put on air":"Take off air")+'</button><button type="button" data-track="'+esc(t.id)+'">Remove</button></div></div>').join("")||'<p class="hint">No tracks uploaded.</p>'
 const news=await api("/api/news");$("#news-list").innerHTML=news.map(n=>'<div class="track-row"><span><b>'+esc(n.title)+'</b><br>'+esc(n.body)+'</span><button data-news="'+esc(n.id)+'">Delete</button></div>').join("")||'<p class="hint">No news published.</p>';
 const shows=await api("/api/shows");$("#show-list").innerHTML=shows.map(s=>'<div class="track-row"><span><b>'+esc(s.title)+'</b> · '+esc(s.time)+'<br>'+esc(s.description)+'</span><button data-show="'+esc(s.id)+'">Delete</button></div>').join("")||'<p class="hint">No programmes added.</p>';
 const audience=await api("/api/audience");
@@ -13,6 +14,7 @@ $("#audience-total").textContent=audience.total.visits||0;
 const countryNames=new Intl.DisplayNames(["en"],{type:"region"});
 const countries=Object.entries(audience.total.countries||{}).sort((a,b)=>b[1]-a[1]);
 $("#country-list").innerHTML=countries.map(([code,count])=>'<div class="track-row"><span>'+esc(code==="Unknown"?"Country unavailable":(countryNames.of(code)||code))+'</span><strong>'+count+'</strong></div>').join("")||'<p class="hint">No audience visits recorded yet.</p>';
+document.querySelectorAll("[data-preview]").forEach(b=>b.onclick=()=>{const player=document.createElement("audio");player.controls=true;player.src=b.dataset.preview;player.style.display="block";const old=document.querySelector("#music-preview");if(old)old.remove();player.id="music-preview";$("#track-list").prepend(player);player.play().catch(()=>{});});
 document.querySelectorAll("[data-track]").forEach(b=>b.onclick=async()=>{await api("/api/tracks/"+encodeURIComponent(b.dataset.track),{method:"DELETE"});refresh();});
 document.querySelectorAll("[data-air]").forEach(b=>b.onclick=async()=>{await api("/api/tracks/"+encodeURIComponent(b.dataset.air),{method:"PUT",body:JSON.stringify({onAir:b.dataset.enabled==="false"})});refresh();});
 const move=async(id,delta)=>{const current=await api("/api/tracks");const index=current.findIndex(t=>t.id===id), target=index+delta;if(index<0||target<0||target>=current.length)return;[current[index],current[target]]=[current[target],current[index]];await api("/api/tracks/order",{method:"PUT",body:JSON.stringify({ids:current.map(t=>t.id)})});refresh();};
@@ -28,3 +30,40 @@ $("#upload-form").onsubmit=async e=>{e.preventDefault();const file=$("#audio-fil
 $("#news-form").onsubmit=async e=>{e.preventDefault();try{await api("/api/news",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});e.target.reset();$("#news-message").textContent="News published on the listener website.";refresh();}catch(err){$("#news-message").textContent=err.message;}};
 $("#show-form").onsubmit=async e=>{e.preventDefault();try{await api("/api/shows",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});e.target.reset();$("#show-message").textContent="Programme added to the listener website.";refresh();}catch(err){$("#show-message").textContent=err.message;}};
 refresh().catch(e=>console.error(e));
+async function startHostMic(){
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error("Microphone streaming is not supported in this browser. Use Chrome over HTTPS.");
+  const token=await api("/api/live/token",{method:"POST"});
+  hostStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const protocol=location.protocol==="https:"?"wss:":"ws:";
+  hostSocket=new WebSocket(protocol+"//"+location.host+"/api/live?token="+encodeURIComponent(token.token));
+  await new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>reject(Error("Live connection timed out. Please try again.")),10000);
+    hostSocket.addEventListener("open",()=>{clearTimeout(timeout);resolve();},{once:true});
+    hostSocket.addEventListener("error",()=>{clearTimeout(timeout);reject(Error("Could not connect to the broadcast server."));},{once:true});
+  });
+  const mime=["audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported(t));
+  hostRecorder=new MediaRecorder(hostStream,mime?{mimeType:mime}:{});
+  hostRecorder.ondataavailable=e=>{if(e.data.size&&hostSocket?.readyState===WebSocket.OPEN)hostSocket.send(e.data);};
+  hostRecorder.start(500);
+  hostSocket.onclose=()=>{if(hostRecorder&&hostRecorder.state!=="inactive")stopHostMic();};
+  $("#host-live").textContent="■ STOP LIVE";
+  $("#host-status").textContent="HOST LIVE";
+  $("#host-message").textContent="You are live on HI5TZ Radio. Speak into your microphone.";
+}
+function stopHostMic(){
+  const recorder=hostRecorder,socket=hostSocket,stream=hostStream;
+  hostRecorder=null;hostSocket=null;hostStream=null;
+  if(recorder&&recorder.state!=="inactive")recorder.stop();
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  if(socket&&socket.readyState<2)socket.close();
+  $("#host-live").textContent="🎙 GO LIVE";
+  $("#host-status").textContent="MIC OFF";
+  $("#host-message").textContent="Live microphone stopped. Auto DJ will resume if enabled.";
+}
+$("#host-live").onclick=async()=>{
+  if(hostRecorder){stopHostMic();return;}
+  $("#host-message").textContent="Requesting microphone permission and connecting…";
+  try{await startHostMic();}
+  catch(error){if(hostStream)hostStream.getTracks().forEach(t=>t.stop());if(hostSocket)hostSocket.close();hostStream=null;hostSocket=null;hostRecorder=null;$("#host-status").textContent="MIC OFF";$("#host-live").textContent="🎙 GO LIVE";$("#host-message").textContent=error.message;}
+};
+window.addEventListener("beforeunload",()=>{if(hostRecorder)stopHostMic();});

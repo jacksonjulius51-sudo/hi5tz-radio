@@ -367,15 +367,18 @@ function parseSyndication(xml, source) {
     }
     const published = tagValue(entry, "pubDate") || tagValue(entry, "published") || tagValue(entry, "updated") || tagValue(entry, "date");
     try { const u = new URL(link); if (!/^https?:$/.test(u.protocol)) return null; link = u.href; } catch { return null; }
-    if (!title) return null;
+    if (!title || !published || Number.isNaN(Date.parse(published))) return null;
+    const publishedAt = new Date(published);
+    // Do not surface stale archive entries as current news.
+    if (Date.now() - publishedAt.getTime() > 7 * 24 * 60 * 60 * 1000 || publishedAt.getTime() > Date.now() + 60 * 60 * 1000) return null;
     return {
       id: source.id + ":" + Buffer.from(link).toString("base64url").slice(0, 48),
       title: title.slice(0, 220),
       body: description.slice(0, 420),
-      createdAt: Number.isNaN(Date.parse(published)) ? new Date().toISOString() : new Date(published).toISOString(),
+      createdAt: publishedAt.toISOString(),
       sourceName: source.name, sourceUrl: link, external: true
     };
-  }).filter(Boolean).slice(0, 20);
+  }).filter(Boolean).sort((a,b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 20);
 }
 async function fetchText(url) {
   const controller = new AbortController();
@@ -448,8 +451,15 @@ app.post("/api/news/feeds/refresh", requireAdmin, async (req,res) => {
 });
 
 app.get("/api/news", (req, res) => {
-  const manual = readJson(NEWS_FILE);
-  res.json([...manual, ...syndicatedNews].sort((a,b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0)).slice(0,100));
+  const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const manual = readJson(NEWS_FILE).filter(item => {
+    const published = Date.parse(item.createdAt || "");
+    return Number.isFinite(published) && published >= cutoff && published <= Date.now() + 60 * 60 * 1000;
+  });
+  res.json([...manual, ...syndicatedNews]
+    .filter(item => Number.isFinite(Date.parse(item.createdAt || "")))
+    .sort((a,b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+    .slice(0,100));
 });
 app.get("/api/shows", (req, res) => res.json(readJson(SHOWS_FILE)));
 app.get("/api/settings", (req, res) => res.json({ ...readJson(SETTINGS_FILE), liveStreamConfigured: true }));

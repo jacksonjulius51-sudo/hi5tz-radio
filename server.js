@@ -54,6 +54,8 @@ function startAutoDj() {
 }
 
 const app = express();
+// Railway terminates HTTPS at its proxy; trust it so secure session cookies persist.
+app.set("trust proxy", 1);
 const PORT = process.env.PORT || 3000;
 const ADMIN_USER = process.env.ADMIN_USER || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "change-this-password";

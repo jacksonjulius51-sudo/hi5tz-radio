@@ -31,3 +31,25 @@
 @keyframes vr-bounce{from{transform:scaleY(.25);opacity:.65}to{transform:scaleY(1);opacity:1}}@keyframes vr-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.vr-equalizer i,.vr-platter{animation:none}}@media(max-width:520px){.vr-room{min-height:310px}.vr-platter{width:62px;height:62px}.vr-mixer{grid-template-columns:repeat(3,12px);gap:5px;padding:9px}.vr-deck{left:3%;right:3%;padding:12px}.vr-backwall{padding:18px}.vr-speakers i{width:25px;height:48px}}
 \n.vr-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 8px}.vr-controls .gold-button{margin:0}.vr-controls .hint{margin:0}@media(max-width:520px){.vr-controls button{width:100%;justify-content:center}}
+.vdj-console{margin-top:22px;padding:22px;background:linear-gradient(145deg,#07172d,#122d4d);color:#f3f6fa;border:1px solid #b88e34;box-shadow:0 14px 35px #061a3920}
+.vdj-title{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.vdj-title h3{font:700 27px 'Playfair Display',serif;margin:5px 0;color:#fff}
+.vdj-title .hint,.vdj-console>.hint{color:#c2cede}
+.vdj-decks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+.vdj-deck{padding:17px;background:linear-gradient(145deg,#172f4d,#091a30);border:1px solid #3c5875;min-width:0}
+.vdj-deck h4{margin:0 0 13px;color:#f1c85e;letter-spacing:2px}
+.vdj-deck label,.vdj-mix-controls label{display:block;color:#d8e2ef;font-size:10px;font-weight:700;letter-spacing:1px;margin:12px 0}
+.vdj-deck select{width:100%;padding:12px;background:#f8fafc;color:#10233c;border:1px solid #b7c5d5;border-radius:3px}
+.vdj-deck input[type=range],.vdj-mix-controls input[type=range]{width:100%;accent-color:#e7b83f;display:block;margin-top:10px}
+.vdj-deck-buttons{display:flex;gap:8px;margin-top:12px}
+.vdj-deck-buttons button{background:#e7b83f;border:0;color:#10233c;padding:10px 13px;font-size:10px;font-weight:700;letter-spacing:1px;cursor:pointer}
+.vdj-deck-buttons .outline{background:transparent;border-color:#8294a9;color:#f2f5f8}
+.vdj-mix-controls{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:15px;background:#08182a}
+.vdj-mix-controls label{margin:0}
+.vdj-mix-controls label span{float:right;color:#e7b83f;font-size:9px}
+.vdj-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:15px 0 7px}
+.vdj-actions .gold-button{margin:0}
+.vdj-actions .outline{padding:14px 18px}
+.vdj-actions button:disabled{opacity:.45;cursor:not-allowed}
+.vdj-console .hint{font-size:11px;line-height:1.6}
+@media(max-width:560px){.vdj-console{padding:14px}.vdj-decks,.vdj-mix-controls{grid-template-columns:1fr}.vdj-title h3{font-size:23px}.vdj-actions button{width:100%;justify-content:center}}

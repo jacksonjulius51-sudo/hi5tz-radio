@@ -2,27 +2,58 @@ const $=s=>document.querySelector(s);
 
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+let audienceMap;
 const renderWorldMap = countries => {
-  const mapCountryNames = new Intl.DisplayNames(["en"],{type:"region"});
-  const locations = {
-    TZ:[39,-6],KE:[37,-1],UG:[32,1],RW:[30,-2],BI:[29,-3],CD:[23,-3],ZM:[28,-15],MW:[34,-13],ZA:[25,-29],
-    NG:[8,9],GH:[-2,8],ET:[40,9],EG:[30,27],SA:[45,24],GB:[-2,54],US:[-98,39],CA:[-106,56],BR:[-52,-10],
-    IN:[78,22],CN:[104,35],JP:[138,37],AU:[134,-25],DE:[10,51],FR:[2,46],NL:[5,52],AE:[54,24],
-    TR:[35,39],PK:[69,30],BD:[90,24],ID:[118,-2],PH:[122,12],MX:[-102,23],ES:[-4,40],IT:[12,42],
-    RU:[90,60],SE:[15,62],NO:[10,62],NZ:[172,-41],AR:[-64,-34],CL:[-71,-33],MA:[-7,32],SN:[-14,14],
-    CM:[12,6],MZ:[35,-18],ZW:[30,-19],AO:[18,-12],SD:[30,13],SO:[46,5],QA:[51,25],SG:[104,1]
+  const mapElement=$("#world-map");
+  if(!mapElement || !window.L) {
+    if(mapElement) mapElement.innerHTML='<p class="hint">The map library could not load. Please refresh the admin page.</p>';
+    return;
+  }
+  const locations={
+    TZ:[-6,39],KE:[0,38],UG:[1.3,32.3],RW:[-2,29.9],BI:[-3.5,29.9],CD:[-3,23],ZM:[-13,28],MW:[-13.5,34],ZA:[-29,25],
+    NG:[9,8],GH:[7.9,-1],ET:[9,40],EG:[26,30],SA:[24,45],GB:[54,-2],US:[39,-98],CA:[56,-106],BR:[-10,-52],
+    IN:[22,78],CN:[35,104],JP:[37,138],AU:[-25,134],DE:[51,10],FR:[46,2],NL:[52,5],AE:[24,54],
+    TR:[39,35],PK:[30,69],BD:[24,90],ID:[-2,118],PH:[12,122],MX:[23,-102],ES:[40,-4],IT:[42,12],
+    RU:[60,90],SE:[62,15],NO:[62,10],NZ:[-41,172],AR:[-34,-64],CL:[-33,-71],MA:[32,-7],SN:[14,-14],
+    CM:[6,12],MZ:[-18,35],ZW:[-19,30],AO:[-12,18],SD:[13,30],SO:[5,46],QA:[25,51],SG:[1.3,104],
+    UG:[1.3,32],AT:[47.5,14.5],BE:[50.5,4.5],CH:[47,8],PL:[52,19],PT:[39.5,-8],GR:[39,22],IE:[53,-8],
+    DK:[56,10],FI:[64,26],UA:[49,32],RO:[46,25],CZ:[49.8,15.5],HU:[47,19],IL:[31.5,35],JO:[31,36],
+    IQ:[33,44],IR:[32,53],TH:[15,101],VN:[16,108],MY:[4,102],KR:[36,128],LK:[7,81],NP:[28,84],
+    LY:[27,17],TN:[34,9],DZ:[28,3],CI:[7.5,-5.5],ML:[17,-4],NE:[17,8],BF:[12,-2],TG:[8,1],
+    BJ:[9.5,2.3],LR:[6.5,-9.5],SL:[8.5,-11.5],GM:[13.5,-16.5],ER:[15,39],SS:[7,30],CF:[7,21],
+    GA:[-1,11.7],GQ:[1.5,10.5],CG:[-1,15],BW:[-22,24],NA:[-22,17],LS:[-29.5,28.2],SZ:[-26.5,31.5],
+    MG:[-19,47],MU:[-20,57.5],SC:[-4.6,55.5],IS:[65,-19],CU:[21,-79],CO:[4,-72],PE:[-10,-76],
+    VE:[8,-66],EC:[-1.5,-78],UY:[-33,-56],PY:[-23,-58],BO:[-17,-65],CR:[10,-84],PA:[9,-80],
+    DO:[19,-70],JM:[18,-77],HT:[19,-72],GT:[15,-90],HN:[15,-86],SV:[13.8,-89],NI:[13,-85],
+    KZ:[48,68],UZ:[41,64],AF:[33,66],MN:[46,103],MM:[21,96],KH:[13,105],LA:[19,103],BN:[4.5,114],
+    PG:[-6,147],FJ:[-17.7,178],VU:[-16,167],SB:[-9,160]
   };
-  const points = Object.entries(countries || {}).filter(([code,count]) => locations[code] && count > 0);
-  const project = ([lon,lat]) => [((lon+180)/360*1000).toFixed(1),((90-lat)/180*500).toFixed(1)];
-  const markers = points.map(([code,count]) => {
-    const [x,y]=project(locations[code]), radius=Math.min(15,5+Math.sqrt(count)*1.7);
-    const name=mapCountryNames.of(code)||code;
-    return '<circle cx="'+x+'" cy="'+y+'" r="'+radius.toFixed(1)+'" class="map-dot"><title>'+esc(name)+': '+count+' visits</title></circle><circle cx="'+x+'" cy="'+y+'" r="2.5" class="map-dot-core"/>';
-  }).join("");
-  const map=$("#world-map");
-  if(map) map.innerHTML='<svg viewBox="0 0 1000 500" role="img" aria-label="World map with markers for listener countries" preserveAspectRatio="xMidYMid meet"><path class="land" d="M72 94 L118 55 205 47 252 76 280 111 260 145 229 157 218 190 184 201 165 238 132 225 118 185 90 164 64 130Z M229 251 L270 264 290 302 281 350 260 407 239 375 230 326 211 291Z M414 99 L447 73 478 82 493 111 472 130 444 125Z M453 145 L495 132 535 151 549 198 530 249 511 302 485 348 462 316 451 263 431 211Z M505 94 L560 62 655 58 719 76 778 93 843 121 882 151 858 177 805 170 766 195 720 180 684 204 645 184 608 198 576 169 540 155Z M823 277 L870 266 907 286 900 319 868 335 835 317Z M913 369 L947 366 962 388 945 410 918 401Z" /><g>'+markers+'</g></svg>';
+  if(!audienceMap){
+    mapElement.innerHTML="";
+    audienceMap=L.map(mapElement,{scrollWheelZoom:false,minZoom:2}).setView([15,10],2);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+      maxZoom:8,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'
+    }).addTo(audienceMap);
+  }
+  if(audienceMap.listenerLayer) audienceMap.removeLayer(audienceMap.listenerLayer);
+  const layer=L.layerGroup();
+  const names=new Intl.DisplayNames(["en"],{type:"region"});
+  let mapped=0;
+  Object.entries(countries||{}).forEach(([code,count])=>{
+    if(!locations[code] || !(count>0)) return;
+    const [lat,lon]=locations[code], name=names.of(code)||code;
+    const marker=L.circleMarker([lat,lon],{
+      radius:Math.min(18,6+Math.sqrt(count)*1.8),
+      color:"#fff4ce",weight:2,fillColor:"#d79e22",fillOpacity:.9
+    }).bindPopup("<strong>"+esc(name)+"</strong><br>"+Number(count).toLocaleString()+" recorded visits");
+    marker.bindTooltip(name+" · "+count,{direction:"top"});
+    marker.addTo(layer);mapped++;
+  });
+  layer.addTo(audienceMap);audienceMap.listenerLayer=layer;
+  setTimeout(()=>audienceMap.invalidateSize(),100);
   const summary=$("#map-summary");
-  if(summary) summary.textContent=points.length+" countries mapped · markers show recorded visits";
+  const known=Object.values(countries||{}).reduce((n,v)=>n+(Number(v)||0),0);
+  if(summary) summary.textContent=mapped+" listener countries marked · "+known.toLocaleString()+" recorded visits across all reported countries. Zoom and drag to explore.";
 };
 async function api(url,options={}){const r=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||"Request failed");return data;}
 async function refresh(){const st=await api("/api/status");$("#login-panel").hidden=st.admin;$("#studio").hidden=!st.admin;if(!st.admin)return;

@@ -11,7 +11,12 @@ const renderWorldMap = countries => {
 async function api(url,options={}){const r=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||"Request failed");return data;}
 async function refresh(){const st=await api("/api/status");$("#login-panel").hidden=st.admin;$("#studio").hidden=!st.admin;if(!st.admin)return;
 $("#used").textContent=(st.usedBytes/1048576).toFixed(1)+" MB";$("#bar-fill").style.width=Math.min(100,st.usedBytes/st.maxBytes*100)+"%";
-const settings=await api("/api/settings");$("#dj-toggle").textContent=settings.autoDj?"PAUSE AUTO DJ":"START AUTO DJ";$("#studio-indicator").textContent=st.autoDjRunning?"AUTO DJ ON AIR":"AUTO DJ STANDBY";$("#dj-scene-status").textContent=st.autoDjRunning?"AUTOMATED BROADCAST IS LIVE":"AUTO DJ ENGINE IS IDLE";$("#broadcast-note").textContent=settings.autoDj?(st.autoDjRunning?"Auto DJ is broadcasting continuously from the server, even with zero listeners.":"Auto DJ is enabled but the server stream process is not currently running.") : "Auto DJ is paused.";
+const settings=await api("/api/settings");
+const dw=await api("/api/dw-schedule");
+$("#dw-schedule-enabled").checked=dw.enabled;
+if(!$("#dw-stream-url").value) $("#dw-stream-url").value=settings.dwKiswahiliStreamUrl||"";
+$("#dw-schedule-message").textContent=dw.live?"DW Kiswahili is currently on air.":(dw.streamConfigured?"Schedule enabled · waiting for the next slot.":"Schedule saved, but an authorized DW HTTPS audio stream URL is still required.");
+$("#dj-toggle").textContent=settings.autoDj?"PAUSE AUTO DJ":"START AUTO DJ";$("#studio-indicator").textContent=st.autoDjRunning?"AUTO DJ ON AIR":"AUTO DJ STANDBY";$("#dj-scene-status").textContent=st.autoDjRunning?"AUTOMATED BROADCAST IS LIVE":"AUTO DJ ENGINE IS IDLE";$("#broadcast-note").textContent=settings.autoDj?(st.autoDjRunning?"Auto DJ is broadcasting continuously from the server, even with zero listeners.":"Auto DJ is enabled but the server stream process is not currently running.") : "Auto DJ is paused.";
 const tracks=await api("/api/tracks");$("#dj-track-count").textContent=tracks.length+" TRACKS IN LIBRARY";$("#track-list").innerHTML=tracks.map((t,i)=>'<div class="track-row playlist-row"><span class="playlist-name"><b>'+(i+1)+'. '+esc(t.name)+'</b><small>'+(t.size/1048576).toFixed(1)+' MB · '+(t.onAir===false?"OFF AIR":"ON AIR")+'</small></span><div class="playlist-actions"><button type="button" data-preview="'+esc(t.url)+'" data-title="'+esc(t.name)+'">Preview</button><button type="button" data-move-up="'+esc(t.id)+'" '+(i===0?"disabled":"")+' aria-label="Move up">↑</button><button type="button" data-move-down="'+esc(t.id)+'" '+(i===tracks.length-1?"disabled":"")+' aria-label="Move down">↓</button><button type="button" data-air="'+esc(t.id)+'" data-enabled="'+(t.onAir===false?"false":"true")+'">'+(t.onAir===false?"Put on air":"Take off air")+'</button><button type="button" data-track="'+esc(t.id)+'">Remove</button></div></div>').join("")||'<p class="hint">No tracks uploaded.</p>'
 const news=await api("/api/news");$("#news-list").innerHTML=news.map(n=>'<div class="track-row"><span><b>'+esc(n.title)+'</b><br>'+esc(n.body)+'</span><button data-news="'+esc(n.id)+'">Delete</button></div>').join("")||'<p class="hint">No news published.</p>';
 const shows=await api("/api/shows");$("#show-list").innerHTML=shows.map(s=>'<div class="track-row"><span><b>'+esc(s.title)+'</b> · '+esc(s.time)+'<br>'+esc(s.description)+'</span><button data-show="'+esc(s.id)+'">Delete</button></div>').join("")||'<p class="hint">No programmes added.</p>';
@@ -59,3 +64,20 @@ if(refreshFeedsButton)refreshFeedsButton.onclick=async()=>{
   finally{refreshFeedsButton.disabled=false;}
 };
 refresh().then(refreshNewsFeeds).catch(e=>console.error(e));
+
+
+$("#dw-schedule-form").onsubmit=async e=>{
+  e.preventDefault();
+  const message=$("#dw-schedule-message");
+  message.textContent="Saving DW Kiswahili schedule…";
+  try{
+    const result=await api("/api/dw-schedule",{method:"PUT",body:JSON.stringify({
+      enabled:$("#dw-schedule-enabled").checked,
+      streamUrl:$("#dw-stream-url").value.trim()
+    })});
+    message.textContent=result.streamConfigured
+      ?"DW schedule saved. The server will join the feed at the next scheduled time and return to Auto DJ afterwards."
+      :"Schedule saved, but the authorized DW HTTPS audio stream URL is still required before automatic relay can start.";
+    await refresh();
+  }catch(err){message.textContent=err.message;}
+};

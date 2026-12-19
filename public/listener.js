@@ -7,6 +7,24 @@ const playerNote = document.querySelector("#player-note");
 let tracks = [];
 let index = 0;
 let usingLiveStream = false;
+let stationIdSpoken = false;
+
+function speakStationId() {
+  if (stationIdSpoken || !("speechSynthesis" in window)) return;
+  stationIdSpoken = true;
+  const say = () => {
+    const voices = window.speechSynthesis.getVoices();
+    const femaleVoice = voices.find(v => /female|woman|zira|samantha|victoria|karen|moira|tessa|susan|google uk english female|english.*female/i.test(v.name));
+    const utterance = new SpeechSynthesisUtterance("You are listening to HI5TZ Radio, broadcasting from East Africa.");
+    if (femaleVoice) utterance.voice = femaleVoice;
+    utterance.lang = femaleVoice?.lang || "en-GB";
+    utterance.rate = 0.94;
+    utterance.pitch = 1.12;
+    window.speechSynthesis.speak(utterance);
+  };
+  if (window.speechSynthesis.getVoices().length) say();
+  else window.speechSynthesis.onvoiceschanged = say;
+}
 
 async function load() {
   try {
@@ -56,6 +74,7 @@ function startTrack() {
 }
 
 play.addEventListener("click", () => {
+  if (audio.paused) speakStationId();
   if (audio.paused) {
     if (!audio.src && tracks.length) startTrack();
     else audio.play().catch(() => {

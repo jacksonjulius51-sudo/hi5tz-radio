@@ -5,8 +5,7 @@ const fs = require("fs");
 const path = require("path");
 
 const { spawn } = require("child_process");
-let ffmpegPath;
-try { ffmpegPath = require("ffmpeg-static"); } catch (_) { ffmpegPath = null; }
+const ffmpegPath = process.env.FFMPEG_PATH || "ffmpeg";
 let autoDjProcess = null;
 let autoDjRestartTimer = null;
 let autoDjRetryTimer = null;
@@ -16,7 +15,7 @@ const ICECAST_MOUNT = process.env.ICECAST_MOUNT || "/stream";
 function stopAutoDj() {
   if (autoDjRetryTimer) clearTimeout(autoDjRetryTimer);
   autoDjRetryTimer = null;
-  if (autoDjProcess) { autoDjProcess.kill("SIGTERM"); autoDjProcess = null; }
+  if (autoDjProcess) { const old = autoDjProcess; autoDjProcess = null; old.kill("SIGTERM"); }
 }
 function scheduleAutoDjRestart() {
   if (autoDjRestartTimer) clearTimeout(autoDjRestartTimer);
@@ -37,16 +36,18 @@ function startAutoDj() {
   fs.writeFileSync(playlistFile, tracks.map(t => "file '" + escapeConcatPath(path.join(MUSIC_DIR, t.filename)) + "'").join("\n") + "\n");
   const target = "icecast://source:" + encodeURIComponent(password) + "@" + ICECAST_HOST + ":" + ICECAST_PORT + ICECAST_MOUNT;
   console.log("Starting HI5TZ server-side AutoDJ with " + tracks.length + " tracks.");
-  autoDjProcess = spawn(ffmpegPath, [
+  const child = spawn(ffmpegPath, [
     "-hide_banner", "-loglevel", "warning", "-re", "-stream_loop", "-1",
     "-f", "concat", "-safe", "0", "-i", playlistFile,
     "-vn", "-c:a", "libmp3lame", "-b:a", "128k",
     "-content_type", "audio/mpeg", "-f", "mp3", target
   ], { stdio: ["ignore", "ignore", "pipe"] });
-  autoDjProcess.stderr.on("data", chunk => console.log("AutoDJ:", String(chunk).trim().slice(0, 500)));
-  autoDjProcess.on("error", err => { console.error("AutoDJ process error:", err.message); autoDjProcess = null; });
-  autoDjProcess.on("exit", (code, signal) => {
+  autoDjProcess = child;
+  child.stderr.on("data", chunk => console.log("AutoDJ:", String(chunk).trim().slice(0, 500)));
+  child.on("error", err => { console.error("AutoDJ process error:", err.message); if (autoDjProcess === child) autoDjProcess = null; });
+  child.on("exit", (code, signal) => {
     console.log("AutoDJ stopped:", code, signal);
+    if (autoDjProcess !== child) return;
     autoDjProcess = null;
     if (readJson(SETTINGS_FILE).autoDj) autoDjRetryTimer = setTimeout(startAutoDj, 10000);
   });

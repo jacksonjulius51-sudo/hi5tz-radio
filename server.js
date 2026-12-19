@@ -351,7 +351,7 @@ const decodeXml = value => String(value || "")
   .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
   .replace(/\s+/g, " ").trim();
 const tagValue = (xml, tag) => {
-  const escaped = tag.replace(/[.*+?^\${}()|[\]\\]/g, "\\app.get("/api/news", (req, res) => res.json(readJson(NEWS_FILE)));");
+  const escaped = tag.replace(/[.*+?^${}()|[\]\\]/g, ch => "\\" + ch);
   const match = xml.match(new RegExp("<(?:[\\w.-]+:)?"+escaped+"(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w.-]+:)?"+escaped+"\\s*>", "i"));
   return match ? decodeXml(match[1]) : "";
 };

@@ -38,10 +38,32 @@ function startAutoDj() {
     else if (!tracks.length) console.log("AutoDJ waiting: upload audio to the station library.");
     return;
   }
-  // Play the admin-curated playlist in the exact saved order; excluded tracks stay off air.
+  // Build many independently shuffled rounds so tracks do not repeat until the
+  // current ON AIR library has been played. The stream runs on the server, not per listener.
   const playlistFile = path.join(__dirname, "storage", "autodj-playlist.txt");
   const escapeConcatPath = p => p.replace(/\\/g, "/").replace(/'/g, "'\\''");
-  fs.writeFileSync(playlistFile, tracks.map(t => "file '" + escapeConcatPath(path.join(MUSIC_DIR, t.filename)) + "'").join("\n") + "\n");
+  const shuffle = list => {
+    const copy = list.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  };
+  const run = [];
+  let previousLast = null;
+  const rounds = tracks.length > 1 ? 1000 : 1;
+  for (let round = 0; round < rounds; round++) {
+    const order = shuffle(tracks);
+    if (order.length > 1 && order[0].id === previousLast) [order[0], order[1]] = [order[1], order[0]];
+    if (round === rounds - 1 && order.length > 1 && order[order.length - 1].id === run[0]?.id) {
+      const swapAt = order.findIndex((track, index) => index < order.length - 1 && track.id !== run[0].id);
+      if (swapAt >= 0) [order[swapAt], order[order.length - 1]] = [order[order.length - 1], order[swapAt]];
+    }
+    run.push(...order);
+    previousLast = order[order.length - 1]?.id || null;
+  }
+  fs.writeFileSync(playlistFile, run.map(t => "file '" + escapeConcatPath(path.join(MUSIC_DIR, t.filename)) + "'").join("\n") + "\n");
   const target = "icecast://source:" + encodeURIComponent(password) + "@" + ICECAST_HOST + ":" + ICECAST_PORT + ICECAST_MOUNT;
   console.log("Starting HI5TZ server-side AutoDJ with " + tracks.length + " tracks.");
   const child = spawn(ffmpegPath, [

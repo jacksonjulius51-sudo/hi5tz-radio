@@ -1,6 +1,28 @@
 const $=s=>document.querySelector(s);
 
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const renderWorldMap = countries => {
+  const locations = {
+    TZ:[39,-6],KE:[37,-1],UG:[32,1],RW:[30,-2],BI:[29,-3],CD:[23,-3],ZM:[28,-15],MW:[34,-13],ZA:[25,-29],
+    NG:[8,9],GH:[-2,8],ET:[40,9],EG:[30,27],SA:[45,24],GB:[-2,54],US:[-98,39],CA:[-106,56],BR:[-52,-10],
+    IN:[78,22],CN:[104,35],JP:[138,37],AU:[134,-25],DE:[10,51],FR:[2,46],NL:[5,52],AE:[54,24],
+    TR:[35,39],PK:[69,30],BD:[90,24],ID:[118,-2],PH:[122,12],MX:[-102,23],ES:[-4,40],IT:[12,42],
+    RU:[90,60],SE:[15,62],NO:[10,62],NZ:[172,-41],AR:[-64,-34],CL:[-71,-33],MA:[-7,32],SN:[-14,14],
+    CM:[12,6],MZ:[35,-18],ZW:[30,-19],AO:[18,-12],SD:[30,13],SO:[46,5],QA:[51,25],SG:[104,1]
+  };
+  const points = Object.entries(countries || {}).filter(([code,count]) => locations[code] && count > 0);
+  const project = ([lon,lat]) => [((lon+180)/360*1000).toFixed(1),((90-lat)/180*500).toFixed(1)];
+  const markers = points.map(([code,count]) => {
+    const [x,y]=project(locations[code]), radius=Math.min(15,5+Math.sqrt(count)*1.7);
+    const name=countryNames.of(code)||code;
+    return '<circle cx="'+x+'" cy="'+y+'" r="'+radius.toFixed(1)+'" class="map-dot"><title>'+esc(name)+': '+count+' visits</title></circle><circle cx="'+x+'" cy="'+y+'" r="2.5" class="map-dot-core"/>';
+  }).join("");
+  const map=$("#world-map");
+  if(map) map.innerHTML='<svg viewBox="0 0 1000 500" role="img" aria-label="World map with markers for listener countries" preserveAspectRatio="xMidYMid meet"><path class="land" d="M72 94 L118 55 205 47 252 76 280 111 260 145 229 157 218 190 184 201 165 238 132 225 118 185 90 164 64 130Z M229 251 L270 264 290 302 281 350 260 407 239 375 230 326 211 291Z M414 99 L447 73 478 82 493 111 472 130 444 125Z M453 145 L495 132 535 151 549 198 530 249 511 302 485 348 462 316 451 263 431 211Z M505 94 L560 62 655 58 719 76 778 93 843 121 882 151 858 177 805 170 766 195 720 180 684 204 645 184 608 198 576 169 540 155Z M823 277 L870 266 907 286 900 319 868 335 835 317Z M913 369 L947 366 962 388 945 410 918 401Z" /><g>'+markers+'</g></svg>';
+  const summary=$("#map-summary");
+  if(summary) summary.textContent=points.length+" countries mapped · markers show recorded visits";
+};
 async function api(url,options={}){const r=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||"Request failed");return data;}
 async function refresh(){const st=await api("/api/status");$("#login-panel").hidden=st.admin;$("#studio").hidden=!st.admin;if(!st.admin)return;
 $("#used").textContent=(st.usedBytes/1048576).toFixed(1)+" MB";$("#bar-fill").style.width=Math.min(100,st.usedBytes/st.maxBytes*100)+"%";
@@ -13,6 +35,7 @@ $("#audience-today").textContent=audience.today.visits||0;
 $("#audience-total").textContent=audience.total.visits||0;
 const countryNames=new Intl.DisplayNames(["en"],{type:"region"});
 const countries=Object.entries(audience.total.countries||{}).sort((a,b)=>b[1]-a[1]);
+renderWorldMap(audience.total.countries||{});
 $("#country-list").innerHTML=countries.map(([code,count])=>'<div class="track-row"><span>'+esc(code==="Unknown"?"Country unavailable":(countryNames.of(code)||code))+'</span><strong>'+count+'</strong></div>').join("")||'<p class="hint">No audience visits recorded yet.</p>';
 const sources=Object.entries(audience.total.sources||{}).sort((a,b)=>b[1]-a[1]);
 $("#source-list").innerHTML=sources.map(([source,count])=>'<div class="track-row"><span>'+esc(source)+'</span><strong>'+count+'</strong></div>').join("")||'<p class="hint">No referral-source data recorded yet. Visits without a referrer appear as Direct.</p>';

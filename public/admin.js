@@ -3,6 +3,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 const renderWorldMap = countries => {
+  const mapCountryNames = new Intl.DisplayNames(["en"],{type:"region"});
   const locations = {
     TZ:[39,-6],KE:[37,-1],UG:[32,1],RW:[30,-2],BI:[29,-3],CD:[23,-3],ZM:[28,-15],MW:[34,-13],ZA:[25,-29],
     NG:[8,9],GH:[-2,8],ET:[40,9],EG:[30,27],SA:[45,24],GB:[-2,54],US:[-98,39],CA:[-106,56],BR:[-52,-10],
@@ -15,7 +16,7 @@ const renderWorldMap = countries => {
   const project = ([lon,lat]) => [((lon+180)/360*1000).toFixed(1),((90-lat)/180*500).toFixed(1)];
   const markers = points.map(([code,count]) => {
     const [x,y]=project(locations[code]), radius=Math.min(15,5+Math.sqrt(count)*1.7);
-    const name=countryNames.of(code)||code;
+    const name=mapCountryNames.of(code)||code;
     return '<circle cx="'+x+'" cy="'+y+'" r="'+radius.toFixed(1)+'" class="map-dot"><title>'+esc(name)+': '+count+' visits</title></circle><circle cx="'+x+'" cy="'+y+'" r="2.5" class="map-dot-core"/>';
   }).join("");
   const map=$("#world-map");

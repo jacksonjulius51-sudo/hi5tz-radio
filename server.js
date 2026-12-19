@@ -52,7 +52,7 @@ function startAutoDj() {
   };
   const run = [];
   let previousLast = null;
-  const rounds = tracks.length > 1 ? 1000 : 1;
+  const rounds = tracks.length > 1 ? 100 : 1;
   for (let round = 0; round < rounds; round++) {
     const order = shuffle(tracks);
     if (order.length > 1 && order[0].id === previousLast) [order[0], order[1]] = [order[1], order[0]];

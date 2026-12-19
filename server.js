@@ -91,6 +91,8 @@ const ADMIN_USER = process.env.ADMIN_USER || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "change-this-password";
 const MAX_LIBRARY_BYTES = 3 * 1024 * 1024 * 1024;
 const MUSIC_DIR = path.join(__dirname, "storage", "music");
+const MEDIA_DIR = path.join(__dirname, "storage", "media");
+fs.mkdirSync(MEDIA_DIR, { recursive: true });
 const DB_FILE = path.join(__dirname, "storage", "tracks.json");
 fs.mkdirSync(MUSIC_DIR, { recursive: true });
 if (!fs.existsSync(DB_FILE)) fs.writeFileSync(DB_FILE, "[]");
@@ -300,6 +302,34 @@ for (const [f, initial] of [[NEWS_FILE, "[]"], [SHOWS_FILE, "[]"], [SETTINGS_FIL
 }
 const readJson = f => JSON.parse(fs.readFileSync(f, "utf8"));
 const writeJson = (f, value) => fs.writeFileSync(f, JSON.stringify(value, null, 2));
+const mediaStorage = multer.diskStorage({
+  destination: MEDIA_DIR,
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase().replace(/[^.a-z0-9]/g, "");
+    cb(null, Date.now() + "-" + crypto.randomBytes(6).toString("hex") + ext);
+  }
+});
+const mediaUpload = multer({
+  storage: mediaStorage,
+  limits: { fileSize: 200 * 1024 * 1024, files: 2 },
+  fileFilter: (req, file, cb) => {
+    const imageOk = file.fieldname === "image" && /^image\/(jpeg|png|webp|gif)$/.test(file.mimetype);
+    const videoOk = file.fieldname === "video" && /^video\/(mp4|webm|quicktime)$/.test(file.mimetype);
+    cb(imageOk || videoOk ? null : new Error("Use JPG, PNG, WEBP or GIF images and MP4, WEBM or MOV videos."), imageOk || videoOk);
+  }
+});
+app.post("/api/news/media", requireAdmin, (req, res) => {
+  mediaUpload.fields([{ name: "image", maxCount: 1 }, { name: "video", maxCount: 1 }])(req, res, err => {
+    if (err) return res.status(400).json({ error: err.message });
+    const image = req.files?.image?.[0];
+    const video = req.files?.video?.[0];
+    res.json({
+      imageUrl: image ? "/media/" + encodeURIComponent(image.filename) : "",
+      videoUrl: video ? "/media/" + encodeURIComponent(video.filename) : ""
+    });
+  });
+});
+app.use("/media", express.static(MEDIA_DIR, { acceptRanges: true }));
 app.get("/api/news", (req, res) => res.json(readJson(NEWS_FILE)));
 app.get("/api/shows", (req, res) => res.json(readJson(SHOWS_FILE)));
 app.get("/api/settings", (req, res) => res.json({ ...readJson(SETTINGS_FILE), liveStreamConfigured: true }));
@@ -316,7 +346,9 @@ app.post("/api/news", requireAdmin, (req, res) => {
   const body = String(req.body.body || "").trim().slice(0, 3000);
   if (!title || !body) return res.status(400).json({ error: "Enter a headline and news text." });
   const items = readJson(NEWS_FILE);
-  const item = { id: Date.now().toString(), title, body, createdAt: new Date().toISOString() };
+  const imageUrl = typeof req.body.imageUrl === "string" && req.body.imageUrl.startsWith("/media/") ? req.body.imageUrl : "";
+  const videoUrl = typeof req.body.videoUrl === "string" && req.body.videoUrl.startsWith("/media/") ? req.body.videoUrl : "";
+  const item = { id: Date.now().toString(), title, body, imageUrl, videoUrl, createdAt: new Date().toISOString() };
   items.unshift(item); writeJson(NEWS_FILE, items.slice(0, 100)); res.json({ ok: true, item });
 });
 app.delete("/api/news/:id", requireAdmin, (req, res) => {

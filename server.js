@@ -376,7 +376,7 @@ function parseSyndication(xml, source) {
       title: title.slice(0, 220),
       body: description.slice(0, 420),
       createdAt: publishedAt.toISOString(),
-      sourceName: source.name, sourceUrl: link, external: true
+      sourceName: source.name, sourceUrl: link, publishedAtText: published, external: true
     };
   }).filter(Boolean).sort((a,b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 20);
 }

@@ -27,7 +27,8 @@ function scheduleAutoDjRestart() {
   autoDjRestartTimer = setTimeout(() => { stopAutoDj(); startAutoDj(); }, 1200);
 }
 function startAutoDj() {
-  if (liveHostProcess) return;
+  // Keep exactly one server-side Auto DJ process running, regardless of listener count.
+  if (liveHostProcess || autoDjProcess) return;
   const settings = readJson(SETTINGS_FILE);
   const tracks = readTracks().filter(t => t.onAir !== false && fs.existsSync(path.join(MUSIC_DIR, t.filename)));
   const password = process.env.ICECAST_SOURCE_PASSWORD;
@@ -174,7 +175,9 @@ app.post("/api/login", (req, res) => {
 app.post("/api/logout", (req, res) => req.session.destroy(() => res.json({ ok: true })));
 app.get("/api/status", (req, res) => res.json({
   admin: !!req.session.admin, usedBytes: usedBytes(),
-  maxBytes: MAX_LIBRARY_BYTES, liveStreamUrl: process.env.LIVE_STREAM_URL || "", hostLive: !!liveHostProcess
+  maxBytes: MAX_LIBRARY_BYTES,
+  liveStreamUrl: process.env.LIVE_STREAM_URL || "https://hi5tz-radio-icecast-stream-production.up.railway.app/stream",
+  hostLive: !!liveHostProcess, autoDjRunning: !!autoDjProcess
 }));
 
 app.post("/api/live/token", requireAdmin, (req, res) => {

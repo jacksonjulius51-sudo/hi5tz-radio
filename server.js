@@ -31,6 +31,11 @@ function startAutoDj() {
     else if (!tracks.length) console.log("AutoDJ waiting: upload audio to the station library.");
     return;
   }
+  // Shuffle each complete playlist cycle so tracks are not repeated until all have played.
+  for (let i = tracks.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [tracks[i], tracks[j]] = [tracks[j], tracks[i]];
+  }
   const playlistFile = path.join(__dirname, "storage", "autodj-playlist.txt");
   const escapeConcatPath = p => p.replace(/\\/g, "/").replace(/'/g, "'\\''");
   fs.writeFileSync(playlistFile, tracks.map(t => "file '" + escapeConcatPath(path.join(MUSIC_DIR, t.filename)) + "'").join("\n") + "\n");
@@ -71,6 +76,30 @@ app.use(session({
   resave: false, saveUninitialized: false,
   cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" }
 }));
+
+// Store only aggregate daily audience counts and country codes, never visitor IPs.
+const ANALYTICS_FILE = path.join(__dirname, "storage", "audience-stats.json");
+if (!fs.existsSync(ANALYTICS_FILE)) fs.writeFileSync(ANALYTICS_FILE, JSON.stringify({ days: {} }));
+const countryFromHeaders = req => {
+  const raw = req.get("cf-ipcountry") || req.get("x-vercel-ip-country") || req.get("x-country-code") || "Unknown";
+  const code = String(raw).trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(code) && code !== "XX" ? code : "Unknown";
+};
+app.use((req, res, next) => {
+  if (req.method === "GET" && (req.path === "/" || req.path === "/index.html") && !req.session.admin && !req.session.audienceCounted) {
+    const stats = JSON.parse(fs.readFileSync(ANALYTICS_FILE, "utf8"));
+    const day = new Date().toISOString().slice(0, 10);
+    const country = countryFromHeaders(req);
+    if (!stats.days[day]) stats.days[day] = { visits: 0, countries: {} };
+    stats.days[day].visits++;
+    stats.days[day].countries[country] = (stats.days[day].countries[country] || 0) + 1;
+    const days = Object.keys(stats.days).sort().slice(-90);
+    stats.days = Object.fromEntries(days.map(key => [key, stats.days[key]]));
+    fs.writeFileSync(ANALYTICS_FILE, JSON.stringify(stats));
+    req.session.audienceCounted = true;
+  }
+  next();
+});
 app.use(express.static(path.join(__dirname, "public")));
 
 const readTracks = () => JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
@@ -146,6 +175,17 @@ app.get("/api/status", (req, res) => res.json({
   maxBytes: MAX_LIBRARY_BYTES, liveStreamUrl: process.env.LIVE_STREAM_URL || ""
 }));
 app.get("/api/tracks", (req, res) => res.json(readTracks().map(({ id, name, size, url }) => ({ id, name, size, url }))));
+app.get("/api/audience", requireAdmin, (req, res) => {
+  const stats = JSON.parse(fs.readFileSync(ANALYTICS_FILE, "utf8"));
+  const today = new Date().toISOString().slice(0, 10);
+  const todayStats = stats.days[today] || { visits: 0, countries: {} };
+  const all = Object.values(stats.days).reduce((acc, day) => {
+    acc.visits += day.visits || 0;
+    for (const [country, count] of Object.entries(day.countries || {})) acc.countries[country] = (acc.countries[country] || 0) + count;
+    return acc;
+  }, { visits: 0, countries: {} });
+  res.json({ today: todayStats, total: all, daysTracked: Object.keys(stats.days).length });
+});
 app.post("/api/upload", requireAdmin, (req, res) => {
   if (usedBytes() >= MAX_LIBRARY_BYTES) return res.status(413).json({ error: "The 3GB music library limit has been reached." });
   upload.single("audio")(req, res, err => {

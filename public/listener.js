@@ -94,6 +94,22 @@ async function load() {
   }
 }
 setupMediaSession();
+// The main TUNE IN link is also a user gesture: connect and start the live stream
+// as soon as a visitor clicks it, without requiring a second player-button click.
+const tuneInLink = document.querySelector('.hero-copy a[href="#listen"]');
+if (tuneInLink) tuneInLink.addEventListener("click", () => {
+  speakStationId();
+  if (usingLiveStream && audio.src) {
+    audio.play().then(() => {
+      trackSub.textContent = "Live broadcast — playing now";
+      playerNote.textContent = "You are listening to HI5TZ Radio live.";
+    }).catch(() => {
+      trackSub.textContent = "Live broadcast — ready to play";
+      playerNote.textContent = "Tap the player button if your browser needs another playback gesture.";
+    });
+  }
+});
+
 play.addEventListener("click", () => {
   if (!audio.paused) { audio.pause(); return; }
   speakStationId();

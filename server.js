@@ -259,7 +259,7 @@ const readJson = f => JSON.parse(fs.readFileSync(f, "utf8"));
 const writeJson = (f, value) => fs.writeFileSync(f, JSON.stringify(value, null, 2));
 app.get("/api/news", (req, res) => res.json(readJson(NEWS_FILE)));
 app.get("/api/shows", (req, res) => res.json(readJson(SHOWS_FILE)));
-app.get("/api/settings", (req, res) => res.json({ ...readJson(SETTINGS_FILE), liveStreamConfigured: !!process.env.LIVE_STREAM_URL }));
+app.get("/api/settings", (req, res) => res.json({ ...readJson(SETTINGS_FILE), liveStreamConfigured: true }));
 app.put("/api/settings", requireAdmin, (req, res) => {
   const current = readJson(SETTINGS_FILE);
   if (typeof req.body.autoDj === "boolean") current.autoDj = req.body.autoDj;

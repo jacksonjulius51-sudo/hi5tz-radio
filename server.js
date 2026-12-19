@@ -281,6 +281,7 @@ const writeJson = (f, value) => fs.writeFileSync(f, JSON.stringify(value, null, 
 app.get("/api/news", (req, res) => res.json(readJson(NEWS_FILE)));
 app.get("/api/shows", (req, res) => res.json(readJson(SHOWS_FILE)));
 app.get("/api/settings", (req, res) => res.json({ ...readJson(SETTINGS_FILE), liveStreamConfigured: true }));
+app.post("/api/autodj/restart", requireAdmin, (req, res) => { if (liveHostProcess) return res.status(409).json({ error: "Auto DJ cannot restart while another broadcast source is active." }); scheduleAutoDjRestart(); res.json({ ok: true, message: "Auto DJ restart requested." }); });
 app.put("/api/settings", requireAdmin, (req, res) => {
   const current = readJson(SETTINGS_FILE);
   if (typeof req.body.autoDj === "boolean") current.autoDj = req.body.autoDj;

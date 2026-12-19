@@ -71,8 +71,18 @@ async function load() {
       // restart Auto DJ from this browser: it runs independently on the radio server.
       usingLiveStream = true;
       if (audio.getAttribute("src") !== status.liveStreamUrl) audio.src = status.liveStreamUrl;
-      trackSub.textContent = "Live broadcast — tap Listen to join";
-      playerNote.textContent = "The station keeps playing on the server. Listening connects you to the current live broadcast.";
+      trackSub.textContent = "Live broadcast — connecting…";
+      playerNote.textContent = "Trying to start HI5TZ Radio automatically. If your browser blocks autoplay, tap Listen once.";
+      // Request audible autoplay when the listener opens the website. Browsers may
+      // reject this until the listener interacts with the page; the Listen button remains.
+      audio.autoplay = true;
+      audio.play().then(() => {
+        trackSub.textContent = "Live broadcast — playing now";
+        playerNote.textContent = "You are listening to HI5TZ Radio live.";
+      }).catch(() => {
+        trackSub.textContent = "Live broadcast — ready to play";
+        playerNote.textContent = "Your browser blocked automatic sound. Tap Listen to start the radio.";
+      });
     } else {
       usingLiveStream = false;
       trackSub.textContent = autoDjEnabled ? "Live stream is not configured" : "Auto DJ is currently paused";

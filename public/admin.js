@@ -40,4 +40,22 @@ $("#dj-restart").onclick=async()=>{try{$("#dj-control-message").textContent="Res
 $("#upload-form").onsubmit=async e=>{e.preventDefault();const file=$("#audio-file").files[0];if(!file)return;$("#upload-message").textContent="Uploading…";const fd=new FormData();fd.append("audio",file);const r=await fetch("/api/upload",{method:"POST",body:fd});const d=await r.json();$("#upload-message").textContent=r.ok?"Upload complete.":(d.error||"Upload failed.");if(r.ok)e.target.reset();refresh();};
 $("#news-form").onsubmit=async e=>{e.preventDefault();try{$("#news-message").textContent="Publishing…";const fd=new FormData();const image=$("#news-image").files[0],video=$("#news-video").files[0];if(image)fd.append("image",image);if(video)fd.append("video",video);let media={};if(image||video){const mr=await fetch("/api/news/media",{method:"POST",body:fd});media=await mr.json();if(!mr.ok)throw Error(media.error||"Media upload failed.");}const fields=Object.fromEntries(new FormData(e.target));delete fields.image;delete fields.video;await api("/api/news",{method:"POST",body:JSON.stringify({...fields,...media})});e.target.reset();$("#news-message").textContent="News published on the listener website.";refresh();}catch(err){$("#news-message").textContent=err.message;}};
 $("#show-form").onsubmit=async e=>{e.preventDefault();try{await api("/api/shows",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});e.target.reset();$("#show-message").textContent="Programme added to the listener website.";refresh();}catch(err){$("#show-message").textContent=err.message;}};
-refresh().catch(e=>console.error(e));
+async function refreshNewsFeeds(){
+  const message=$("#news-feed-message"), box=$("#news-feed-status");
+  if(!message||!box)return;
+  try{
+    const data=await api("/api/news/feeds");
+    message.textContent="Automatic refresh runs every 15 minutes. "+data.itemCount+" syndicated headlines currently available.";
+    box.innerHTML=(data.sources||[]).map(s=>'<div class="track-row"><span><b>'+esc(s.name)+'</b><small>'+esc(s.status)+'</small></span><strong>'+Number(s.count||0)+'</strong></div>').join("");
+  }catch(e){message.textContent=e.message;}
+}
+const refreshFeedsButton=$("#refresh-news-feeds");
+if(refreshFeedsButton)refreshFeedsButton.onclick=async()=>{
+  const message=$("#news-feed-message");
+  message.textContent="Refreshing publisher feeds…";
+  refreshFeedsButton.disabled=true;
+  try{await api("/api/news/feeds/refresh",{method:"POST"});await refreshNewsFeeds();message.textContent="Feed refresh completed. "+message.textContent;}
+  catch(e){message.textContent=e.message;}
+  finally{refreshFeedsButton.disabled=false;}
+};
+refresh().then(refreshNewsFeeds).catch(e=>console.error(e));

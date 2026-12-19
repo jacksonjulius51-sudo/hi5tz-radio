@@ -40,15 +40,16 @@ async function load() {
     autoDjEnabled = settings.autoDj !== false;
     renderContent(news, shows);
     if (status.liveStreamUrl) {
-      usingLiveStream = true; audio.src = status.liveStreamUrl;
-      trackSub.textContent = "Live stream selected — tap play to connect";
-      playerNote.textContent = "If no broadcast source is connected, Auto DJ can play the local playlist when enabled.";
-    } else if (tracks.length && autoDjEnabled) {
-      trackSub.textContent = tracks.length + " tracks in the Auto DJ library";
-      playerNote.textContent = "Tap play to start the station playlist on this device.";
+      // Connect listeners to the existing server-side Icecast broadcast. Never start or
+      // restart Auto DJ from this browser: it runs independently on the radio server.
+      usingLiveStream = true;
+      if (audio.getAttribute("src") !== status.liveStreamUrl) audio.src = status.liveStreamUrl;
+      trackSub.textContent = "Live broadcast — tap Listen to join";
+      playerNote.textContent = "The station keeps playing on the server. Listening connects you to the current live broadcast.";
     } else {
-      trackSub.textContent = autoDjEnabled ? "Music library is empty" : "Auto DJ is currently paused";
-      playerNote.textContent = autoDjEnabled ? "The station is ready. Music will appear here when uploaded." : "The station playlist is temporarily paused by the station team.";
+      usingLiveStream = false;
+      trackSub.textContent = autoDjEnabled ? "Live stream is not configured" : "Auto DJ is currently paused";
+      playerNote.textContent = "The live broadcast is not available right now. Please try again later.";
     }
   } catch (error) {
     trackSub.textContent = "Unable to load station";
@@ -56,19 +57,18 @@ async function load() {
   }
 }
 function startTrack() {
-  if (!autoDjEnabled) { trackSub.textContent = "Auto DJ is currently paused"; return; }
-  if (!tracks.length) { trackName.textContent = "Welcome to HI5TZ Radio"; trackSub.textContent = "No music uploaded yet"; return; }
-  usingLiveStream = false;
-  const track = tracks[index % tracks.length];
-  audio.src = track.url; trackName.textContent = track.name; trackSub.textContent = "HI5TZ Auto DJ";
-  playerNote.textContent = "Auto DJ playlist playing on this device.";
-  audio.play().catch(() => { playerNote.textContent = "Tap play to allow audio playback in your browser."; });
+  // Deliberately do not play individual library files in the listener browser.
+  // The server-side Auto DJ is the single continuous source for every listener.
+  trackSub.textContent = "Connecting to the live broadcast…";
 }
 play.addEventListener("click", () => {
   if (!audio.paused) { audio.pause(); return; }
   speakStationId();
-  if (usingLiveStream && audio.src) audio.play().catch(() => { if (autoDjEnabled) startTrack(); });
-  else startTrack();
+  if (usingLiveStream && audio.src) {
+    audio.play().catch(() => { playerNote.textContent = "Unable to connect to the live stream. Please try again."; });
+  } else {
+    playerNote.textContent = "The live broadcast is not available right now. Please try again later.";
+  }
 });
 audio.addEventListener("play", () => { play.textContent = "Ⅱ"; });
 audio.addEventListener("pause", () => { play.textContent = "▶"; });
@@ -78,7 +78,7 @@ audio.addEventListener("error", () => {
   } else if (!tracks.length) playerNote.textContent = "No audio source is available yet.";
 });
 audio.addEventListener("ended", () => {
-  if (!usingLiveStream && autoDjEnabled && tracks.length) { index = (index + 1) % tracks.length; startTrack(); }
+  if (usingLiveStream) playerNote.textContent = "The live connection ended. The station broadcast continues independently; tap Listen to reconnect.";
 });
 document.querySelector("#year").textContent = new Date().getFullYear();
 load();

@@ -450,12 +450,18 @@ app.post("/api/news/feeds/refresh", requireAdmin, async (req,res) => {
   catch (error) { res.status(502).json({ error:"News refresh failed: " + error.message }); }
 });
 
-app.get("/api/news", (req, res) => {
+app.get("/api/news", async (req, res) => {
+  // Wait for a first feed refresh if the listener arrives before startup refresh finishes.
+  if (!syndicatedNews.length) {
+    try { await (newsRefreshPromise || refreshExternalNews()); }
+    catch (error) { console.error("On-demand news refresh:", error.message); }
+  }
   const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
   const manual = readJson(NEWS_FILE).filter(item => {
     const published = Date.parse(item.createdAt || "");
     return Number.isFinite(published) && published >= cutoff && published <= Date.now() + 60 * 60 * 1000;
   });
+  res.set("Cache-Control", "no-store");
   res.json([...manual, ...syndicatedNews]
     .filter(item => Number.isFinite(Date.parse(item.createdAt || "")))
     .sort((a,b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))

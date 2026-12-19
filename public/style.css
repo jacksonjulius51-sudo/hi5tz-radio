@@ -53,3 +53,11 @@
 .vdj-actions button:disabled{opacity:.45;cursor:not-allowed}
 .vdj-console .hint{font-size:11px;line-height:1.6}
 @media(max-width:560px){.vdj-console{padding:14px}.vdj-decks,.vdj-mix-controls{grid-template-columns:1fr}.vdj-title h3{font-size:23px}.vdj-actions button{width:100%;justify-content:center}}
+
+/* Audience world map */
+.world-map{width:100%;overflow:hidden;background:linear-gradient(180deg,#0b2545,#07172d);border:1px solid #243f60;border-radius:8px;padding:10px;margin:14px 0 6px}
+.world-map svg{display:block;width:100%;height:auto;min-height:170px}
+.world-map .land{fill:#24486a;stroke:#547391;stroke-width:1.4;stroke-linejoin:round}
+.world-map .map-dot{fill:#e7b83f;stroke:#fff3c4;stroke-width:1.5;opacity:.92}
+.world-map .map-dot-core{fill:#fff7dc;pointer-events:none}
+#map-summary{margin:0 0 18px}

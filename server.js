@@ -200,12 +200,12 @@ const storage = multer.diskStorage({
   destination: MUSIC_DIR,
   filename: (req, file, cb) => {
     const safe = path.basename(file.originalname).replace(/[^a-zA-Z0-9._-]/g, "_");
-    cb(null, Date.now() + "-" + safe);
+    cb(null, Date.now() + "-" + crypto.randomBytes(5).toString("hex") + "-" + safe);
   }
 });
 const upload = multer({
   storage,
-  limits: { fileSize: MAX_LIBRARY_BYTES },
+  limits: { fileSize: MAX_LIBRARY_BYTES, files: 20 },
   fileFilter: (req, file, cb) => {
     const ok = /^audio\//.test(file.mimetype) || /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(file.originalname);
     cb(ok ? null : new Error("Please upload an audio file"), ok);
@@ -250,20 +250,26 @@ app.get("/api/audience", requireAdmin, (req, res) => {
 });
 app.post("/api/upload", requireAdmin, (req, res) => {
   if (usedBytes() >= MAX_LIBRARY_BYTES) return res.status(413).json({ error: "The 3GB music library limit has been reached." });
-  upload.single("audio")(req, res, err => {
-    if (err) return res.status(400).json({ error: err.message });
-    if (!req.file) return res.status(400).json({ error: "Choose an audio file." });
-    if (usedBytes() + req.file.size > MAX_LIBRARY_BYTES) {
-      fs.unlinkSync(req.file.path);
-      return res.status(413).json({ error: "This upload would exceed the 3GB total library limit." });
+  upload.array("audio", 20)(req, res, err => {
+    const files = req.files || [];
+    const removeUploaded = () => files.forEach(file => { try { fs.unlinkSync(file.path); } catch {} });
+    if (err) { removeUploaded(); return res.status(400).json({ error: err.message }); }
+    if (!files.length) return res.status(400).json({ error: "Choose one or more audio files." });
+    const incomingBytes = files.reduce((sum, file) => sum + file.size, 0);
+    if (usedBytes() + incomingBytes > MAX_LIBRARY_BYTES) {
+      removeUploaded();
+      return res.status(413).json({ error: "These files would exceed the 3GB total music library limit. Remove some files or upload a smaller selection." });
     }
     const tracks = readTracks();
-    const track = { id: Date.now().toString(), name: req.file.originalname, filename: req.file.filename,
-      size: req.file.size, url: "/music/" + encodeURIComponent(req.file.filename) };
-    track.onAir = true;
-    tracks.push(track); saveTracks(tracks);
+    const added = files.map((file, index) => ({
+      id: Date.now().toString() + "-" + index + "-" + crypto.randomBytes(3).toString("hex"),
+      name: file.originalname, filename: file.filename, size: file.size,
+      url: "/music/" + encodeURIComponent(file.filename), onAir: true
+    }));
+    tracks.push(...added);
+    saveTracks(tracks);
     scheduleAutoDjRestart();
-    res.json({ ok: true, track });
+    res.json({ ok: true, tracks: added });
   });
 });
 app.put("/api/tracks/order", requireAdmin, (req, res) => {

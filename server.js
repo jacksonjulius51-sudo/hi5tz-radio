@@ -334,11 +334,11 @@ app.use("/media", express.static(MEDIA_DIR, { acceptRanges: true }));
 // External Kiswahili news feeds. The server discovers RSS/Atom links from each
 // publisher page and only stores headlines, short descriptions and source links.
 const NEWS_FEED_SOURCES = [
-  { id: "bbc", name: "BBC Swahili", page: "https://www.bbc.com/swahili" },
-  { id: "voa", name: "VOA Swahili", page: "https://www.voaswahili.com/rssfeeds" },
-  { id: "dw", name: "DW Kiswahili", page: "https://www.dw.com/sw/" },
-  { id: "trt", name: "TRT Kiswahili", page: "https://www.trt.net.tr/kiswahili" },
-  { id: "nhk", name: "NHK WORLD-JAPAN Kiswahili", page: "https://www3.nhk.or.jp/nhkworld/sw/" }
+  { id: "bbc", name: "BBC Swahili", page: "https://www.bbc.com/swahili", feedPages: ["https://www.bbc.com/swahili"] },
+  { id: "voa", name: "VOA Swahili", page: "https://www.voaswahili.com/", feedPages: ["https://www.voaswahili.com/rssfeeds", "https://www.voaswahili.com/"] },
+  { id: "dw", name: "DW Kiswahili", page: "https://www.dw.com/sw/", feedPages: ["https://www.dw.com/sw/"] },
+  { id: "trt", name: "TRT Kiswahili", page: "https://www.trt.net.tr/kiswahili", feedPages: ["https://www.trt.net.tr/kiswahili"] },
+  { id: "nhk", name: "NHK WORLD-JAPAN Kiswahili", page: "https://www3.nhk.or.jp/nhkworld/sw/", feedPages: ["https://www3.nhk.or.jp/nhkworld/sw/"] }
 ];
 let syndicatedNews = [];
 let newsFeedStatus = NEWS_FEED_SOURCES.map(s => ({ id:s.id, name:s.name, status:"Waiting for first refresh", count:0 }));
@@ -355,30 +355,71 @@ const tagValue = (xml, tag) => {
   const match = xml.match(new RegExp("<(?:[\\w.-]+:)?"+escaped+"(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w.-]+:)?"+escaped+"\\s*>", "i"));
   return match ? decodeXml(match[1]) : "";
 };
-function parseSyndication(xml, source) {
-  const entries = xml.match(/<(?:item|entry)\b[\s\S]*?<\/(?:item|entry)>/gi) || [];
+function normalizeExternalItem(raw, source, baseUrl) {
+  const title = String(raw.title || raw.headline || raw.name || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  const body = String(raw.description || raw.summary || raw.abstract || raw.content_text || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  const rawLink = raw.link || raw.url || raw.guid || raw.external_url || "";
+  const rawDate = raw.pubDate || raw.published || raw.datePublished || raw.date_published || raw.updated || raw.dateModified || raw.date || raw.created_at || "";
+  let link;
+  try { link = new URL(rawLink, baseUrl).href; const u = new URL(link); if (!/^https?:$/.test(u.protocol)) return null; } catch { return null; }
+  const time = Date.parse(rawDate);
+  if (!title || !Number.isFinite(time)) return null;
+  if (Date.now() - time > 7 * 24 * 60 * 60 * 1000 || time > Date.now() + 60 * 60 * 1000) return null;
+  return { id: source.id + ":" + Buffer.from(link).toString("base64url").slice(0,48), title:title.slice(0,220),
+    body:body.slice(0,420), createdAt:new Date(time).toISOString(), sourceName:source.name,
+    sourceUrl:link, publishedAtText:String(rawDate), external:true };
+}
+function parseSyndication(xml, source, baseUrl) {
+  const trimmed = String(xml || "").trim();
+  if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+    try {
+      const data = JSON.parse(trimmed);
+      const rows = Array.isArray(data) ? data : (data.items || data.articles || data.entries || data.results || []);
+      return rows.map(item => normalizeExternalItem(item, source, baseUrl)).filter(Boolean)
+        .sort((a,b) => Date.parse(b.createdAt)-Date.parse(a.createdAt)).slice(0,20);
+    } catch {}
+  }
+  const entries = trimmed.match(/<(?:item|entry)\b[\s\S]*?<\/(?:item|entry)>/gi) || [];
   return entries.map(entry => {
     const title = tagValue(entry, "title");
     const description = tagValue(entry, "description") || tagValue(entry, "summary") || tagValue(entry, "content");
     let link = tagValue(entry, "link");
-    if (!link) {
-      const atomLink = entry.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*>/i);
-      if (atomLink) link = atomLink[1];
-    }
-    const published = tagValue(entry, "pubDate") || tagValue(entry, "published") || tagValue(entry, "updated") || tagValue(entry, "date");
-    try { const u = new URL(link); if (!/^https?:$/.test(u.protocol)) return null; link = u.href; } catch { return null; }
-    if (!title || !published || Number.isNaN(Date.parse(published))) return null;
-    const publishedAt = new Date(published);
-    // Do not surface stale archive entries as current news.
-    if (Date.now() - publishedAt.getTime() > 7 * 24 * 60 * 60 * 1000 || publishedAt.getTime() > Date.now() + 60 * 60 * 1000) return null;
-    return {
-      id: source.id + ":" + Buffer.from(link).toString("base64url").slice(0, 48),
-      title: title.slice(0, 220),
-      body: description.slice(0, 420),
-      createdAt: publishedAt.toISOString(),
-      sourceName: source.name, sourceUrl: link, publishedAtText: published, external: true
-    };
-  }).filter(Boolean).sort((a,b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0, 20);
+    if (!link) { const atomLink = entry.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*>/i); if (atomLink) link = atomLink[1]; }
+    const published = tagValue(entry, "pubDate") || tagValue(entry, "published") || tagValue(entry, "updated") || tagValue(entry, "date") || tagValue(entry, "datePublished");
+    return normalizeExternalItem({title,description,link,pubDate:published}, source, baseUrl);
+  }).filter(Boolean).sort((a,b) => Date.parse(b.createdAt)-Date.parse(a.createdAt)).slice(0,20);
+}
+function parsePublisherPage(html, source, pageUrl) {
+  const found = new Map();
+  const add = raw => { const item = normalizeExternalItem(raw, source, pageUrl); if (item) found.set(item.sourceUrl,item); };
+  const blocks = String(html).match(/<script[^>]+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi) || [];
+  for (const block of blocks) {
+    const payload = block.replace(/^<script[^>]*>/i,"").replace(/<\/script>$/i,"").trim();
+    try {
+      const parsed = JSON.parse(payload);
+      const visit = node => {
+        if (!node || typeof node !== "object") return;
+        if (Array.isArray(node)) return node.forEach(visit);
+        const types = Array.isArray(node["@type"]) ? node["@type"] : [node["@type"]];
+        if (types.some(t => /NewsArticle|Article|ReportageNewsArticle/i.test(String(t)))) {
+          const main = typeof node.mainEntityOfPage === "string" ? node.mainEntityOfPage : node.mainEntityOfPage?.["@id"];
+          add({title:node.headline || node.name, description:node.description, url:node.url || node["@id"] || main,
+            datePublished:node.datePublished || node.dateCreated || node.dateModified});
+        }
+        visit(node["@graph"]); visit(node.itemListElement);
+      };
+      visit(parsed);
+    } catch {}
+  }
+  const articles = String(html).match(/<article\b[\s\S]*?<\/article>/gi) || [];
+  for (const article of articles) {
+    const anchor = article.match(/<a\b[^>]*href=["']([^"']+)["'][^>]*>/i);
+    const heading = article.match(/<(?:h[1-6]|title)[^>]*>([\s\S]*?)<\/(?:h[1-6]|title)>/i);
+    const timeTag = article.match(/<time\b[^>]*datetime=["']([^"']+)["'][^>]*>/i);
+    const desc = article.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+    if (anchor && heading && timeTag) add({title:heading[1].replace(/<[^>]*>/g," "), description:desc?.[1] || "", url:anchor[1], datePublished:timeTag[1]});
+  }
+  return [...found.values()].sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt)).slice(0,20);
 }
 async function fetchText(url) {
   const controller = new AbortController();
@@ -393,30 +434,37 @@ async function fetchText(url) {
   } finally { clearTimeout(timer); }
 }
 async function discoverFeed(source) {
-  const page = await fetchText(source.page);
+  const pages = [...new Set(source.feedPages || [source.page])];
   const candidates = [];
-  const alternate = /<link\b(?=[^>]*\brel=["'][^"']*alternate[^"']*["'])(?=[^>]*\btype=["'][^"']*(?:rss|atom|xml)[^"']*["'])[^>]*>/gi;
-  for (const match of page.text.matchAll(alternate)) {
-    const href = match[0].match(/\bhref=["']([^"']+)["']/i);
-    if (href) candidates.push(new URL(href[1], page.url).href);
+  const pageResults = [];
+  for (const pageUrl of pages) {
+    try {
+      const page = await fetchText(pageUrl);
+      pageResults.push(page);
+      const alternate = /<link\b(?=[^>]*\brel=["'][^"']*alternate[^"']*["'])(?=[^>]*\btype=["'][^"']*(?:rss|atom|xml|json)[^"']*["'])[^>]*>/gi;
+      for (const match of page.text.matchAll(alternate)) {
+        const href = match[0].match(/\bhref=["']([^"']+)["']/i);
+        if (href) candidates.push(new URL(href[1], page.url).href);
+      }
+      const anchors = /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+      for (const match of page.text.matchAll(anchors)) {
+        if (/rss|atom|feed|subscribe/i.test(decodeXml(match[2]) + " " + match[1])) candidates.push(new URL(match[1], page.url).href);
+      }
+    } catch (error) { console.log("News page unavailable (" + source.name + "):", error.message); }
   }
-  if (source.id === "voa") {
-    const anchors = /<a\b[^>]*href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
-    for (const match of page.text.matchAll(anchors)) {
-      const label = decodeXml(match[2]);
-      if (/^rss$|subscribe/i.test(label)) candidates.push(new URL(match[1], page.url).href);
-    }
-  }
-  const unique = [...new Set(candidates)].filter(url => {
-    try { const u = new URL(url); return /^https?:$/.test(u.protocol); } catch { return false; }
-  });
+  const unique = [...new Set(candidates)].filter(url => { try { return /^https?:$/.test(new URL(url).protocol); } catch { return false; } });
   for (const url of unique) {
     try {
       const result = await fetchText(url);
-      if (/<(?:rss|feed|rdf:RDF)\b/i.test(result.text.slice(0, 5000))) return { url, xml: result.text };
-    } catch {}
+      const items = parseSyndication(result.text, source, result.url);
+      if (items.length) return {url,items};
+    } catch (error) { console.log("News feed candidate failed (" + source.name + "):", error.message); }
   }
-  throw new Error("No readable public RSS/Atom feed was discovered on the publisher page.");
+  for (const page of pageResults) {
+    const items = parsePublisherPage(page.text, source, page.url);
+    if (items.length) return {url:page.url,items,scraped:true};
+  }
+  throw new Error("Publisher page returned no current dated RSS or article headlines.");
 }
 async function refreshExternalNews() {
   if (newsRefreshPromise) return newsRefreshPromise;
@@ -424,11 +472,11 @@ async function refreshExternalNews() {
     const results = await Promise.all(NEWS_FEED_SOURCES.map(async source => {
       try {
         const feed = await discoverFeed(source);
-        const items = parseSyndication(feed.xml, source);
-        if (!items.length) throw new Error("Feed returned no readable headlines.");
-        return { source, items, status: { id:source.id, name:source.name, status:"Connected", count:items.length, feedUrl:feed.url, checkedAt:new Date().toISOString() } };
+        const items = feed.items || [];
+        if (!items.length) throw new Error("Publisher returned no current dated headlines.");
+        return { source, items, status: { id:source.id, name:source.name, status:feed.scraped ? "Connected (publisher page)" : "Connected (RSS/Atom)", count:items.length, feedUrl:feed.url, checkedAt:new Date().toISOString() } };
       } catch (error) {
-        return { source, items:[], status:{ id:source.id, name:source.name, status:"Feed unavailable: " + String(error.message || error).slice(0,150), count:0, checkedAt:new Date().toISOString() } };
+        return { source, items:[], status:{ id:source.id, name:source.name, status:"Unavailable: " + String(error.message || error).slice(0,150), count:0, checkedAt:new Date().toISOString() } };
       }
     }));
     const byId = new Map();

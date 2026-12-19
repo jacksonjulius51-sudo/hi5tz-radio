@@ -155,6 +155,7 @@ app.post("/api/upload", requireAdmin, (req, res) => {
     const track = { id: Date.now().toString(), name: req.file.originalname, filename: req.file.filename,
       size: req.file.size, url: "/music/" + encodeURIComponent(req.file.filename) };
     tracks.push(track); saveTracks(tracks);
+    scheduleAutoDjRestart();
     res.json({ ok: true, track });
   });
 });
@@ -164,6 +165,7 @@ app.delete("/api/tracks/:id", requireAdmin, (req, res) => {
   if (!track) return res.status(404).json({ error: "Track not found" });
   fs.unlink(path.join(MUSIC_DIR, track.filename), () => {});
   saveTracks(tracks.filter(t => t.id !== track.id));
+  scheduleAutoDjRestart();
   res.json({ ok: true });
 });
 app.use("/music", express.static(MUSIC_DIR, { acceptRanges: true }));
@@ -183,6 +185,7 @@ app.put("/api/settings", requireAdmin, (req, res) => {
   const current = readJson(SETTINGS_FILE);
   if (typeof req.body.autoDj === "boolean") current.autoDj = req.body.autoDj;
   writeJson(SETTINGS_FILE, current);
+  scheduleAutoDjRestart();
   res.json({ ok: true, ...current });
 });
 app.post("/api/news", requireAdmin, (req, res) => {

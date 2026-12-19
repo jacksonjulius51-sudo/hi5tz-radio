@@ -6,6 +6,33 @@ const playerNote = document.querySelector("#player-note");
 const volume = document.querySelector("#volume");
 const shareRadio = document.querySelector("#share-radio");
 let usingLiveStream = false, stationIdSpoken = false, autoDjEnabled = true;
+let mediaSessionReady = false;
+function setupMediaSession() {
+  if (!("mediaSession" in navigator) || mediaSessionReady) return;
+  mediaSessionReady = true;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: "HI5TZ Radio — Live",
+      artist: "Broadcasting from East Africa",
+      album: "HI5TZ Radio",
+      artwork: [
+        { src: "/histz-logo.jpg", sizes: "512x512", type: "image/jpeg" }
+      ]
+    });
+    navigator.mediaSession.setActionHandler("play", () => {
+      if (usingLiveStream && audio.paused) audio.play().catch(() => {});
+    });
+    navigator.mediaSession.setActionHandler("pause", () => {
+      if (!audio.paused) audio.pause();
+    });
+    navigator.mediaSession.setActionHandler("stop", () => {
+      audio.pause();
+    });
+  } catch (error) {
+    // Media Session controls vary by browser; normal audio playback still works.
+  }
+}
+
 
 function safeText(value) {
   return String(value || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -56,6 +83,7 @@ async function load() {
     playerNote.textContent = "Please refresh the page and try again.";
   }
 }
+setupMediaSession();
 play.addEventListener("click", () => {
   if (!audio.paused) { audio.pause(); return; }
   speakStationId();
@@ -65,8 +93,8 @@ play.addEventListener("click", () => {
     playerNote.textContent = "The live broadcast is not available right now. Please try again later.";
   }
 });
-audio.addEventListener("play", () => { play.textContent = "Ⅱ"; });
-audio.addEventListener("pause", () => { play.textContent = "▶"; });
+audio.addEventListener("play", () => { play.textContent = "Ⅱ"; if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing"; });
+audio.addEventListener("pause", () => { play.textContent = "▶"; if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused"; });
 audio.addEventListener("error", () => {
   if (usingLiveStream) playerNote.textContent = "Live broadcast unavailable. The station playlist is managed by the admin; please try reconnecting later.";
 });

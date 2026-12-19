@@ -14,6 +14,8 @@ $("#audience-total").textContent=audience.total.visits||0;
 const countryNames=new Intl.DisplayNames(["en"],{type:"region"});
 const countries=Object.entries(audience.total.countries||{}).sort((a,b)=>b[1]-a[1]);
 $("#country-list").innerHTML=countries.map(([code,count])=>'<div class="track-row"><span>'+esc(code==="Unknown"?"Country unavailable":(countryNames.of(code)||code))+'</span><strong>'+count+'</strong></div>').join("")||'<p class="hint">No audience visits recorded yet.</p>';
+const sources=Object.entries(audience.total.sources||{}).sort((a,b)=>b[1]-a[1]);
+$("#source-list").innerHTML=sources.map(([source,count])=>'<div class="track-row"><span>'+esc(source)+'</span><strong>'+count+'</strong></div>').join("")||'<p class="hint">No referral-source data recorded yet. Visits without a referrer appear as Direct.</p>';
 document.querySelectorAll("[data-preview]").forEach(b=>b.onclick=()=>{const player=document.createElement("audio");player.controls=true;player.src=b.dataset.preview;player.style.display="block";const old=document.querySelector("#music-preview");if(old)old.remove();player.id="music-preview";$("#track-list").prepend(player);player.play().catch(()=>{});});
 document.querySelectorAll("[data-track]").forEach(b=>b.onclick=async()=>{await api("/api/tracks/"+encodeURIComponent(b.dataset.track),{method:"DELETE"});refresh();});
 document.querySelectorAll("[data-air]").forEach(b=>b.onclick=async()=>{await api("/api/tracks/"+encodeURIComponent(b.dataset.air),{method:"PUT",body:JSON.stringify({onAir:b.dataset.enabled==="false"})});refresh();});

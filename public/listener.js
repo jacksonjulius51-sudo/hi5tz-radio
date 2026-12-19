@@ -163,3 +163,18 @@ volume.addEventListener("input", () => { audio.volume = Number(volume.value); })
 audio.volume = Number(volume.value);
 document.querySelector("#year").textContent = new Date().getFullYear();
 load();
+
+// Keep publisher headlines fresh without requiring a full page reload.
+async function refreshNewsOnly() {
+  try {
+    const response = await fetch("/api/news", { cache: "no-store" });
+    if (!response.ok) return;
+    const news = await response.json();
+    const newsBox = document.querySelector("#news-items");
+    if (newsBox) newsBox.innerHTML = (news || []).map(n => `<article><span>${safeText(n.sourceName || "HI5TZ Radio")} · ${safeText(newsPublishedLabel(n))}</span><h3>${safeText(n.title)}</h3><p>${safeText(n.body)}</p>${n.imageUrl && n.imageUrl.startsWith("/media/") ? `<img class="news-image" src="${safeText(n.imageUrl)}" alt="${safeText(n.title)}" loading="lazy">` : ""}${n.videoUrl && n.videoUrl.startsWith("/media/") ? `<video class="news-video" src="${safeText(n.videoUrl)}" controls preload="metadata"></video>` : ""}${n.external && n.sourceUrl ? `<p><a class="news-source-link" href="${safeText(n.sourceUrl)}" target="_blank" rel="noopener noreferrer">Soma habari kamili kwa chanzo ↗</a></p>` : ""}</article>`).join("") || '<p class="hint">No fresh news available yet.</p>';
+  } catch (error) {
+    console.warn("News refresh failed:", error);
+  }
+}
+setInterval(refreshNewsOnly, 60 * 1000);
+

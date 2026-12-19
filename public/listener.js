@@ -13,10 +13,10 @@ function speakStationId() {
   stationIdSpoken = true;
   const say = () => {
     const voices = window.speechSynthesis.getVoices();
-    const voice = voices.find(v => /female|woman|zira|samantha|victoria|karen|moira|tessa|susan|google uk english female|english.*female/i.test(v.name));
-    const utterance = new SpeechSynthesisUtterance("You are listening to HI5TZ Radio, broadcasting from East Africa.");
+    const voice = voices.find(v => /male|david|mark|daniel|james|george|guy|alex|fred|google.*male/i.test(v.name));
+    const utterance = new SpeechSynthesisUtterance("This is HI5TZ FM Radio.");
     if (voice) utterance.voice = voice;
-    utterance.lang = voice?.lang || "en-GB"; utterance.rate = 0.94; utterance.pitch = 1.12;
+    utterance.lang = voice?.lang || "en-GB"; utterance.rate = 0.88; utterance.pitch = 0.68;
     window.speechSynthesis.speak(utterance);
   };
   if (window.speechSynthesis.getVoices().length) say();

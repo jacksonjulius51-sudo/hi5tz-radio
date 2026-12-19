@@ -51,7 +51,8 @@ function startAutoDj() {
     if (readJson(SETTINGS_FILE).autoDj) autoDjRetryTimer = setTimeout(startAutoDj, 10000);
   });
 }
-\nconst app = express();
+
+const app = express();
 const PORT = process.env.PORT || 3000;
 const ADMIN_USER = process.env.ADMIN_USER || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "change-this-password";

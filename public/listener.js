@@ -4,6 +4,7 @@ const trackName = document.querySelector("#track-name");
 const trackSub = document.querySelector("#track-sub");
 const playerNote = document.querySelector("#player-note");
 const volume = document.querySelector("#volume");
+const shareRadio = document.querySelector("#share-radio");
 let usingLiveStream = false, stationIdSpoken = false, autoDjEnabled = true;
 
 function safeText(value) {
@@ -71,6 +72,29 @@ audio.addEventListener("error", () => {
 });
 audio.addEventListener("ended", () => {
   if (usingLiveStream) playerNote.textContent = "The live connection ended. The station broadcast continues independently; tap Listen to reconnect.";
+});
+shareRadio.addEventListener("click", async () => {
+  const shareUrl = window.location.origin + "/";
+  const shareData = {
+    title: "HI5TZ Radio — Live",
+    text: "Listen to HI5TZ Radio live from East Africa:",
+    url: shareUrl
+  };
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+      playerNote.textContent = "Thanks for sharing HI5TZ Radio!";
+    } else if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(shareUrl);
+      playerNote.textContent = "Radio link copied. Send it to your friends so they can listen live.";
+    } else {
+      window.prompt("Copy this link and share it with your friends:", shareUrl);
+    }
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      playerNote.textContent = "Unable to share automatically. Copy the radio website link from your browser address bar.";
+    }
+  }
 });
 volume.addEventListener("input", () => { audio.volume = Number(volume.value); });
 audio.volume = Number(volume.value);

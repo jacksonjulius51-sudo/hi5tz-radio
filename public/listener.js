@@ -7,7 +7,7 @@ const playerNote = document.querySelector("#player-note");
 let tracks = [];
 let index = 0;
 let usingLiveStream = false;
-let stationIdSpoken = false;
+let stationIdSpoken = false;\nlet autoDjEnabled = true;
 
 function speakStationId() {
   if (stationIdSpoken || !("speechSynthesis" in window)) return;

@@ -34,7 +34,7 @@ function startAutoDj() {
   }
   const playlistFile = path.join(__dirname, "storage", "autodj-playlist.txt");
   const escapeConcatPath = p => p.replace(/\\/g, "/").replace(/'/g, "'\\''");
-  fs.writeFileSync(playlistFile, tracks.map(t => "file '" + escapeConcatPath(path.join(MUSIC_DIR, t.filename)) + "'").join("\\n") + "\\n");
+  fs.writeFileSync(playlistFile, tracks.map(t => "file '" + escapeConcatPath(path.join(MUSIC_DIR, t.filename)) + "'").join("\n") + "\n");
   const target = "icecast://source:" + encodeURIComponent(password) + "@" + ICECAST_HOST + ":" + ICECAST_PORT + ICECAST_MOUNT;
   console.log("Starting HI5TZ server-side AutoDJ with " + tracks.length + " tracks.");
   autoDjProcess = spawn(ffmpegPath, [

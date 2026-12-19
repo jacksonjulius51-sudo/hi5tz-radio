@@ -51,9 +51,18 @@ function speakStationId() {
   if (window.speechSynthesis.getVoices().length) say();
   else window.speechSynthesis.onvoiceschanged = say;
 }
+function newsPublishedLabel(item) {
+  // For syndicated stories, preserve the publisher's exact published date/time string.
+  // This avoids replacing it with the time HI5TZ fetched the feed or shifting its date
+  // when a visitor is in a different time zone.
+  if (item.publishedAtText) return item.publishedAtText;
+  const date = new Date(item.createdAt);
+  return Number.isNaN(date.getTime()) ? "Publication date unavailable" :
+    date.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+}
 function renderContent(news, shows) {
   const newsBox = document.querySelector("#news-items"), showBox = document.querySelector("#show-items");
-  if (newsBox) newsBox.innerHTML = (news || []).map(n => `<article><span>${safeText(n.sourceName || "HI5TZ Radio")} · ${new Date(n.createdAt).toLocaleDateString()}</span><h3>${safeText(n.title)}</h3><p>${safeText(n.body)}</p>${n.imageUrl && n.imageUrl.startsWith("/media/") ? `<img class="news-image" src="${safeText(n.imageUrl)}" alt="${safeText(n.title)}" loading="lazy">` : ""}${n.videoUrl && n.videoUrl.startsWith("/media/") ? `<video class="news-video" src="${safeText(n.videoUrl)}" controls preload="metadata"></video>` : ""}${n.external && n.sourceUrl ? `<p><a class="news-source-link" href="${safeText(n.sourceUrl)}" target="_blank" rel="noopener noreferrer">Soma habari kamili kwa chanzo ↗</a></p>` : ""}</article>`).join("") || '<p class="hint">No news posted yet.</p>';
+  if (newsBox) newsBox.innerHTML = (news || []).map(n => `<article><span>${safeText(n.sourceName || "HI5TZ Radio")} · ${safeText(newsPublishedLabel(n))}</span><h3>${safeText(n.title)}</h3><p>${safeText(n.body)}</p>${n.imageUrl && n.imageUrl.startsWith("/media/") ? `<img class="news-image" src="${safeText(n.imageUrl)}" alt="${safeText(n.title)}" loading="lazy">` : ""}${n.videoUrl && n.videoUrl.startsWith("/media/") ? `<video class="news-video" src="${safeText(n.videoUrl)}" controls preload="metadata"></video>` : ""}${n.external && n.sourceUrl ? `<p><a class="news-source-link" href="${safeText(n.sourceUrl)}" target="_blank" rel="noopener noreferrer">Soma habari kamili kwa chanzo ↗</a></p>` : ""}</article>`).join("") || '<p class="hint">No news posted yet.</p>';
   if (showBox) showBox.innerHTML = (shows || []).map((s,i) => `<article><span>${String(i+1).padStart(2,"0")} / ${safeText(s.time || "PROGRAMME")}</span><h3>${safeText(s.title)}</h3><p>${safeText(s.description)}</p></article>`).join("") || '<p class="hint">Programme schedule coming soon.</p>';
 }
 async function load() {

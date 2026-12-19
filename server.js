@@ -39,7 +39,7 @@ const upload = multer({
   storage,
   limits: { fileSize: MAX_LIBRARY_BYTES },
   fileFilter: (req, file, cb) => {
-    const ok = /^audio\\//.test(file.mimetype) || /\\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(file.originalname);
+    const ok = /^audio\//.test(file.mimetype) || /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(file.originalname);
     cb(ok ? null : new Error("Please upload an audio file"), ok);
   }
 });

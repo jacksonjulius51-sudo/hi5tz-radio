@@ -71,3 +71,6 @@
 .listener-map-count{display:flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;border:2px solid #fff;border-radius:18px;background:#16834a;color:#fff;font-size:12px;font-weight:800;line-height:1;white-space:nowrap;box-shadow:0 2px 8px #102b1b55}
 .leaflet-popup-content-wrapper{background:#fff;color:#17251d}
 .leaflet-tooltip{border:1px solid #cdd8cf;color:#17452b;background:#fff}
+
+/* Station news media */
+.news-image,.news-video{display:block;width:100%;max-height:420px;object-fit:contain;margin:16px 0 0;border-radius:6px;background:#071a36}.show-grid article{min-width:0;overflow:hidden}

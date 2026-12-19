@@ -30,3 +30,4 @@
 .vr-deck-footer{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#c3d2e3;font-size:8px;letter-spacing:1.5px}.vr-deck-footer strong{color:#f4cd66}
 @keyframes vr-bounce{from{transform:scaleY(.25);opacity:.65}to{transform:scaleY(1);opacity:1}}@keyframes vr-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.vr-equalizer i,.vr-platter{animation:none}}@media(max-width:520px){.vr-room{min-height:310px}.vr-platter{width:62px;height:62px}.vr-mixer{grid-template-columns:repeat(3,12px);gap:5px;padding:9px}.vr-deck{left:3%;right:3%;padding:12px}.vr-backwall{padding:18px}.vr-speakers i{width:25px;height:48px}}
+\n.vr-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 8px}.vr-controls .gold-button{margin:0}.vr-controls .hint{margin:0}@media(max-width:520px){.vr-controls button{width:100%;justify-content:center}}

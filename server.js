@@ -21,6 +21,9 @@ let liveHostSocket = null;
 let dwBroadcastProcess = null;
 let dwBroadcastTimer = null;
 let dwBroadcastSlotKey = null;
+let dwTrafficPollTimer = null;
+let dwTrafficPolling = false;
+let dwTrafficCurrentSessionId = null;
 const liveTokens = new Map();
 const ICECAST_HOST = process.env.ICECAST_HOST || "hi5tz-radio-icecast-stream.railway.internal";
 const ICECAST_PORT = Number(process.env.ICECAST_PORT || 8000);
@@ -137,6 +140,8 @@ app.use(session({
 // Store aggregate daily audience counts, country codes and referrer categories only.
 const ANALYTICS_FILE = path.join(__dirname, "storage", "audience-stats.json");
 if (!fs.existsSync(ANALYTICS_FILE)) fs.writeFileSync(ANALYTICS_FILE, JSON.stringify({ days: {} }));
+const DW_TRAFFIC_FILE = path.join(__dirname, "storage", "dw-traffic.json");
+if (!fs.existsSync(DW_TRAFFIC_FILE)) fs.writeFileSync(DW_TRAFFIC_FILE, JSON.stringify({ sessions: [] }));
 const countryFromHeaders = req => {
   const raw = req.get("cf-ipcountry") || req.get("x-vercel-ip-country") || req.get("x-country-code") || "Unknown";
   const code = String(raw).trim().toUpperCase();
@@ -233,7 +238,7 @@ const hashStaffPassword = (password, salt = crypto.randomBytes(16).toString("hex
 const staffRoleAllows = (role, method, route) => {
   if (method === "GET" && [
     "/api/status","/api/settings","/api/tracks","/api/audience","/api/news","/api/news/feeds",
-    "/api/news/feeds/status","/api/shows","/api/dw-schedule","/api/requests","/api/polls/manage",
+    "/api/news/feeds/status","/api/shows","/api/dw-schedule","/api/admin/dw-traffic","/api/requests","/api/polls/manage",
     "/api/announcements","/api/admin/profile","/api/admin/staff","/api/admin/promotions",
     "/api/admin/audit","/api/admin/operations/overview","/api/admin/calendar",
     "/api/admin/audience/report","/api/admin/audience.csv","/api/admin/media"
@@ -480,6 +485,104 @@ for (const [f, initial] of [[NEWS_FILE, "[]"], [SHOWS_FILE, "[]"], [SETTINGS_FIL
 const readJson = f => JSON.parse(fs.readFileSync(f, "utf8"));
 const writeJson = (f, value) => fs.writeFileSync(f, JSON.stringify(value, null, 2));
 
+function beginDwTrafficSession(slot, slotKey) {
+  const data = readJson(DW_TRAFFIC_FILE);
+  const session = {
+    id: crypto.randomUUID(), slot: slot.label, slotKey,
+    startedAt: new Date().toISOString(), endedAt: null, endReason: null,
+    currentListeners: null, peakListeners: 0, listenerMinutes: 0,
+    sampleCount: 0, trackingAvailable: false, lastSampleAt: null,
+    lastListenerCount: null
+  };
+  data.sessions = [session, ...(data.sessions || [])].slice(0, 90);
+  writeJson(DW_TRAFFIC_FILE, data);
+  dwTrafficCurrentSessionId = session.id;
+}
+function updateDwTrafficSample(listenerCount) {
+  const data = readJson(DW_TRAFFIC_FILE);
+  const session = (data.sessions || []).find(x => x.id === dwTrafficCurrentSessionId);
+  if (!session) return;
+  const now = Date.now();
+  const previousAt = session.lastSampleAt ? Date.parse(session.lastSampleAt) : null;
+  if (previousAt && Number.isFinite(session.lastListenerCount)) {
+    const minutes = Math.min(1, Math.max(0, now - previousAt) / 60000);
+    session.listenerMinutes += ((session.lastListenerCount + listenerCount) / 2) * minutes;
+  }
+  session.currentListeners = listenerCount;
+  session.peakListeners = Math.max(session.peakListeners || 0, listenerCount);
+  session.sampleCount = (session.sampleCount || 0) + 1;
+  session.trackingAvailable = true;
+  session.lastSampleAt = new Date(now).toISOString();
+  session.lastListenerCount = listenerCount;
+  writeJson(DW_TRAFFIC_FILE, data);
+}
+function markDwTrafficUnavailable() {
+  const data = readJson(DW_TRAFFIC_FILE);
+  const session = (data.sessions || []).find(x => x.id === dwTrafficCurrentSessionId);
+  if (!session) return;
+  session.trackingAvailable = false;
+  session.currentListeners = null;
+  writeJson(DW_TRAFFIC_FILE, data);
+}
+function finishDwTrafficSession(reason) {
+  if (dwTrafficPollTimer) clearInterval(dwTrafficPollTimer);
+  dwTrafficPollTimer = null;
+  dwTrafficPolling = false;
+  if (!dwTrafficCurrentSessionId) return;
+  const data = readJson(DW_TRAFFIC_FILE);
+  const session = (data.sessions || []).find(x => x.id === dwTrafficCurrentSessionId);
+  if (session && !session.endedAt) {
+    session.endedAt = new Date().toISOString();
+    session.endReason = reason;
+    session.currentListeners = 0;
+  }
+  writeJson(DW_TRAFFIC_FILE, data);
+  dwTrafficCurrentSessionId = null;
+}
+function readIcecastListenerCount() {
+  return new Promise(resolve => {
+    const request = http.get({
+      hostname: ICECAST_HOST, port: ICECAST_PORT, path: "/status-json.xsl",
+      timeout: 3000, headers: { Accept: "application/json" }
+    }, response => {
+      let body = "";
+      response.setEncoding("utf8");
+      response.on("data", chunk => { body += chunk; if (body.length > 1024 * 1024) request.destroy(); });
+      response.on("end", () => {
+        try {
+          const root = JSON.parse(body);
+          let sources = root?.icestats?.source || [];
+          if (!Array.isArray(sources)) sources = [sources];
+          const source = sources.find(item =>
+            String(item.mount || "").replace(/\/$/, "") === ICECAST_MOUNT.replace(/\/$/, "") ||
+            String(item.listenurl || "").endsWith(ICECAST_MOUNT)
+          ) || (sources.length === 1 ? sources[0] : null);
+          if (!source || source.listeners === undefined) return resolve(null);
+          const count = Number(source.listeners);
+          resolve(Number.isFinite(count) && count >= 0 ? count : null);
+        } catch { resolve(null); }
+      });
+    });
+    request.on("timeout", () => request.destroy());
+    request.on("error", () => resolve(null));
+  });
+}
+async function pollDwTraffic() {
+  if (!dwTrafficCurrentSessionId || dwTrafficPolling) return;
+  dwTrafficPolling = true;
+  try {
+    const count = await readIcecastListenerCount();
+    if (count === null) markDwTrafficUnavailable();
+    else updateDwTrafficSample(count);
+  } catch { markDwTrafficUnavailable(); }
+  finally { dwTrafficPolling = false; }
+}
+function startDwTrafficPolling() {
+  if (dwTrafficPollTimer) clearInterval(dwTrafficPollTimer);
+  pollDwTraffic();
+  dwTrafficPollTimer = setInterval(pollDwTraffic, 15000);
+}
+
 // DW Kiswahili daily relay schedule in Tanzania time (Africa/Dar_es_Salaam).
 // The authorized HTTPS audio source is supplied by the station administrator.
 const DW_NEWS_SLOTS = [
@@ -501,6 +604,7 @@ function stopDwBroadcast(reason = "DW Kiswahili slot ended") {
   const child = dwBroadcastProcess;
   if (!child) return;
   dwBroadcastProcess = null;
+  finishDwTrafficSession(reason);
   console.log(reason);
   child.kill("SIGTERM");
   if (readJson(SETTINGS_FILE).autoDj && !liveHostProcess) setTimeout(startAutoDj, 1500);
@@ -524,15 +628,19 @@ function startDwBroadcast(slot, slotKey) {
     "-content_type", "audio/mpeg", "-f", "mp3", target
   ], { stdio: ["ignore", "ignore", "pipe"] });
   dwBroadcastProcess = child;
+  beginDwTrafficSession(slot, slotKey);
+  startDwTrafficPolling();
   child.stderr.on("data", chunk => console.log("DW relay:", String(chunk).trim().slice(0, 500)));
   child.on("error", err => {
     console.error("DW relay process error:", err.message);
     if (dwBroadcastProcess === child) dwBroadcastProcess = null;
+    finishDwTrafficSession("DW relay process error");
     if (readJson(SETTINGS_FILE).autoDj && !liveHostProcess) setTimeout(startAutoDj, 1500);
   });
   child.on("exit", (code, signal) => {
     if (dwBroadcastProcess !== child) return;
     dwBroadcastProcess = null;
+    finishDwTrafficSession("DW relay process ended");
     console.log("DW relay ended:", code, signal);
     if (readJson(SETTINGS_FILE).autoDj && !liveHostProcess) setTimeout(startAutoDj, 1500);
   });
@@ -932,6 +1040,23 @@ app.get("/news", async (req, res) => {
 
 app.get("/api/shows", (req, res) => res.json(readJson(SHOWS_FILE)));
 app.get("/api/settings", (req, res) => res.json({ autoDj: !!readJson(SETTINGS_FILE).autoDj, liveStreamConfigured: !!process.env.ICECAST_SOURCE_PASSWORD }));
+app.get("/api/admin/dw-traffic", requireAdmin, (req, res) => {
+  const data = readJson(DW_TRAFFIC_FILE);
+  const sessions = (data.sessions || []).slice(0, 30).map(({lastListenerCount, ...row}) => row);
+  const total = sessions.reduce((sum, row) => ({
+    sessions: sum.sessions + 1,
+    peakListeners: Math.max(sum.peakListeners, Number(row.peakListeners || 0)),
+    listenerMinutes: sum.listenerMinutes + Number(row.listenerMinutes || 0)
+  }), {sessions: 0, peakListeners: 0, listenerMinutes: 0});
+  const active = sessions.find(row => !row.endedAt) || null;
+  res.json({
+    active: !!dwBroadcastProcess, currentListeners: active?.currentListeners ?? null,
+    trackingAvailable: !!active?.trackingAvailable, peakListeners: active?.peakListeners || 0,
+    listenerMinutes: Number(total.listenerMinutes.toFixed(1)),
+    sessionCount: total.sessions, totalPeakListeners: total.peakListeners,
+    sessions: sessions.slice(0, 10)
+  });
+});
 app.get("/api/dw-schedule", requireAdmin, (req, res) => {
   const settings = readJson(SETTINGS_FILE);
   res.json({

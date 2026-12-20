@@ -13,6 +13,7 @@ let autoDjProcess = null;
 let autoDjRestartTimer = null;
 let autoDjRetryTimer = null;
 let liveHostProcess = null;
+let liveHostSocket = null;
 let dwBroadcastProcess = null;
 let dwBroadcastTimer = null;
 let dwBroadcastSlotKey = null;
@@ -249,6 +250,21 @@ app.post("/api/live/token", requireAdmin, (req, res) => {
   const token = crypto.randomBytes(32).toString("hex");
   liveTokens.set(token, Date.now() + 60000);
   res.json({ token });
+});
+
+app.post("/api/live/stop", requireAdmin, (req, res) => {
+  if (liveHostSocket && liveHostSocket.readyState === 1) {
+    liveHostSocket.close(1000, "Broadcast ended by station administrator.");
+    return res.json({ ok: true, message: "Live microphone broadcast stop requested." });
+  }
+  if (liveHostProcess) {
+    const child = liveHostProcess;
+    liveHostProcess = null;
+    child.kill("SIGTERM");
+    if (readJson(SETTINGS_FILE).autoDj) setTimeout(startAutoDj, 1500);
+    return res.json({ ok: true, message: "Live broadcast stopped; Auto DJ is restarting." });
+  }
+  res.json({ ok: true, message: "No live microphone broadcast is active." });
 });
 
 app.get("/api/tracks", requireAdmin, (req, res) => res.json(readTracks().map(t => ({ id: t.id, name: t.name, size: t.size, url: t.url, onAir: t.onAir !== false }))));
@@ -1101,6 +1117,7 @@ server.on("upgrade", (req, socket, head) => {
   liveWss.handleUpgrade(req, socket, head, ws => liveWss.emit("connection", ws, req));
 });
 liveWss.on("connection", ws => {
+  liveHostSocket = ws;
   const password = process.env.ICECAST_SOURCE_PASSWORD;
   if (!password) { ws.close(1011, "Live source not configured"); return; }
   stopAutoDj();
@@ -1115,6 +1132,7 @@ liveWss.on("connection", ws => {
   child.on("exit", () => {
     if (liveHostProcess !== child) return;
     liveHostProcess = null;
+    if (liveHostSocket === ws) liveHostSocket = null;
     if (ws.readyState === 1) ws.close(1011, "Broadcast ended");
     if (readJson(SETTINGS_FILE).autoDj) setTimeout(startAutoDj, 1500);
   });
@@ -1123,10 +1141,11 @@ liveWss.on("connection", ws => {
   ws.on("close", () => {
     if (liveHostProcess === child) {
       liveHostProcess = null;
+      if (liveHostSocket === ws) liveHostSocket = null;
       child.stdin.end();
       setTimeout(() => { if (child.exitCode === null) child.kill("SIGTERM"); if (readJson(SETTINGS_FILE).autoDj) startAutoDj(); }, 1200);
     }
   });
-  ws.on("error", () => { if (liveHostProcess === child) { liveHostProcess = null; child.kill("SIGTERM"); if (readJson(SETTINGS_FILE).autoDj) setTimeout(startAutoDj, 1500); } });
+  ws.on("error", () => { if (liveHostProcess === child) { liveHostProcess = null; if (liveHostSocket === ws) liveHostSocket = null; child.kill("SIGTERM"); if (readJson(SETTINGS_FILE).autoDj) setTimeout(startAutoDj, 1500); } });
 });
 server.listen(PORT, () => { console.log("HI5TZ Radio running at http://localhost:" + PORT); startAutoDj(); checkDwSchedule(); setInterval(checkDwSchedule, 15000); });

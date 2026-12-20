@@ -229,8 +229,10 @@ app.use(auditAdminAction);
 app.post("/api/login", (req, res) => {
   if (req.body.username === ADMIN_USER && req.body.password === ADMIN_PASSWORD) {
     req.session.admin = true;
+    if (typeof recordSecurityEvent === "function") recordSecurityEvent({ type: "login_success", username: String(req.body.username).slice(0,80) });
     return res.json({ ok: true });
   }
+  if (typeof recordSecurityEvent === "function") recordSecurityEvent({ type: "login_failed", username: String(req.body.username || "").slice(0,80) });
   res.status(401).json({ error: "Incorrect username or password" });
 });
 app.post("/api/logout", (req, res) => req.session.destroy(() => res.json({ ok: true })));
@@ -999,6 +1001,92 @@ app.get("/api/admin/backup", requireAdmin, (req,res) => {
   res.set("Content-Disposition",'attachment; filename="hi5tz-radio-backup-'+new Date().toISOString().slice(0,10)+'.json"');
   res.send(JSON.stringify(backup,null,2));
 });
+
+
+
+// Station operations centre: calendar, audience exports, media inventory and security events.
+const CALENDAR_FILE = path.join(__dirname, "storage", "content-calendar.json");
+const SECURITY_FILE = path.join(__dirname, "storage", "security-events.json");
+for (const [file, initial] of [[CALENDAR_FILE, "[]"], [SECURITY_FILE, "[]"]]) {
+  if (!fs.existsSync(file)) fs.writeFileSync(file, initial);
+}
+const recordSecurityEvent = (event) => {
+  try {
+    const rows = readJson(SECURITY_FILE);
+    rows.unshift({ id: crypto.randomUUID(), at: new Date().toISOString(), ...event });
+    writeJson(SECURITY_FILE, rows.slice(0, 200));
+  } catch (error) { console.error("Security event log:", error.message); }
+};
+app.get("/api/admin/operations/overview", requireAdmin, (req,res) => {
+  const mode = liveHostProcess ? "Live presenter" : dwBroadcastProcess ? "Scheduled DW relay" : autoDjProcess ? "Auto DJ" : "Standby";
+  res.json({
+    mode, autoDjEnabled: !!readJson(SETTINGS_FILE).autoDj,
+    autoDjRunning: !!autoDjProcess, livePresenterOnAir: !!liveHostProcess,
+    dwRelayOnAir: !!dwBroadcastProcess, serverUptimeSeconds: Math.floor(process.uptime()),
+    streamUrl: process.env.LIVE_STREAM_URL || "https://hi5tz-radio-icecast-stream-production.up.railway.app/stream",
+    listenerCount: null,
+    listenerCountNote: "Live listener count is not currently exposed by the connected Icecast status endpoint."
+  });
+});
+app.get("/api/admin/calendar", requireAdmin, (req,res) => res.json(readJson(CALENDAR_FILE)));
+app.post("/api/admin/calendar", requireAdmin, (req,res) => {
+  const title=String(req.body.title||"").trim().slice(0,120);
+  const kind=String(req.body.kind||"Programme");
+  const start=String(req.body.start||"").trim().slice(0,32);
+  const notes=String(req.body.notes||"").trim().slice(0,500);
+  if(!title || !start || !Number.isFinite(Date.parse(start))) return res.status(400).json({error:"Enter a title and valid date/time."});
+  if(!["Programme","Interview","News","Announcement","Outside broadcast"].includes(kind)) return res.status(400).json({error:"Choose a valid calendar category."});
+  const rows=readJson(CALENDAR_FILE), item={id:crypto.randomUUID(),title,kind,start,notes,createdAt:new Date().toISOString()};
+  rows.push(item); rows.sort((a,b)=>Date.parse(a.start)-Date.parse(b.start));
+  writeJson(CALENDAR_FILE,rows.slice(-300)); res.json({ok:true,item});
+});
+app.delete("/api/admin/calendar/:id", requireAdmin, (req,res) => {
+  writeJson(CALENDAR_FILE,readJson(CALENDAR_FILE).filter(x=>x.id!==req.params.id)); res.json({ok:true});
+});
+app.get("/api/admin/audience/report", requireAdmin, (req,res) => {
+  const stats=readJson(ANALYTICS_FILE);
+  const days=Object.entries(stats.days||{}).sort((a,b)=>a[0].localeCompare(b[0])).map(([date,row])=>({
+    date,visits:Number(row.visits||0),countries:Object.keys(row.countries||{}).length
+  }));
+  res.json({days,totals:days.reduce((a,d)=>({visits:a.visits+d.visits,days:a.days+1}),{visits:0,days:0})});
+});
+app.get("/api/admin/audience.csv", requireAdmin, (req,res) => {
+  const stats=readJson(ANALYTICS_FILE);
+  const rows=["date,visits,country_code,country_visits,source,source_visits"];
+  for(const [date,day] of Object.entries(stats.days||{})){
+    const countries=Object.entries(day.countries||{});
+    const sources=Object.entries(day.sources||{});
+    const count=Math.max(1,countries.length,sources.length);
+    for(let i=0;i<count;i++){
+      const c=countries[i]||["",""], s=sources[i]||["",""];
+      rows.push([date,day.visits||0,c[0],c[1],s[0],s[1]].map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(","));
+    }
+  }
+  res.type("text/csv").set("Content-Disposition",'attachment; filename="hi5tz-audience-report.csv"').send(rows.join("\n"));
+});
+app.get("/api/admin/media", requireAdmin, (req,res) => {
+  const audio=readTracks().map(t=>({id:t.id,name:t.name,filename:t.filename,size:t.size,type:"audio",url:t.url,onAir:t.onAir!==false}));
+  const media=fs.readdirSync(MEDIA_DIR,{withFileTypes:true}).filter(x=>x.isFile()).map(file=>{
+    const full=path.join(MEDIA_DIR,file.name), stat=fs.statSync(full);
+    const url="/media/"+encodeURIComponent(file.name);
+    const referenced=readJson(NEWS_FILE).some(n=>n.imageUrl===url||n.videoUrl===url);
+    return {id:file.name,name:file.name,filename:file.name,size:stat.size,type:"media",url,referenced};
+  });
+  res.json({audio,media,totalBytes:audio.reduce((n,x)=>n+x.size,0)+media.reduce((n,x)=>n+x.size,0)});
+});
+app.delete("/api/admin/media/:filename", requireAdmin, (req,res) => {
+  const filename=path.basename(req.params.filename);
+  const full=path.join(MEDIA_DIR,filename);
+  if(!fs.existsSync(full)) return res.status(404).json({error:"Media file not found."});
+  const url="/media/"+encodeURIComponent(filename);
+  if(readJson(NEWS_FILE).some(n=>n.imageUrl===url||n.videoUrl===url)) return res.status(409).json({error:"This file is attached to a published story. Remove the story first."});
+  fs.unlinkSync(full); res.json({ok:true});
+});
+app.get("/api/admin/security", requireAdmin, (req,res) => res.json({
+  events:readJson(SECURITY_FILE).slice(0,100),
+  controls:{singleAdminAccount:true,staffRoleLogins:false,sessionRevocation:false},
+  note:"This installation currently uses one administrator credential. Staff directory roles are not separate login permissions."
+}));
 
 const server = http.createServer(app);
 const liveWss = new WebSocketServer({ noServer: true, maxPayload: 1024 * 1024 });

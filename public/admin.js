@@ -10,7 +10,7 @@ const renderWorldMap = countries => {
 };
 async function api(url,options={}){const r=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||"Request failed");return data;}
 async function refresh(){const st=await api("/api/status");$("#login-panel").hidden=st.admin;$("#studio").hidden=!st.admin;if(!st.admin)return;
-$("#used").textContent=(st.usedBytes/1048576).toFixed(1)+" MB";$("#bar-fill").style.width=Math.min(100,st.usedBytes/st.maxBytes*100)+"%";
+$("#used").textContent=(st.usedBytes/1048576).toFixed(1)+" MB used / "+(st.maxBytes/1048576).toFixed(0)+" MB total";$("#bar-fill").style.width=Math.min(100,st.usedBytes/st.maxBytes*100)+"%";
 const settings=await api("/api/settings");
 const dw=await api("/api/dw-schedule");
 $("#dw-schedule-enabled").checked=dw.enabled;

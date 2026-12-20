@@ -1,0 +1,81 @@
+"use strict";
+const http=require("http"),fs=require("fs"),path=require("path"),crypto=require("crypto");
+const {spawn}=require("child_process");
+const {S3Client}=require("@aws-sdk/client-s3");
+const {Upload}=require("@aws-sdk/lib-storage");
+const PORT=Number(process.env.PORT||3001),TOKEN=process.env.BROADCAST_ENGINE_TOKEN||"";
+const CONFIG_URL=process.env.BROADCAST_CONFIG_URL||"",FFMPEG=process.env.FFMPEG_PATH||"ffmpeg";
+const HOST=process.env.ICECAST_HOST||"hi5tz-radio-icecast-stream.railway.internal";
+const ICECAST_PORT=Number(process.env.ICECAST_PORT||8000),MOUNT=process.env.ICECAST_MOUNT||"/stream";
+const PASSWORD=process.env.ICECAST_SOURCE_PASSWORD||"",ACTIVE=process.env.BROADCAST_ENGINE_ACTIVE==="true";
+const ready=()=>!!(process.env.S3_ENDPOINT&&process.env.S3_BUCKET&&process.env.AWS_ACCESS_KEY_ID&&process.env.AWS_SECRET_ACCESS_KEY);
+const s3=new S3Client({region:process.env.S3_REGION||"auto",endpoint:process.env.S3_ENDPOINT,credentials:ready()?{accessKeyId:process.env.AWS_ACCESS_KEY_ID,secretAccessKey:process.env.AWS_SECRET_ACCESS_KEY}:undefined});
+let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="";
+const playlist="/tmp/hi5tz-autodj-playlist.txt",target=()=>"icecast://source:"+encodeURIComponent(PASSWORD)+"@"+HOST+":"+ICECAST_PORT+MOUNT;
+const log=(...x)=>console.log(new Date().toISOString(),...x),auth=req=>!!TOKEN&&req.headers.authorization==="Bearer "+TOKEN;
+function apiUrl(pathname){return CONFIG_URL.replace(/\/internal\/broadcast\/config\/?$/,"")+pathname;}
+function tz(){return Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Dar_es_Salaam",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(x=>x.type!=="literal").map(x=>[x.type,x.value]));}
+async function postStatus(){if(!CONFIG_URL||!TOKEN)return;const body={mode,autoDjRunning:mode==="Auto DJ",dwRelayOnAir:mode==="Scheduled DW relay",recordingActive:!!recording};try{await fetch(apiUrl("/internal/broadcast/status"),{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+TOKEN},body:JSON.stringify(body),signal:AbortSignal.timeout(5000)});}catch(e){log("Status sync:",e.message);}}
+function setMode(v){if(mode!==v){mode=v;log("Mode:",v);}postStatus();}
+function stopMain(reason){if(!processOnAir)return;const c=processOnAir;processOnAir=null;log("Stopping",mode,reason);c.kill("SIGTERM");}
+function stopRecording(reason){if(!recording)return;const c=recording;recording=null;log("Stop recorder:",reason);c.kill("SIGTERM");}
+async function getConfig(){const r=await fetch(CONFIG_URL,{headers:{authorization:"Bearer "+TOKEN,"cache-control":"no-cache"},signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error("Config HTTP "+r.status);config=await r.json();}
+function startAutoDj(){
+ if(!ACTIVE||!PASSWORD||!config||!config.autoDj||!config.tracks?.length||Date.now()<holdUntil||slotKey||processOnAir)return;
+ const ids=config.tracks.map(t=>t.id).join("|");
+ if(ids!==lastIds||!fs.existsSync(playlist)){const rows=config.tracks.slice().sort(()=>Math.random()-.5).map(t=>"file '"+String(t.url).replace(/\\/g,"/").replace(/'/g,"'\\''")+"'");fs.writeFileSync(playlist,rows.join("\n")+"\n");lastIds=ids;}
+ log("Starting Auto DJ:",config.tracks.length,"tracks");
+ const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-protocol_whitelist","file,http,https,tcp,tls,crypto,data","-re","-stream_loop","-1","-f","concat","-safe","0","-i",playlist,"-vn","-af","loudnorm=I=-18:TP=-2:LRA=11","-c:a","libmp3lame","-b:a","128k","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
+ processOnAir=c;setMode("Auto DJ");c.stderr.on("data",b=>log("AutoDJ:",String(b).trim().slice(0,300)));
+ c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;setMode("Standby");setTimeout(reconcile,4000);});
+ c.on("error",e=>{log("AutoDJ error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");});
+}
+async function finalizeRecording(slot,sk){
+ const file=recordingFile;recordingFile=null;if(!file||!fs.existsSync(file))return;
+ try{const size=fs.statSync(file).size;if(size<4096||!ready())throw Error("Storage unavailable or recording too small");
+ const id=crypto.randomUUID(),key="dw-recordings/"+id+".mp3";
+ const task=new Upload({client:s3,params:{Bucket:process.env.S3_BUCKET,Key:key,Body:fs.createReadStream(file),ContentType:"audio/mpeg"},queueSize:2,partSize:10*1024*1024,leavePartsOnError:false});await task.done();
+ const r=await fetch(apiUrl("/internal/broadcast/recordings"),{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+TOKEN},body:JSON.stringify({id,name:"DW Kiswahili · "+slot.label,slot:slot.label,slotKey:sk,storageKey:key,size}),signal:AbortSignal.timeout(15000)});
+ if(!r.ok)throw Error("Archive metadata HTTP "+r.status);log("DW recording saved; website applies 12-hour expiry.");
+ }catch(e){log("Recording save failed:",e.message);}finally{try{fs.unlinkSync(file);}catch{}}
+}
+function startRecorder(url,slot,sk){
+ if(!ready()||recording)return;
+ const file=path.join("/tmp","hi5tz-dw-"+Date.now()+".mp3");
+ const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-reconnect","1","-reconnect_streamed","1","-reconnect_delay_max","5","-i",url,"-vn","-c:a","libmp3lame","-b:a","128k","-f","mp3",file],{stdio:["ignore","ignore","pipe"]});
+ recording=c;recordingFile=file;c.on("exit",()=>{if(recording===c)recording=null;finalizeRecording(slot,sk);});c.on("error",e=>{log("Recorder error:",e.message);if(recording===c)recording=null;finalizeRecording(slot,sk);});
+}
+function currentSlot(){
+ if(!config?.dwEnabled)return null;const p=tz(),mins=Number(p.hour)*60+Number(p.minute);
+ return (config.slots||[]).find(s=>{const d=mins-(s.hour*60+s.minute);return d>=0&&d<s.durationMinutes;})||null;
+}
+function startDw(slot,sk){
+ if(!ACTIVE||!PASSWORD||!config?.dwStreamUrl||!/^https:\/\//i.test(config.dwStreamUrl)||processOnAir||Date.now()<holdUntil)return;
+ slotKey=sk;const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-reconnect","1","-reconnect_streamed","1","-reconnect_delay_max","5","-i",config.dwStreamUrl,"-vn","-af","highpass=f=35,lowpass=f=16000,afftdn=nf=-35:tn=1,loudnorm=I=-18:TP=-2:LRA=11","-c:a","libmp3lame","-b:a","128k","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
+ processOnAir=c;setMode("Scheduled DW relay");startRecorder(config.dwStreamUrl,slot,sk);
+ c.stderr.on("data",b=>log("DW relay:",String(b).trim().slice(0,300)));
+ c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;slotKey=null;stopRecording("Relay ended");setMode("Standby");setTimeout(reconcile,1500);});
+ c.on("error",e=>{log("DW relay error:",e.message);if(processOnAir===c)processOnAir=null;slotKey=null;stopRecording("Relay error");setMode("Standby");setTimeout(reconcile,3000);});
+ const p=tz(),elapsed=Number(p.hour)*60+Number(p.minute)-slot.hour*60-slot.minute;
+ setTimeout(()=>{if(slotKey===sk){slotKey=null;stopMain("DW slot complete");stopRecording("DW slot complete");setMode("Standby");setTimeout(reconcile,1500);}},Math.max(1000,(slot.durationMinutes-elapsed)*60000-Number(p.second)*1000));
+}
+function reconcile(){
+ if(!ACTIVE||!config||Date.now()<holdUntil)return;
+ if(slotKey)return;
+ const slot=currentSlot();if(slot){const p=tz(),sk=p.year+"-"+p.month+"-"+p.day+"-"+slot.hour;if(config.dwStreamUrl){startDw(slot,sk);if(slotKey)return;}}
+ if(!processOnAir&&config.autoDj)startAutoDj();else if(!processOnAir)setMode("Standby");
+}
+async function refresh(){
+ try{const previous=config?.tracks?.map(t=>t.id).join("|")||"",oldAuto=!!config?.autoDj;await getConfig();const next=config.tracks?.map(t=>t.id).join("|")||"";
+ if(ACTIVE&&processOnAir&&mode==="Auto DJ"&&(previous!==next||oldAuto!==!!config.autoDj)){stopMain("Playlist updated");setMode("Standby");}
+ reconcile();
+ }catch(e){log("Config refresh failed:",e.message);}
+}
+http.createServer((req,res)=>{
+ if(req.url==="/health"){res.writeHead(200,{"content-type":"application/json"});return res.end(JSON.stringify({ok:true,active:ACTIVE,mode,configConnected:!!config}));}
+ if(req.url==="/status"){res.writeHead(200,{"content-type":"application/json"});return res.end(JSON.stringify({mode,active:ACTIVE,held:Date.now()<holdUntil,recordingActive:!!recording}));}
+ if(req.url==="/control/hold"&&req.method==="POST"){if(!auth(req)){res.writeHead(401);return res.end();}if(mode==="Scheduled DW relay"){res.writeHead(409);return res.end("DW programme is on air");}holdUntil=Date.now()+45000;stopMain("Presenter microphone priority");setMode("Paused for live presenter");res.writeHead(200);return res.end('{"ok":true}');}
+ if(req.url==="/control/release"&&req.method==="POST"){if(!auth(req)){res.writeHead(401);return res.end();}holdUntil=0;setMode("Standby");res.writeHead(200);res.end('{"ok":true}');setTimeout(reconcile,500);return;}
+ res.writeHead(404);res.end();
+}).listen(PORT,"0.0.0.0",()=>log("HI5TZ Broadcast Engine listening",PORT,"active",ACTIVE));
+setInterval(refresh,15000);setInterval(()=>{if(holdUntil&&Date.now()>=holdUntil){holdUntil=0;log("Presenter hold expired");setMode("Standby");reconcile();}},5000);setInterval(postStatus,15000);refresh();

@@ -1,83 +1,31 @@
-const $=s=>document.querySelector(s);
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HI5TZ Radio — Station Control</title><link rel="stylesheet" href="style.css"></head><body class="admin-body"><header class="topbar"><a class="brand" href="/"><img src="histz-logo.jpg" alt=""><span>HI5TZ <small>STATION CONTROL</small></span></a><a href="/">← Listener website</a></header><main class="admin-main"><p class="eyebrow">BROADCAST MANAGEMENT</p><h1>Station <em>studio.</em></h1><section id="login-panel" class="panel"><h2>Admin sign in</h2><form id="login-form"><label>Username<input name="username" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="gold-button">Sign in</button><p id="login-message" class="hint"></p></form></section><div id="studio" hidden>
+<section class="panel"><div class="panel-title"><div><p class="eyebrow">STATION STATUS</p><h2>Broadcast controls</h2></div><button id="logout" class="outline">Log out</button></div><p id="broadcast-note" class="hint"></p><div class="live-settings auto-dj-vr">
+<div class="vr-heading"><div><p class="eyebrow">AUTOMATED RADIO</p><h3>Auto DJ</h3><p>24/7 server-powered music broadcast.</p></div><span id="studio-indicator" class="vr-status">CHECKING ENGINE</span></div>
+<div class="vr-controls"><button id="dj-toggle" type="button" class="gold-button">Turn Auto DJ off</button><button id="dj-restart" type="button" class="outline">↻ RESTART AUTO DJ</button><span id="dj-control-message" class="hint" role="status">Admin controls for the automated broadcast.</span></div>
+<span id="dj-scene-status" hidden></span><span id="dj-track-count" hidden>0</span>
+<section class="panel"><p class="eyebrow">SCHEDULED EXTERNAL BROADCAST</p><h2>DW Kiswahili news</h2><p class="hint">Daily schedule in Tanzania time (EAT). Auto DJ pauses for the scheduled slot and resumes when it ends.</p><div id="dw-slot-list" class="track-list"><div class="track-row"><b>06:00 AM</b><span>30 minutes</span></div><div class="track-row"><b>01:00 PM</b><span>60 minutes</span></div><div class="track-row"><b>06:00 PM</b><span>30 minutes</span></div></div><form id="dw-schedule-form"><label class="check-label"><input id="dw-schedule-enabled" type="checkbox" checked> Enable scheduled DW Kiswahili broadcasts</label><label>Authorized DW HTTPS audio stream URL<input id="dw-stream-url" type="url" placeholder="Paste the authorized DW live audio stream URL"></label><button class="gold-button" type="submit">Save DW schedule</button><p id="dw-schedule-message" class="hint">Checking schedule…</p></form></section>
+<p class="hint">Auto DJ plays the admin-approved ON AIR playlist continuously from the radio server, even when nobody is listening. Manage the music and play order below. Visitors cannot change the playlist.</p>
+</div></section>
+<section class="panel"><p class="eyebrow">AUDIENCE INSIGHTS</p><h2>Listener traffic</h2><div class="storage"><strong id="audience-today">0</strong><span>Listener visits today</span></div><div class="storage"><strong id="audience-total">0</strong><span>Recorded visits (last 90 days)</span></div><h3>Listener locations around the world</h3><div id="world-map" class="world-map"><iframe title="Google Maps world satellite map" src="https://maps.google.com/maps?q=East%20Africa&z=4&t=k&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div><p id="map-summary" class="hint">Loading country locations…</p><p class="hint">Map markers show approximate country positions, not a listener’s exact location.</p><h3>Listeners by country</h3><div id="country-list" class="track-list"><p class="hint">Loading audience data…</p></div><h3>Where visitors came from</h3><div id="source-list" class="track-list"><p class="hint">Loading traffic sources…</p></div><p class="hint">Traffic sources use the referring website when the browser shares it; visits without a referrer appear as Direct. Country totals are approximate. Only aggregate counts and source categories are stored—no visitor IP addresses, full URLs or individual browsing histories.</p></section>
+<section class="panel"><p class="eyebrow">MUSIC LIBRARY</p><h2>Upload music</h2><div class="storage"><strong id="used">0 MB</strong><span>Storage allowance configured: 3 GB (actual hosting storage may be lower)</span><div class="bar"><span id="bar-fill"></span></div></div><form id="upload-form"><label class="drop">＋<strong>Select up to 20 audio files at once</strong><span>MP3, WAV, M4A, AAC, OGG or FLAC · You can select multiple files in your phone or computer file picker.</span><input id="audio-file" type="file" name="audio" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" multiple required></label><p class="hint"><b>How to upload:</b> Tap Select audio files, choose up to 20 songs (use Select multiple if shown), then tap Upload selected music. Keep this page open until the upload finishes. Songs are added to the library and marked ON AIR by default.</p><button class="gold-button">Upload selected music</button><p id="upload-message" class="hint" role="status"></p></form><h3>On-air playlist</h3><p class="hint">24/7 server-side broadcast: Auto DJ keeps playing even when no listeners are connected. Use the arrows to set the exact play order, and use Put on air / Take off air to choose which songs are broadcast. Only songs marked ON AIR are played.</p><div id="track-list" class="track-list"></div></section>
+<section class="panel"><p class="eyebrow">PUBLISH TO LISTENERS</p><h2>Station news</h2><form id="news-form"><label>Headline<input name="title" maxlength="120" required></label><label>News<textarea name="body" rows="4" required></textarea></label><label>Attach a picture (JPG, PNG, WEBP or GIF)<input type="file" name="image" id="news-image" accept="image/jpeg,image/png,image/webp,image/gif"></label><label>Attach a video (MP4, WEBM or MOV; max 200 MB)<input type="file" name="video" id="news-video" accept="video/mp4,video/webm,video/quicktime"></label><p class="hint">You can publish text only, add a picture, add a video, or combine them.</p><button class="gold-button">Publish news</button><p id="news-message" class="hint"></p></form><div class="news-feed-admin"><div class="panel-title"><h3>Automatic Kiswahili news feeds</h3><button id="refresh-news-feeds" type="button" class="outline">↻ Refresh sources</button></div><p id="news-feed-message" class="hint">Checking BBC, VOA, DW, TRT and NHK Kiswahili feeds…</p><div id="news-feed-status" class="track-list"></div></div><h3>Published station news</h3><div id="news-list" class="track-list"></div></section>
+<section class="panel"><p class="eyebrow">PROGRAMMING</p><h2>Radio programmes</h2><form id="show-form"><label>Programme name<input name="title" maxlength="120" required></label><label>Schedule / time<input name="time" placeholder="e.g. Weekdays, 18:00 EAT"></label><label>Description<textarea name="description" rows="3"></textarea></label><button class="gold-button">Add programme</button><p id="show-message" class="hint"></p></form><div id="show-list" class="track-list"></div></section></div></main><script src="admin.js"></script></body></html>
 
-const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-
-const renderWorldMap = countries => {
-  const summary=$("#map-summary");
-  const known=Object.values(countries||{}).reduce((n,v)=>n+(Number(v)||0),0);
-  const mapped=Object.values(countries||{}).filter(v=>Number(v)>0).length;
-  if(summary) summary.textContent=mapped+" countries with recorded visits · "+known.toLocaleString()+" recorded visits. Use the Google map to explore the world; country totals are listed below.";
-};
-async function api(url,options={}){const r=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||"Request failed");return data;}
-async function refresh(){const st=await api("/api/status");$("#login-panel").hidden=st.admin;$("#studio").hidden=!st.admin;if(!st.admin)return;
-$("#used").textContent=(st.usedBytes/1048576).toFixed(1)+" MB";$("#bar-fill").style.width=Math.min(100,st.usedBytes/st.maxBytes*100)+"%";
-const settings=await api("/api/settings");
-const dw=await api("/api/dw-schedule");
-$("#dw-schedule-enabled").checked=dw.enabled;
-if(!$("#dw-stream-url").value) $("#dw-stream-url").value=dw.streamUrl||"";
-$("#dw-schedule-message").textContent=dw.live?"DW Kiswahili is currently on air.":(dw.streamConfigured?"Schedule enabled · waiting for the next slot.":"Schedule saved, but an authorized DW HTTPS audio stream URL is still required.");
-$("#dj-toggle").textContent=settings.autoDj?"PAUSE AUTO DJ":"START AUTO DJ";$("#studio-indicator").textContent=st.autoDjRunning?"AUTO DJ ON AIR":"AUTO DJ STANDBY";$("#dj-scene-status").textContent=st.autoDjRunning?"AUTOMATED BROADCAST IS LIVE":"AUTO DJ ENGINE IS IDLE";$("#broadcast-note").textContent=settings.autoDj?(st.autoDjRunning?"Auto DJ is broadcasting continuously from the server, even with zero listeners.":"Auto DJ is enabled but the server stream process is not currently running.") : "Auto DJ is paused.";
-const tracks=await api("/api/tracks");$("#dj-track-count").textContent=tracks.length+" TRACKS IN LIBRARY";$("#track-list").innerHTML=tracks.map((t,i)=>'<div class="track-row playlist-row"><span class="playlist-name"><b>'+(i+1)+'. '+esc(t.name)+'</b><small>'+(t.size/1048576).toFixed(1)+' MB · '+(t.onAir===false?"OFF AIR":"ON AIR")+'</small></span><div class="playlist-actions"><button type="button" data-preview="'+esc(t.url)+'" data-title="'+esc(t.name)+'">Preview</button><button type="button" data-move-up="'+esc(t.id)+'" '+(i===0?"disabled":"")+' aria-label="Move up">↑</button><button type="button" data-move-down="'+esc(t.id)+'" '+(i===tracks.length-1?"disabled":"")+' aria-label="Move down">↓</button><button type="button" data-air="'+esc(t.id)+'" data-enabled="'+(t.onAir===false?"false":"true")+'">'+(t.onAir===false?"Put on air":"Take off air")+'</button><button type="button" data-track="'+esc(t.id)+'">Remove</button></div></div>').join("")||'<p class="hint">No tracks uploaded.</p>'
-const news=await api("/api/news");$("#news-list").innerHTML=news.map(n=>'<div class="track-row"><span><b>'+esc(n.title)+'</b><br>'+esc(n.body)+'</span><button data-news="'+esc(n.id)+'">Delete</button></div>').join("")||'<p class="hint">No news published.</p>';
-const shows=await api("/api/shows");$("#show-list").innerHTML=shows.map(s=>'<div class="track-row"><span><b>'+esc(s.title)+'</b> · '+esc(s.time)+'<br>'+esc(s.description)+'</span><button data-show="'+esc(s.id)+'">Delete</button></div>').join("")||'<p class="hint">No programmes added.</p>';
-const audience=await api("/api/audience");
-$("#audience-today").textContent=audience.today.visits||0;
-$("#audience-total").textContent=audience.total.visits||0;
-const countryNames=new Intl.DisplayNames(["en"],{type:"region"});
-const countries=Object.entries(audience.total.countries||{}).sort((a,b)=>b[1]-a[1]);
-renderWorldMap(audience.total.countries||{});
-$("#country-list").innerHTML=countries.map(([code,count])=>'<div class="track-row"><span>'+esc(code==="Unknown"?"Country unavailable":(countryNames.of(code)||code))+'</span><strong>'+count+'</strong></div>').join("")||'<p class="hint">No audience visits recorded yet.</p>';
-const sources=Object.entries(audience.total.sources||{}).sort((a,b)=>b[1]-a[1]);
-$("#source-list").innerHTML=sources.map(([source,count])=>'<div class="track-row"><span>'+esc(source)+'</span><strong>'+count+'</strong></div>').join("")||'<p class="hint">No referral-source data recorded yet. Visits without a referrer appear as Direct.</p>';
-document.querySelectorAll("[data-preview]").forEach(b=>b.onclick=()=>{const player=document.createElement("audio");player.controls=true;player.src=b.dataset.preview;player.style.display="block";const old=document.querySelector("#music-preview");if(old)old.remove();player.id="music-preview";$("#track-list").prepend(player);player.play().catch(()=>{});});
-document.querySelectorAll("[data-track]").forEach(b=>b.onclick=async()=>{await api("/api/tracks/"+encodeURIComponent(b.dataset.track),{method:"DELETE"});refresh();});
-document.querySelectorAll("[data-air]").forEach(b=>b.onclick=async()=>{await api("/api/tracks/"+encodeURIComponent(b.dataset.air),{method:"PUT",body:JSON.stringify({onAir:b.dataset.enabled==="false"})});refresh();});
-const move=async(id,delta)=>{const current=await api("/api/tracks");const index=current.findIndex(t=>t.id===id), target=index+delta;if(index<0||target<0||target>=current.length)return;[current[index],current[target]]=[current[target],current[index]];await api("/api/tracks/order",{method:"PUT",body:JSON.stringify({ids:current.map(t=>t.id)})});refresh();};
-document.querySelectorAll("[data-move-up]").forEach(b=>b.onclick=()=>move(b.dataset.moveUp,-1));
-document.querySelectorAll("[data-move-down]").forEach(b=>b.onclick=()=>move(b.dataset.moveDown,1));
-document.querySelectorAll("[data-news]").forEach(b=>b.onclick=async()=>{await fetch("/api/news/"+encodeURIComponent(b.dataset.news),{method:"DELETE"});refresh();});
-document.querySelectorAll("[data-show]").forEach(b=>b.onclick=async()=>{await fetch("/api/shows/"+encodeURIComponent(b.dataset.show),{method:"DELETE"});refresh();});
+async function refreshCommunity(){
+  const requests=await api("/api/requests");
+  const rb=$("#request-list");
+  rb.innerHTML=requests.map(r=>'<div class="track-row"><span><b>'+esc(r.song)+(r.artist?' — '+esc(r.artist):'')+'</b><small>From '+esc(r.name)+' · '+esc(r.message)+' · '+esc(r.status)+'</small></span><div class="playlist-actions"><button data-request-status="'+esc(r.id)+'" data-status="approved">Approve</button><button data-request-status="'+esc(r.id)+'" data-status="played">Played</button><button data-request-status="'+esc(r.id)+'" data-status="rejected">Reject</button><button data-request-delete="'+esc(r.id)+'">Delete</button></div></div>').join("")||'<p class="hint">No listener requests yet.</p>';
+  rb.querySelectorAll("[data-request-status]").forEach(btn=>btn.onclick=async()=>{await api("/api/requests/"+encodeURIComponent(btn.dataset.requestStatus),{method:"PUT",body:JSON.stringify({status:btn.dataset.status})});refreshCommunity();});
+  rb.querySelectorAll("[data-request-delete]").forEach(btn=>btn.onclick=async()=>{await api("/api/requests/"+encodeURIComponent(btn.dataset.requestDelete),{method:"DELETE"});refreshCommunity();});
+  const polls=await api("/api/polls/manage"), pb=$("#poll-list");
+  pb.innerHTML=polls.map(p=>'<div class="track-row"><span><b>'+esc(p.question)+'</b><small>'+p.options.map(o=>esc(o)+': '+Number((p.votes||{})[o]||0)).join(' · ')+'</small></span><div class="playlist-actions"><button data-poll-toggle="'+esc(p.id)+'" data-active="'+p.active+'">'+(p.active?'Close':'Reopen')+'</button><button data-poll-delete="'+esc(p.id)+'">Delete</button></div></div>').join("")||'<p class="hint">No polls created.</p>';
+  pb.querySelectorAll("[data-poll-toggle]").forEach(btn=>btn.onclick=async()=>{await api("/api/polls/"+encodeURIComponent(btn.dataset.pollToggle),{method:"PUT",body:JSON.stringify({active:btn.dataset.active!=="true"})});refreshCommunity();});
+  pb.querySelectorAll("[data-poll-delete]").forEach(btn=>btn.onclick=async()=>{await api("/api/polls/"+encodeURIComponent(btn.dataset.pollDelete),{method:"DELETE"});refreshCommunity();});
+  const announcements=await api("/api/announcements"), ab=$("#announcement-list");
+  ab.innerHTML=announcements.map(n=>'<div class="track-row"><span>'+esc(n.text)+'</span><button data-announcement-delete="'+esc(n.id)+'">Delete</button></div>').join("")||'<p class="hint">No announcements.</p>';
+  ab.querySelectorAll("[data-announcement-delete]").forEach(btn=>btn.onclick=async()=>{await api("/api/announcements/"+encodeURIComponent(btn.dataset.announcementDelete),{method:"DELETE"});refreshCommunity();});
 }
-$("#login-form").onsubmit=async e=>{e.preventDefault();const form=Object.fromEntries(new FormData(e.target));try{await api("/api/login",{method:"POST",body:JSON.stringify(form)});$("#login-message").textContent="Signed in.";await refresh();await refreshNewsFeeds();}catch(err){$("#login-message").textContent=err.message;}};
-$("#logout").onclick=async()=>{await fetch("/api/logout",{method:"POST"});refresh();};
-$("#dj-toggle").onclick=async()=>{try{const s=await api("/api/settings");await api("/api/settings",{method:"PUT",body:JSON.stringify({autoDj:!s.autoDj})});$("#dj-control-message").textContent=s.autoDj?"Auto DJ paused by admin.":"Auto DJ enabled. Starting the server broadcast…";await refresh();}catch(e){$("#dj-control-message").textContent=e.message;}};
-$("#dj-restart").onclick=async()=>{try{$("#dj-control-message").textContent="Restarting Auto DJ engine…";await api("/api/autodj/restart",{method:"POST"});$("#dj-control-message").textContent="Restart requested. The stream will reconnect shortly.";setTimeout(()=>refresh().catch(()=>{}),1800);}catch(e){$("#dj-control-message").textContent=e.message;}};
-$("#upload-form").onsubmit=async e=>{e.preventDefault();const files=Array.from($("#audio-file").files||[]);if(!files.length)return;if(files.length>20){$("#upload-message").textContent="Please select no more than 20 audio files at a time.";return;}const fd=new FormData();files.forEach(file=>fd.append("audio",file));const total=(files.reduce((n,f)=>n+f.size,0)/1048576).toFixed(1);$("#upload-message").textContent="Uploading "+files.length+" audio files ("+total+" MB total)… Keep this page open.";try{const r=await fetch("/api/upload",{method:"POST",body:fd});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Upload failed.");$("#upload-message").textContent="Successfully uploaded "+d.tracks.length+" songs. They are now in your music library.";e.target.reset();await refresh();}catch(err){$("#upload-message").textContent=err.message;}};
-$("#news-form").onsubmit=async e=>{e.preventDefault();try{$("#news-message").textContent="Publishing…";const fd=new FormData();const image=$("#news-image").files[0],video=$("#news-video").files[0];if(image)fd.append("image",image);if(video)fd.append("video",video);let media={};if(image||video){const mr=await fetch("/api/news/media",{method:"POST",body:fd});media=await mr.json();if(!mr.ok)throw Error(media.error||"Media upload failed.");}const fields=Object.fromEntries(new FormData(e.target));delete fields.image;delete fields.video;await api("/api/news",{method:"POST",body:JSON.stringify({...fields,...media})});e.target.reset();$("#news-message").textContent="News published on the listener website.";refresh();}catch(err){$("#news-message").textContent=err.message;}};
-$("#show-form").onsubmit=async e=>{e.preventDefault();try{await api("/api/shows",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});e.target.reset();$("#show-message").textContent="Programme added to the listener website.";refresh();}catch(err){$("#show-message").textContent=err.message;}};
-async function refreshNewsFeeds(){
-  const message=$("#news-feed-message"), box=$("#news-feed-status");
-  if(!message||!box)return;
-  try{
-    const data=await api("/api/news/feeds");
-    message.textContent="Automatic refresh runs every 15 minutes. "+data.itemCount+" syndicated headlines currently available.";
-    box.innerHTML=(data.sources||[]).map(s=>'<div class="track-row"><span><b>'+esc(s.name)+'</b><small>'+esc(s.status)+'</small></span><strong>'+Number(s.count||0)+'</strong></div>').join("");
-  }catch(e){message.textContent=e.message;}
-}
-const refreshFeedsButton=$("#refresh-news-feeds");
-if(refreshFeedsButton)refreshFeedsButton.onclick=async()=>{
-  const message=$("#news-feed-message");
-  message.textContent="Refreshing publisher feeds…";
-  refreshFeedsButton.disabled=true;
-  try{await api("/api/news/feeds/refresh",{method:"POST"});await refreshNewsFeeds();message.textContent="Feed refresh completed. "+message.textContent;}
-  catch(e){message.textContent=e.message;}
-  finally{refreshFeedsButton.disabled=false;}
-};
-refresh().then(refreshNewsFeeds).catch(e=>console.error(e));
+$("#poll-form").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));try{await api("/api/polls",{method:"POST",body:JSON.stringify({question:f.question,options:[f.option1,f.option2,f.option3,f.option4].filter(Boolean)})});e.target.reset();$("#poll-message").textContent="Poll published for listeners.";refreshCommunity();}catch(err){$("#poll-message").textContent=err.message;}};
+$("#announcement-form").onsubmit=async e=>{e.preventDefault();try{await api("/api/announcements",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});e.target.reset();$("#announcement-message").textContent="Announcement published.";refreshCommunity();}catch(err){$("#announcement-message").textContent=err.message;}};
 
-
-$("#dw-schedule-form").onsubmit=async e=>{
-  e.preventDefault();
-  const message=$("#dw-schedule-message");
-  message.textContent="Saving DW Kiswahili schedule…";
-  try{
-    const result=await api("/api/dw-schedule",{method:"PUT",body:JSON.stringify({
-      enabled:$("#dw-schedule-enabled").checked,
-      streamUrl:$("#dw-stream-url").value.trim()
-    })});
-    message.textContent=result.streamConfigured
-      ?"DW schedule saved. The server will join the feed at the next scheduled time and return to Auto DJ afterwards."
-      :"Schedule saved, but the authorized DW HTTPS audio stream URL is still required before automatic relay can start.";
-    await refresh();
-  }catch(err){message.textContent=err.message;}
-};
+const oldRefresh=refresh; refresh=async function(){await oldRefresh();if(!$("#studio").hidden) await refreshCommunity();};

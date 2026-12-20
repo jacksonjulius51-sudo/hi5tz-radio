@@ -739,6 +739,75 @@ app.delete("/api/shows/:id", requireAdmin, (req, res) => {
   writeJson(SHOWS_FILE, readJson(SHOWS_FILE).filter(x => x.id !== req.params.id)); res.json({ ok: true });
 });
 
+
+const REQUESTS_FILE = path.join(__dirname, "storage", "song-requests.json");
+const POLLS_FILE = path.join(__dirname, "storage", "polls.json");
+const ANNOUNCEMENTS_FILE = path.join(__dirname, "storage", "announcements.json");
+for (const [file, initial] of [[REQUESTS_FILE, "[]"], [POLLS_FILE, "[]"], [ANNOUNCEMENTS_FILE, "[]"]]) {
+  if (!fs.existsSync(file)) fs.writeFileSync(file, initial);
+}
+app.post("/api/requests", (req, res) => {
+  const name = String(req.body.name || "Listener").trim().slice(0, 60);
+  const song = String(req.body.song || "").trim().slice(0, 120);
+  const artist = String(req.body.artist || "").trim().slice(0, 120);
+  const message = String(req.body.message || "").trim().slice(0, 300);
+  if (!song) return res.status(400).json({ error: "Enter a song request." });
+  const items = readJson(REQUESTS_FILE);
+  const item = { id: crypto.randomUUID(), name, song, artist, message, status: "pending", createdAt: new Date().toISOString() };
+  items.unshift(item); writeJson(REQUESTS_FILE, items.slice(0, 300));
+  res.json({ ok: true, message: "Your request was sent to the HI5TZ Radio team." });
+});
+app.get("/api/requests", requireAdmin, (req, res) => res.json(readJson(REQUESTS_FILE)));
+app.put("/api/requests/:id", requireAdmin, (req, res) => {
+  const items = readJson(REQUESTS_FILE);
+  const item = items.find(x => x.id === req.params.id);
+  if (!item) return res.status(404).json({ error: "Request not found." });
+  if (!["pending", "approved", "played", "rejected"].includes(req.body.status)) return res.status(400).json({ error: "Invalid request status." });
+  item.status = req.body.status; writeJson(REQUESTS_FILE, items); res.json({ ok: true, item });
+});
+app.delete("/api/requests/:id", requireAdmin, (req, res) => {
+  writeJson(REQUESTS_FILE, readJson(REQUESTS_FILE).filter(x => x.id !== req.params.id)); res.json({ ok: true });
+});
+app.get("/api/polls", (req, res) => res.json(readJson(POLLS_FILE).filter(p => p.active).map(p => ({ id:p.id, question:p.question, options:p.options, votes:p.votes || {} }))));
+app.get("/api/polls/manage", requireAdmin, (req, res) => res.json(readJson(POLLS_FILE)));
+app.post("/api/polls", requireAdmin, (req, res) => {
+  const question = String(req.body.question || "").trim().slice(0, 180);
+  const options = Array.isArray(req.body.options) ? req.body.options.map(x => String(x).trim().slice(0, 80)).filter(Boolean).slice(0, 5) : [];
+  if (!question || options.length < 2) return res.status(400).json({ error: "Enter a question and at least two choices." });
+  const items = readJson(POLLS_FILE);
+  const poll = { id: crypto.randomUUID(), question, options, votes: {}, active: true, createdAt: new Date().toISOString() };
+  items.unshift(poll); writeJson(POLLS_FILE, items.slice(0, 50)); res.json({ ok: true, poll });
+});
+app.post("/api/polls/:id/vote", (req, res) => {
+  const items = readJson(POLLS_FILE), poll = items.find(p => p.id === req.params.id && p.active);
+  if (!poll) return res.status(404).json({ error: "This poll is no longer active." });
+  const option = String(req.body.option || "");
+  if (!poll.options.includes(option)) return res.status(400).json({ error: "Choose one of the listed options." });
+  req.session.pollVotes = req.session.pollVotes || {};
+  if (req.session.pollVotes[poll.id]) return res.status(409).json({ error: "You have already voted in this poll on this browser." });
+  poll.votes = poll.votes || {}; poll.votes[option] = (poll.votes[option] || 0) + 1;
+  req.session.pollVotes[poll.id] = true; writeJson(POLLS_FILE, items); res.json({ ok: true });
+});
+app.put("/api/polls/:id", requireAdmin, (req, res) => {
+  const items = readJson(POLLS_FILE), poll = items.find(p => p.id === req.params.id);
+  if (!poll) return res.status(404).json({ error: "Poll not found." });
+  poll.active = !!req.body.active; writeJson(POLLS_FILE, items); res.json({ ok: true });
+});
+app.delete("/api/polls/:id", requireAdmin, (req, res) => {
+  writeJson(POLLS_FILE, readJson(POLLS_FILE).filter(p => p.id !== req.params.id)); res.json({ ok: true });
+});
+app.get("/api/announcements", (req, res) => res.json(readJson(ANNOUNCEMENTS_FILE).slice(0, 5)));
+app.post("/api/announcements", requireAdmin, (req, res) => {
+  const text = String(req.body.text || "").trim().slice(0, 300);
+  if (!text) return res.status(400).json({ error: "Enter an announcement." });
+  const items = readJson(ANNOUNCEMENTS_FILE);
+  const item = { id: crypto.randomUUID(), text, createdAt: new Date().toISOString() };
+  items.unshift(item); writeJson(ANNOUNCEMENTS_FILE, items.slice(0, 20)); res.json({ ok: true, item });
+});
+app.delete("/api/announcements/:id", requireAdmin, (req, res) => {
+  writeJson(ANNOUNCEMENTS_FILE, readJson(ANNOUNCEMENTS_FILE).filter(x => x.id !== req.params.id)); res.json({ ok: true });
+});
+
 const server = http.createServer(app);
 const liveWss = new WebSocketServer({ noServer: true, maxPayload: 1024 * 1024 });
 server.on("upgrade", (req, socket, head) => {

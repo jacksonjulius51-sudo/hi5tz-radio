@@ -1,6 +1,6 @@
 "use strict";
 const http=require("http"),fs=require("fs"),path=require("path"),crypto=require("crypto");
-const {spawn}=require("child_process");
+const {spawn,spawnSync}=require("child_process");
 const {S3Client}=require("@aws-sdk/client-s3");
 const {Upload}=require("@aws-sdk/lib-storage");
 const PORT=Number(process.env.PORT||3001),TOKEN=process.env.BROADCAST_ENGINE_TOKEN||"";
@@ -13,6 +13,8 @@ const s3=new S3Client({region:process.env.S3_REGION||"auto",endpoint:process.env
 let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="",playlistRefreshAt=0,autoDjPreparing=false;
 const playlist="/tmp/hi5tz-autodj-playlist.txt",normalizedDir="/tmp/hi5tz-autodj-normalized",target=()=>"icecast://source:"+encodeURIComponent(PASSWORD)+"@"+HOST+":"+ICECAST_PORT+MOUNT;
 const log=(...x)=>console.log(new Date().toISOString(),...x),auth=req=>!!TOKEN&&req.headers.authorization==="Bearer "+TOKEN;
+const ffmpegCheck=spawnSync(FFMPEG,["-version"],{encoding:"utf8",timeout:5000});
+log("FFmpeg runtime:",ffmpegCheck.status===0?(ffmpegCheck.stdout||"").split("\n")[0]:"unavailable",ffmpegCheck.error?.message||ffmpegCheck.stderr||"");
 function apiUrl(pathname){return CONFIG_URL.replace(/\/internal\/broadcast\/config\/?$/,"")+pathname;}
 function tz(){return Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Dar_es_Salaam",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(x=>x.type!=="literal").map(x=>[x.type,x.value]));}
 async function postStatus(){if(!CONFIG_URL||!TOKEN)return;const body={mode,autoDjRunning:mode==="Auto DJ",dwRelayOnAir:mode==="Scheduled DW relay",recordingActive:!!recording};try{await fetch(apiUrl("/internal/broadcast/status"),{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+TOKEN},body:JSON.stringify(body),signal:AbortSignal.timeout(5000)});}catch(e){log("Status sync:",e.message);}}
@@ -51,8 +53,9 @@ async function startAutoDj(){
    const normalized=[];
    for(let i=0;i<config.tracks.length;i+=3){
     const batch=config.tracks.slice(i,i+3);
+    log("Auto DJ preparing batch:",i+1,"to",Math.min(i+batch.length,config.tracks.length),"of",config.tracks.length);
     const results=await Promise.all(batch.map(async track=>{
-     try{return await normalizeTrack(track);}
+     try{const file=await normalizeTrack(track);log("Auto DJ track prepared:",String(track.name||track.id));return file;}
      catch(error){log("AutoDJ track skipped:",String(track.name||track.id),error.message);return null;}
     }));
     normalized.push(...results.filter(Boolean));

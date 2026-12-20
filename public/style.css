@@ -232,3 +232,16 @@
 .virtual-studio-panel .admin-section-accordion[open]>summary{border-radius:12px 12px 0 0!important}
 .virtual-studio-panel .admin-section-content{padding:18px!important;background:linear-gradient(180deg,#07172b,#050d20);border:1px solid #3cc5db66;border-top:0;border-radius:0 0 12px 12px}
 @media(max-width:700px){.virtual-studio-panel .admin-section-accordion>summary:after{position:static;margin-top:9px}.virtual-studio-panel .admin-section-content{padding:10px!important}}
+
+/* Real 3D WebXR HI5TZ studio */
+.vr-world-shell{margin:4px 0 18px;padding:12px;border:1px solid #39d6e8;border-radius:15px;background:radial-gradient(ellipse at 50% 0%,#173d58,#061225 70%);box-shadow:0 0 32px #21d7e622,inset 0 0 35px #21d7e610}
+.vr-world-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 2px 10px}
+.vr-world-head strong{display:block;color:#e8fbff;font-size:14px;letter-spacing:1.4px}.vr-world-head small{display:block;color:#83b9ca;font-size:10px;margin-top:4px}
+.vr-world-actions{display:flex;gap:7px;flex-wrap:wrap}.vr-world-actions button,.vr-world-shell .vr-button button{border:1px solid #50ddeb;border-radius:7px;background:linear-gradient(180deg,#1d6a80,#10354d);color:#eaffff;padding:9px 12px;font-size:10px;font-weight:900;letter-spacing:.8px;cursor:pointer}
+.vr-world-actions .vr-world-launch{background:linear-gradient(180deg,#47e4ed,#167d9a);color:#031b2a}
+.vr-world-stage{position:relative;width:100%;height:clamp(330px,54vw,590px);min-height:330px;overflow:hidden;border:1px solid #2d7187;border-radius:11px;background:#020815;touch-action:pan-y}
+.vr-world-stage canvas{display:block;width:100%;height:100%;outline:0}.vr-world-hud{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:5px;pointer-events:none;z-index:2}
+.vr-world-hud span{padding:6px 9px;border:1px solid #56dce577;border-radius:5px;background:#061629cc;color:#a8f5fa;font-size:9px;font-weight:900;letter-spacing:1px;backdrop-filter:blur(8px)}
+.vr-world-stage .vr-button{position:absolute;right:12px;top:12px;z-index:3}.vr-world-stage .vr-button button{background:#0b6478}
+.vr-world-help{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:9px 3px 0;color:#8fb7c8;font-size:10px;line-height:1.5}.vr-world-error{color:#ffc5c5;padding:12px;font-size:12px}
+@media(max-width:600px){.vr-world-stage{height:380px}.vr-world-head{align-items:flex-start}.vr-world-actions button{flex:1}}

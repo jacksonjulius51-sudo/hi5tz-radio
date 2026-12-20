@@ -34,7 +34,7 @@ async function normalizeTrack(track){
  const output=path.join(normalizedDir,name),temp=output+".tmp";
  if(fs.existsSync(output)&&fs.statSync(output).size>4096)return output;
  try{
-  if(!/^https?:\\/\\//i.test(String(track.url||"")))throw Error("Track URL is missing or invalid");
+  const trackUrl=String(track.url||"");if(!(trackUrl.startsWith("https://")||trackUrl.startsWith("http://")))throw Error("Track URL is missing or invalid");
   await runFfmpeg(["-y","-hide_banner","-loglevel","error","-i",track.url,"-vn","-ac","2","-ar","44100","-af","loudnorm=I=-18:TP=-2:LRA=11","-c:a","libmp3lame","-b:a","128k","-f","mp3",temp]);
   if(!fs.existsSync(temp)||fs.statSync(temp).size<4096)throw Error("Decoded audio file is empty or too small");
   fs.renameSync(temp,output);return output;

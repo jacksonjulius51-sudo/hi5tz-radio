@@ -179,3 +179,56 @@
 #vs-message{grid-column:1/-1;min-height:18px;margin:8px 0 0;color:#f1d58f;font-size:11px;line-height:1.5}
 .vs-footnote{margin:14px 0 0;color:#a9bbcf;font-size:10px;line-height:1.6}
 @media(max-width:700px){.vs-console{grid-template-columns:1fr}.vs-decks{grid-template-columns:1fr}.vs-status-strip{grid-template-columns:1fr}.vs-mic-panel{grid-template-columns:1fr}.vs-actions button{flex:1 1 100%}}
+
+
+/* HI5TZ immersive virtual-reality broadcast room */
+.virtual-studio-panel{position:relative;isolation:isolate;overflow:hidden;background:
+ radial-gradient(ellipse at 50% 0%,#1c5a78 0%,transparent 43%),
+ radial-gradient(ellipse at 50% 100%,#172d65 0%,transparent 58%),
+ linear-gradient(145deg,#050b20 0%,#091a35 48%,#071126 100%)!important;
+ border:1px solid #56d8e8!important;box-shadow:0 0 0 1px #56d8e822,0 20px 60px #020714aa,inset 0 0 55px #28b7d51c!important}
+.virtual-studio-panel:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.32;
+ background:linear-gradient(transparent 96%,#53c8e8 100%),linear-gradient(90deg,transparent 96%,#53c8e8 100%);background-size:38px 38px;
+ mask-image:linear-gradient(to bottom,black,transparent 78%)}
+.virtual-studio-panel .eyebrow{color:#65e8f4!important;text-shadow:0 0 12px #28d8ee88}
+.virtual-studio-panel .vstudio-head{padding:17px 18px;border:1px solid #45c9e566;border-radius:12px;
+ background:linear-gradient(110deg,#0d2744dd,#123e58aa 55%,#0b1b3add);box-shadow:inset 0 0 30px #44d9ed13,0 10px 25px #0005}
+.virtual-studio-panel .vstudio-head h2{letter-spacing:.02em;text-shadow:0 0 18px #43d9f455}
+.virtual-studio-panel .vs-badge{border:1px solid #5bd8e466;box-shadow:0 0 18px #28d8ee22}
+.virtual-studio-panel .vs-status-strip>div{position:relative;overflow:hidden;border:1px solid #43cbe45c;border-radius:10px;
+ background:linear-gradient(145deg,#123750ee,#08182eee);box-shadow:inset 0 0 22px #39d5e91c,0 8px 20px #0004}
+.virtual-studio-panel .vs-status-strip>div:after{content:"";position:absolute;right:-18px;top:-22px;width:65px;height:65px;border:1px solid #55d9eb55;border-radius:50%;box-shadow:0 0 22px #55d9eb22}
+.virtual-studio-panel .vs-status-strip small,.virtual-studio-panel .vs-mic-panel>div>small,.virtual-studio-panel .vs-mixer-title small{color:#5de4f2}
+.virtual-studio-panel .vs-console{perspective:1100px}
+.virtual-studio-panel .vs-deck,.virtual-studio-panel .vs-mixer,.virtual-studio-panel .vs-mic-panel{
+ border:1px solid #3dbbd17a;border-radius:13px;
+ background:linear-gradient(145deg,#122f4b 0%,#0a1a32 62%,#102847 100%);
+ box-shadow:inset 0 1px #a5f5ff1a,inset 0 -18px 35px #020a1c66,0 13px 24px #0005}
+.virtual-studio-panel .vs-deck{position:relative;transform:rotateX(1deg);overflow:hidden}
+.virtual-studio-panel .vs-deck:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,#59e5f3,#b2faff,transparent);box-shadow:0 0 14px #43dced}
+.virtual-studio-panel .vs-deck-head{color:#70eff7}
+.virtual-studio-panel .vs-deck select,.virtual-studio-panel .vs-mic-panel select{border:1px solid #54d5e5;background:#07182b;color:#eafcff;border-radius:7px}
+.virtual-studio-panel .vs-deck-buttons button,.virtual-studio-panel .vs-channel-row button{border-color:#59dce9;background:linear-gradient(180deg,#7df1f5,#28a9c4);color:#03172a;box-shadow:0 0 14px #36d6e833}
+.virtual-studio-panel .vs-deck-buttons .vs-dark,.virtual-studio-panel .vs-channel-row .vs-dark{background:#102a43;border-color:#4b8196;color:#d9faff}
+.virtual-studio-panel .vs-mixer{background:radial-gradient(ellipse at 50% 0%,#17475b,#08172c 70%)}
+.virtual-studio-panel .vs-mixer-title h3,.virtual-studio-panel .vs-mic-panel h3{font-family:'DM Sans',sans-serif;font-weight:800;letter-spacing:.03em}
+.virtual-studio-panel .vs-meter{height:14px;border-color:#4ac9dc;background:#020915;box-shadow:0 0 16px #2dd6e822}
+.virtual-studio-panel .vs-meter span{background:linear-gradient(90deg,#23d69b 0 55%,#d8e85b 75%,#ff6b78 100%);box-shadow:0 0 12px #53f2b5}
+.virtual-studio-panel .vs-slider-label output,.virtual-studio-panel .vs-master output{color:#6cebf5}
+.virtual-studio-panel .vs-slider-label input,.virtual-studio-panel .vs-master input,.virtual-studio-panel .vs-monitor input{accent-color:#42d8e9}
+.virtual-studio-panel .vs-master{background:#061326;border-color:#3abbd2;color:#effcff}
+.virtual-studio-panel .vs-mic-panel{background:linear-gradient(125deg,#102d49,#09182e);border-color:#58d9e7}
+.virtual-studio-panel .vs-live-button{background:linear-gradient(180deg,#ff7182,#c82c50);border-color:#ff9aaa;box-shadow:0 0 18px #ff496b44}
+.virtual-studio-panel .vs-live-button.vs-button-live{background:linear-gradient(180deg,#55edb4,#14875f);border-color:#80ffcf}
+.virtual-studio-panel .vs-end-button{background:#172c43;border-color:#7295ac}
+.virtual-studio-panel .vs-refresh-button{border-color:#53d8e7;color:#9bf5fa}
+.virtual-studio-panel #vs-message{color:#8df3f7}
+.virtual-studio-panel .vs-footnote{color:#9dbbce}
+.virtual-studio-panel .admin-section-accordion>summary{position:relative;min-height:72px;padding:18px 20px!important;border:1px solid #52dce9!important;border-radius:12px!important;
+ background:radial-gradient(ellipse at 85% 50%,#17617a 0%,transparent 40%),linear-gradient(105deg,#07162d,#123b55 58%,#08152b)!important;
+ box-shadow:inset 0 0 28px #44d9ed1c,0 0 22px #31cde522!important}
+.virtual-studio-panel .admin-section-accordion>summary:after{content:"◈  IMMERSIVE CONTROL ROOM";display:block;position:absolute;right:18px;bottom:8px;color:#70e8f1;font-size:8px;font-weight:800;letter-spacing:1.8px;opacity:.8}
+.virtual-studio-panel .admin-section-accordion:not([open])>summary{margin:0}
+.virtual-studio-panel .admin-section-accordion[open]>summary{border-radius:12px 12px 0 0!important}
+.virtual-studio-panel .admin-section-content{padding:18px!important;background:linear-gradient(180deg,#07172b,#050d20);border:1px solid #3cc5db66;border-top:0;border-radius:0 0 12px 12px}
+@media(max-width:700px){.virtual-studio-panel .admin-section-accordion>summary:after{position:static;margin-top:9px}.virtual-studio-panel .admin-section-content{padding:10px!important}}

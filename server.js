@@ -195,7 +195,30 @@ function seedOriginalDemoTrack() {
 }
 seedOriginalDemoTrack();
 const requireAdmin = (req, res, next) =>
-  req.session.admin ? next() : res.status(401).json({ error: "Admin login required" });
+  (req.session.admin || req.session.staffRole) ? next() : res.status(401).json({ error: "Admin login required" });
+
+const STAFF_ACCOUNTS_FILE = path.join(__dirname, "storage", "staff-accounts.json");
+if (!fs.existsSync(STAFF_ACCOUNTS_FILE)) fs.writeFileSync(STAFF_ACCOUNTS_FILE, "[]");
+const staffAccounts = () => readJson(STAFF_ACCOUNTS_FILE);
+const hashStaffPassword = (password, salt = crypto.randomBytes(16).toString("hex")) => ({
+  salt, hash: crypto.scryptSync(password, salt, 64).toString("hex")
+});
+const staffRoleAllows = (role, method, route) => {
+  if (method === "GET" && ["/api/status", "/api/settings", "/api/shows", "/api/announcements"].includes(route)) return true;
+  const rules = {
+    Presenter: [/^POST \/api\/live\/(token|stop)$/,/^GET \/api\/admin\/operations\/overview$/],
+    Producer: [/^(GET|POST|DELETE) \/api\/(shows|calendar|announcements|polls)(\/.*)?$/,/^(GET|PUT) \/api\/dw-schedule$/],
+    "News editor": [/^(GET|POST|DELETE) \/api\/news(\/.*)?$/,/^POST \/api\/news\/media$/],
+    "Music coordinator": [/^(GET|POST|PUT|DELETE) \/api\/(tracks|upload|autodj)(\/.*)?$/,/^GET \/api\/settings$/,/^PUT \/api\/settings$/],
+    "Community moderator": [/^(GET|POST|PUT|DELETE) \/api\/(requests|polls|announcements)(\/.*)?$/]
+  };
+  return (rules[role] || []).some(rule => rule.test(method + " " + route));
+};
+app.use((req, res, next) => {
+  if (!req.session?.staffRole || req.session.admin || !req.path.startsWith("/api/")) return next();
+  if (req.path === "/api/logout" || staffRoleAllows(req.session.staffRole, req.method, req.path)) return next();
+  return res.status(403).json({ error: "Your staff role does not have permission for this action." });
+});
 
 const storage = multer.diskStorage({
   destination: MUSIC_DIR,
@@ -228,13 +251,61 @@ const auditAdminAction = (req, res, next) => {
 app.use(auditAdminAction);
 
 app.post("/api/login", (req, res) => {
-  if (req.body.username === ADMIN_USER && req.body.password === ADMIN_PASSWORD) {
-    req.session.admin = true;
-    if (typeof recordSecurityEvent === "function") recordSecurityEvent({ type: "login_success", username: String(req.body.username).slice(0,80) });
-    return res.json({ ok: true });
+  const username = String(req.body.username || "").trim().slice(0,80);
+  if (username === ADMIN_USER && req.body.password === ADMIN_PASSWORD) {
+    req.session.regenerate(err => {
+      if (err) return res.status(500).json({ error: "Could not start secure session." });
+      req.session.admin = true;
+      if (typeof recordSecurityEvent === "function") recordSecurityEvent({ type: "login_success", username });
+      res.json({ ok: true, role: "Administrator" });
+    });
+    return;
   }
-  if (typeof recordSecurityEvent === "function") recordSecurityEvent({ type: "login_failed", username: String(req.body.username || "").slice(0,80) });
+  const account = staffAccounts().find(row => row.username.toLowerCase() === username.toLowerCase() && row.active !== false);
+  if (account && typeof req.body.password === "string") {
+    const candidate = crypto.scryptSync(req.body.password, account.salt, 64);
+    const expected = Buffer.from(account.hash, "hex");
+    if (expected.length === candidate.length && crypto.timingSafeEqual(candidate, expected)) {
+      req.session.regenerate(err => {
+        if (err) return res.status(500).json({ error: "Could not start secure session." });
+        req.session.staffRole = account.role;
+        req.session.staffUsername = account.username;
+        res.json({ ok: true, role: account.role });
+      });
+      return;
+    }
+  }
+  if (typeof recordSecurityEvent === "function") recordSecurityEvent({ type: "login_failed", username });
   res.status(401).json({ error: "Incorrect username or password" });
+});
+app.get("/api/admin/staff-accounts", requireAdmin, (req,res) => {
+  if (!req.session.admin) return res.status(403).json({error:"Only the station administrator can manage accounts."});
+  res.json(staffAccounts().map(({id,username,role,active,createdAt})=>({id,username,role,active,createdAt})));
+});
+app.post("/api/admin/staff-accounts", requireAdmin, (req,res) => {
+  if (!req.session.admin) return res.status(403).json({error:"Only the station administrator can create staff accounts."});
+  const username=String(req.body.username||"").trim();
+  const password=String(req.body.password||"");
+  const role=String(req.body.role||"");
+  const allowed=["Presenter","Producer","News editor","Music coordinator","Community moderator"];
+  if(!/^[a-zA-Z0-9._-]{3,32}$/.test(username) || password.length<12 || !allowed.includes(role))
+    return res.status(400).json({error:"Use a 3–32 character username, a password of at least 12 characters, and a valid staff role."});
+  const rows=staffAccounts();
+  if(rows.some(x=>x.username.toLowerCase()===username.toLowerCase())) return res.status(409).json({error:"That username already exists."});
+  const credentials=hashStaffPassword(password);
+  const item={id:crypto.randomUUID(),username,role,active:true,createdAt:new Date().toISOString(),...credentials};
+  rows.push(item); writeJson(STAFF_ACCOUNTS_FILE,rows);
+  res.json({ok:true,account:{id:item.id,username:item.username,role:item.role,active:true}});
+});
+app.put("/api/admin/staff-accounts/:id", requireAdmin, (req,res) => {
+  if (!req.session.admin) return res.status(403).json({error:"Only the station administrator can manage accounts."});
+  const rows=staffAccounts(), item=rows.find(x=>x.id===req.params.id);
+  if(!item) return res.status(404).json({error:"Account not found."});
+  item.active=!!req.body.active; writeJson(STAFF_ACCOUNTS_FILE,rows); res.json({ok:true});
+});
+app.delete("/api/admin/staff-accounts/:id", requireAdmin, (req,res) => {
+  if (!req.session.admin) return res.status(403).json({error:"Only the station administrator can manage accounts."});
+  writeJson(STAFF_ACCOUNTS_FILE,staffAccounts().filter(x=>x.id!==req.params.id)); res.json({ok:true});
 });
 app.post("/api/logout", (req, res) => req.session.destroy(() => res.json({ ok: true })));
 app.get("/api/status", (req, res) => res.json({

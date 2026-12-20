@@ -87,7 +87,6 @@ function speakStationId() {
     };
     utterance.onerror = () => {
       if (stationIdUtterance === utterance) {
-        audio.volume = previousVolume;
         stationIdVoice = null;
         stationIdUtterance = null;
       }

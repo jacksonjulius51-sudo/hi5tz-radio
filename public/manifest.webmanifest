@@ -1,0 +1,18 @@
+{
+  "name": "HI5TZ Radio",
+  "short_name": "HI5TZ Radio",
+  "description": "Listen live to HI5TZ Radio and follow station updates.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#061a39",
+  "theme_color": "#061a39",
+  "icons": [
+    {
+      "src": "/histz-logo.jpg",
+      "sizes": "any",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

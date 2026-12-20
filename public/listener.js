@@ -117,9 +117,15 @@ function newsPublishedLabel(item) {
   return Number.isNaN(date.getTime()) ? "Publication date unavailable" :
     date.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 }
-function renderContent(news, shows) {
-  const newsBox = document.querySelector("#news-items"), showBox = document.querySelector("#show-items");
+function renderNewsItems(news) {
+  const newsBox = document.querySelector("#news-items");
   if (newsBox) newsBox.innerHTML = latestTwoPerNewsSource(news).map(n => `<article><span>${safeText(n.sourceName || "HI5TZ Radio")} · ${safeText(newsPublishedLabel(n))}</span><h3>${safeText(n.title)}</h3><p>${safeText(n.body)}</p>${n.imageUrl && (n.imageUrl.startsWith("/media/") || /^https:\/\//i.test(n.imageUrl)) ? `<img class="news-image" src="${safeText(n.imageUrl)}" alt="${safeText(n.title)}" loading="lazy" referrerpolicy="no-referrer">` : ""}${n.videoUrl && (n.videoUrl.startsWith("/media/") || (/^https:\/\//i.test(n.videoUrl) && /\.(mp4|webm|mov)(\?|$)/i.test(n.videoUrl))) ? `<video class="news-video" src="${safeText(n.videoUrl)}" controls preload="metadata"></video>` : ""}${n.external && n.sourceUrl ? `<p><a class="news-source-link" href="${safeText(n.sourceUrl)}" target="_blank" rel="noopener noreferrer">Soma habari kamili kwa chanzo ↗</a></p>` : ""}</article>`).join("") || '<p class="hint">No news posted yet.</p>';
+  const showBox = document.querySelector("#show-items");
+  if (showBox) showBox.innerHTML = (shows || []).map((s,i) => `<article><span>${String(i+1).padStart(2,"0")} / ${safeText(s.time || "PROGRAMME")}</span><h3>${safeText(s.title)}</h3><p>${safeText(s.description)}</p></article>`).join("") || '<p class="hint">Programme schedule coming soon.</p>';
+}
+function renderContent(news, shows) {
+  renderNewsItems(news);
+  const showBox = document.querySelector("#show-items");
   if (showBox) showBox.innerHTML = (shows || []).map((s,i) => `<article><span>${String(i+1).padStart(2,"0")} / ${safeText(s.time || "PROGRAMME")}</span><h3>${safeText(s.title)}</h3><p>${safeText(s.description)}</p></article>`).join("") || '<p class="hint">Programme schedule coming soon.</p>';
 }
 async function load() {
@@ -223,8 +229,7 @@ async function refreshNewsOnly() {
     const response = await fetch("/api/news", { cache: "no-store" });
     if (!response.ok) return;
     const news = await response.json();
-    const newsBox = document.querySelector("#news-items");
-    if (newsBox) newsBox.innerHTML = latestTwoPerNewsSource(news).map(n => `<article><span>${safeText(n.sourceName || "HI5TZ Radio")} · ${safeText(newsPublishedLabel(n))}</span><h3>${safeText(n.title)}</h3><p>${safeText(n.body)}</p>${n.imageUrl && n.imageUrl.startsWith("/media/") ? `<img class="news-image" src="${safeText(n.imageUrl)}" alt="${safeText(n.title)}" loading="lazy">` : ""}${n.videoUrl && n.videoUrl.startsWith("/media/") ? `<video class="news-video" src="${safeText(n.videoUrl)}" controls preload="metadata"></video>` : ""}${n.external && n.sourceUrl ? `<p><a class="news-source-link" href="${safeText(n.sourceUrl)}" target="_blank" rel="noopener noreferrer">Soma habari kamili kwa chanzo ↗</a></p>` : ""}</article>`).join("") || '<p class="hint">No fresh news available yet.</p>';
+    renderNewsItems(news);
   } catch (error) {
     console.warn("News refresh failed:", error);
   }

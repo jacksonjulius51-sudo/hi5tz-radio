@@ -73,7 +73,7 @@ function startAutoDj() {
   const child = spawn(ffmpegPath, [
     "-hide_banner", "-loglevel", "warning", "-re", "-stream_loop", "-1",
     "-f", "concat", "-safe", "0", "-i", playlistFile,
-    "-vn", "-af", "highpass=f=35,lowpass=f=16000,afftdn=nf=-35:tn=1,loudnorm=I=-18:TP=-2:LRA=11", "-c:a", "libmp3lame", "-b:a", "128k",
+    "-vn", "-af", "loudnorm=I=-18:TP=-2:LRA=11", "-c:a", "libmp3lame", "-b:a", "128k",
     "-content_type", "audio/mpeg", "-f", "mp3", target
   ], { stdio: ["ignore", "ignore", "pipe"] });
   autoDjProcess = child;

@@ -53,7 +53,7 @@ function stopAutoDj() {
 }
 function scheduleAutoDjRestart() {
   if (process.env.BROADCAST_ENGINE_ENABLED === "true") return;
-  if (autoDjRestartTimer clearTimeout(autoDjRestartTimer);
+  if (autoDjRestartTimer) clearTimeout(autoDjRestartTimer);
   autoDjRestartTimer = setTimeout(() => { stopAutoDj(); startAutoDj(); }, 1200);
 }
 async function startAutoDj() {

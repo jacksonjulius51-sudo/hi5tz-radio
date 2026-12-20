@@ -50,7 +50,9 @@ function currentSlot(){
  return (config.slots||[]).find(s=>{const d=mins-(s.hour*60+s.minute);return d>=0&&d<s.durationMinutes;})||null;
 }
 function startDw(slot,sk){
- if(!ACTIVE||!PASSWORD||!config?.dwStreamUrl||!/^https:\/\//i.test(config.dwStreamUrl)||processOnAir||Date.now()<holdUntil)return;
+ if(!ACTIVE||!PASSWORD||!config?.dwStreamUrl||!/^https:\/\//i.test(config.dwStreamUrl)||Date.now()<holdUntil)return;
+ if(processOnAir&&mode==="Auto DJ")stopMain("DW schedule handover");
+ if(processOnAir)return;
  slotKey=sk;const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-reconnect","1","-reconnect_streamed","1","-reconnect_delay_max","5","-i",config.dwStreamUrl,"-vn","-af","highpass=f=35,lowpass=f=16000,afftdn=nf=-35:tn=1,loudnorm=I=-18:TP=-2:LRA=11","-c:a","libmp3lame","-b:a","128k","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
  processOnAir=c;setMode("Scheduled DW relay");startRecorder(config.dwStreamUrl,slot,sk);
  c.stderr.on("data",b=>log("DW relay:",String(b).trim().slice(0,300)));

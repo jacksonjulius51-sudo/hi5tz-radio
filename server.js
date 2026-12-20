@@ -464,9 +464,16 @@ function normalizeExternalItem(raw, source, baseUrl) {
   if (!title || !Number.isFinite(time)) return null;
   // Keep only genuinely recent publisher items, but allow a little clock skew between feeds.
   if (Date.now() - time > 10 * 24 * 60 * 60 * 1000 || time > Date.now() + 2 * 60 * 60 * 1000) return null;
+  const safeMediaUrl = value => {
+    try { const parsed = new URL(String(value || ""), baseUrl); return parsed.protocol === "https:" ? parsed.href : ""; }
+    catch { return ""; }
+  };
+  const imageUrl = safeMediaUrl(raw.imageUrl || raw.image || raw.thumbnail || raw.enclosure?.url || "");
+  const videoCandidate = raw.videoUrl || raw.video || (raw.enclosure?.type && /^video\//i.test(raw.enclosure.type) ? raw.enclosure.url : "") || "";
+  const videoUrl = safeMediaUrl(videoCandidate);
   return { id: source.id + ":" + Buffer.from(link).toString("base64url").slice(0,48), title:title.slice(0,220),
     body:body.slice(0,420), createdAt:new Date(time).toISOString(), sourceName:source.name,
-    sourceUrl:link, publishedAtText:String(rawDate), external:true };
+    sourceUrl:link, publishedAtText:String(rawDate), imageUrl, videoUrl, external:true };
 }
 function parseSyndication(xml, source, baseUrl) {
   const trimmed = String(xml || "").trim();
@@ -485,7 +492,15 @@ function parseSyndication(xml, source, baseUrl) {
     let link = tagValue(entry, "link");
     if (!link) { const atomLink = entry.match(/<link\b[^>]*href=["']([^"']+)["'][^>]*>/i); if (atomLink) link = atomLink[1]; }
     const published = tagValue(entry, "pubDate") || tagValue(entry, "published") || tagValue(entry, "updated") || tagValue(entry, "date") || tagValue(entry, "datePublished");
-    return normalizeExternalItem({title,description,link,pubDate:published}, source, baseUrl);
+    const enclosure = entry.match(/<enclosure\b[^>]*url=["']([^"']+)["'][^>]*type=["']([^"']+)["'][^>]*>/i);
+    const mediaContent = entry.match(/<media:content\b[^>]*url=["']([^"']+)["'][^>]*medium=["'](image|video)["'][^>]*>/i);
+    const mediaThumb = entry.match(/<media:thumbnail\b[^>]*url=["']([^"']+)["']/i);
+    const imageInDescription = description.match(/<img\b[^>]*src=["']([^"']+)["']/i);
+    return normalizeExternalItem({title,description,link,pubDate:published,
+      imageUrl: mediaThumb?.[1] || imageInDescription?.[1] || (mediaContent?.[2] === "image" ? mediaContent[1] : ""),
+      videoUrl: mediaContent?.[2] === "video" ? mediaContent[1] : (enclosure && /^video\//i.test(enclosure[2]) ? enclosure[1] : ""),
+      enclosure: enclosure ? {url:enclosure[1],type:enclosure[2]} : null
+    }, source, baseUrl);
   }).filter(Boolean).sort((a,b) => Date.parse(b.createdAt)-Date.parse(a.createdAt)).slice(0,20);
 }
 function parsePublisherPage(html, source, pageUrl) {
@@ -654,7 +669,9 @@ app.get("/news", async (req, res) => {
   const cards = items.map(item => {
     const published = new Date(item.createdAt).toISOString();
     let source = ""; try { if (new URL(item.sourceUrl).protocol === "https:") source = item.sourceUrl; } catch {}
-    return '<article><h2>' + escapeHtml(item.title) + '</h2><p>' + escapeHtml(item.body) + '</p><p><small>' + escapeHtml(item.sourceName || "HI5TZ Radio") + ' · <time datetime="' + published + '">' + published.slice(0,10) + '</time></small></p>' +
+    const image = /^https:\/\//i.test(item.imageUrl || "") ? '<img class="news-image" src="' + escapeHtml(item.imageUrl) + '" alt="' + escapeHtml(item.title) + '" loading="lazy" referrerpolicy="no-referrer">' : "";
+    const video = /^https:\/\//i.test(item.videoUrl || "") && /\.(mp4|webm|mov)(\?|$)/i.test(item.videoUrl) ? '<video class="news-video" controls preload="metadata" src="' + escapeHtml(item.videoUrl) + '"></video>' : "";
+    return '<article>' + image + '<h2>' + escapeHtml(item.title) + '</h2><p>' + escapeHtml(item.body) + '</p>' + video + '<p><small>' + escapeHtml(item.sourceName || "HI5TZ Radio") + ' · <time datetime="' + published + '">' + published.slice(0,10) + '</time></small></p>' +
       (source ? '<p><a href="' + escapeHtml(source) + '" rel="nofollow noopener noreferrer">Read the full report at the original publisher</a></p>' : '') + '</article>';
   }).join("");
   const structured = JSON.stringify({"@context":"https://schema.org","@type":"CollectionPage","name":"Latest Swahili News | HI5TZ Radio","description":"Recent Swahili news headlines and brief summaries from trusted publishers, including BBC Swahili, VOA Swahili, DW Kiswahili, TRT Kiswahili and NHK.","url":SEO_SITE_URL+"/news","mainEntity":{"@type":"ItemList","itemListElement":items.map((item,index)=>({"@type":"ListItem","position":index+1,"name":item.title,"url":item.sourceUrl || SEO_SITE_URL+"/news"}))}});

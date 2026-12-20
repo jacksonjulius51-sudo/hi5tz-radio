@@ -63,7 +63,6 @@ function stopStationIdLoop() {
   stationIdTimer = null;
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   stationIdUtterance = null;
-  if (stationIdVoice !== null) audio.volume = stationIdVoice;
   stationIdVoice = null;
 }
 function speakStationId() {
@@ -76,14 +75,11 @@ function speakStationId() {
     utterance.lang = englishVoice?.lang || "en-TZ";
     utterance.rate = 0.91;
     utterance.pitch = 1.0;
-    utterance.volume = 1;
+    utterance.volume = 0.18;
     stationIdUtterance = utterance;
-    const previousVolume = audio.volume;
-    stationIdVoice = previousVolume;
-    audio.volume = Math.max(0.12, previousVolume * 0.28);
+    // Keep music at its selected level; the station ID voice stays quietly in the background.
     utterance.onend = () => {
       if (stationIdUtterance === utterance) {
-        audio.volume = previousVolume;
         stationIdVoice = null;
         stationIdUtterance = null;
       }

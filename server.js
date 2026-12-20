@@ -467,6 +467,26 @@ const tagValue = (xml, tag) => {
   const match = xml.match(new RegExp("<(?:[\\w.-]+:)?"+escaped+"(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w.-]+:)?"+escaped+"\\s*>", "i"));
   return match ? decodeXml(match[1]) : "";
 };
+function imageCandidate(value) {
+  if (typeof value === "string") return value;
+  if (Array.isArray(value)) return value.map(imageCandidate).find(Boolean) || "";
+  if (value && typeof value === "object") return value.url || value.contentUrl || value["@id"] || "";
+  return "";
+}
+function extractImageFromMarkup(markup, baseUrl) {
+  const html = String(markup || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'");
+  const tags = html.match(/<(?:img|meta|source)\b[^>]*>/gi) || [];
+  for (const tag of tags) {
+    const attr = name => tag.match(new RegExp("\\b" + name + "=[\"']([^\"']+)", "i"))?.[1] || "";
+    const value = attr("src") || attr("data-src") || attr("data-original") || attr("content") || attr("href");
+    const srcset = attr("srcset") || attr("data-srcset");
+    for (const candidate of [value, srcset ? srcset.split(",")[0].trim().split(/\s+/)[0] : ""]) {
+      try { const url = new URL(candidate, baseUrl); if (candidate && url.protocol === "https:") return url.href; } catch {}
+    }
+  }
+  return "";
+}
 function normalizeExternalItem(raw, source, baseUrl) {
   const title = String(raw.title || raw.headline || raw.name || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
   const body = String(raw.description || raw.summary || raw.abstract || raw.content_text || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
@@ -482,7 +502,7 @@ function normalizeExternalItem(raw, source, baseUrl) {
     try { const parsed = new URL(String(value || ""), baseUrl); return parsed.protocol === "https:" ? parsed.href : ""; }
     catch { return ""; }
   };
-  const imageUrl = safeMediaUrl(raw.imageUrl || raw.image || raw.thumbnail || raw.enclosure?.url || "");
+  const imageUrl = safeMediaUrl(imageCandidate(raw.imageUrl || raw.image || raw.thumbnail || raw.enclosure?.image || raw.enclosure?.url || ""));
   const videoCandidate = raw.videoUrl || raw.video || (raw.enclosure?.type && /^video\//i.test(raw.enclosure.type) ? raw.enclosure.url : "") || "";
   const videoUrl = safeMediaUrl(videoCandidate);
   return { id: source.id + ":" + Buffer.from(link).toString("base64url").slice(0,48), title:title.slice(0,220),
@@ -509,9 +529,13 @@ function parseSyndication(xml, source, baseUrl) {
     const enclosure = entry.match(/<enclosure\b[^>]*url=["']([^"']+)["'][^>]*type=["']([^"']+)["'][^>]*>/i);
     const mediaContent = entry.match(/<media:content\b[^>]*url=["']([^"']+)["'][^>]*medium=["'](image|video)["'][^>]*>/i);
     const mediaThumb = entry.match(/<media:thumbnail\b[^>]*url=["']([^"']+)["']/i);
-    const imageInDescription = description.match(/<img\b[^>]*src=["']([^"']+)["']/i);
+    const rawDescription = entry.match(/<(?:description|summary|content:encoded)\b[^>]*>([\s\S]*?)<\/(?:description|summary|content:encoded)\s*>/i)?.[1] || "";
+    const imageInDescription = extractImageFromMarkup(rawDescription, baseUrl);
+    const imageTag = entry.match(/<(?:itunes:)?image\b[^>]*>/i)?.[0] || "";
+    const imageAttr = imageTag.match(/\b(?:href|url|src)=["']([^"']+)["']/i)?.[1] || "";
+    const rssImage = entry.match(/<image\b[^>]*>[\s\S]*?<url>([\s\S]*?)<\/url>[\s\S]*?<\/image>/i)?.[1] || "";
     return normalizeExternalItem({title,description,link,pubDate:published,
-      imageUrl: mediaThumb?.[1] || imageInDescription?.[1] || (mediaContent?.[2] === "image" ? mediaContent[1] : ""),
+      imageUrl: mediaThumb?.[1] || (mediaContent?.[2] === "image" ? mediaContent[1] : "") || imageInDescription || imageAttr || decodeXml(rssImage),
       videoUrl: mediaContent?.[2] === "video" ? mediaContent[1] : (enclosure && /^video\//i.test(enclosure[2]) ? enclosure[1] : ""),
       enclosure: enclosure ? {url:enclosure[1],type:enclosure[2]} : null
     }, source, baseUrl);
@@ -579,7 +603,7 @@ function parsePublisherPage(html, source, pageUrl) {
         if (types.some(t => /NewsArticle|Article|ReportageNewsArticle/i.test(String(t)))) {
           const main = typeof node.mainEntityOfPage === "string" ? node.mainEntityOfPage : node.mainEntityOfPage?.["@id"];
           add({title:node.headline || node.name, description:node.description, url:node.url || node["@id"] || main,
-            datePublished:node.datePublished || node.dateCreated || node.dateModified});
+            datePublished:node.datePublished || node.dateCreated || node.dateModified, imageUrl:imageCandidate(node.image || node.thumbnailUrl || node.thumbnail)});
         }
         visit(node["@graph"]); visit(node.itemListElement);
       };
@@ -592,7 +616,8 @@ function parsePublisherPage(html, source, pageUrl) {
     const heading = article.match(/<(?:h[1-6]|title)[^>]*>([\s\S]*?)<\/(?:h[1-6]|title)>/i);
     const timeTag = article.match(/<time\b[^>]*datetime=["']([^"']+)["'][^>]*>/i);
     const desc = article.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
-    if (anchor && heading && timeTag) add({title:heading[1].replace(/<[^>]*>/g," "), description:desc?.[1] || "", url:anchor[1], datePublished:timeTag[1]});
+    const articleImage = extractImageFromMarkup(article, pageUrl);
+    if (anchor && heading && timeTag) add({title:heading[1].replace(/<[^>]*>/g," "), description:desc?.[1] || "", url:anchor[1], datePublished:timeTag[1], imageUrl:articleImage});
   }
   return [...found.values()].sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt)).slice(0,20);
 }

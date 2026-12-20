@@ -159,10 +159,20 @@ async function load() {
     playerNote.textContent = "Please refresh the page and try again.";
   }
 }
-// Website slider controls player volume while phone buttons control device media volume.
+// Keep listener playback quiet by default; the website slider caps player gain at 25%.
 if (volume) {
-  audio.volume = Number(volume.value);
-  volume.addEventListener("input", () => { audio.volume = Number(volume.value); });
+  const maxPlayerVolume = 0.25;
+  const initialVolume = Math.min(maxPlayerVolume, Math.max(0, Number(volume.value) || 0));
+  audio.volume = initialVolume;
+  volume.value = String(initialVolume);
+  volume.addEventListener("input", () => {
+    audio.volume = Math.min(maxPlayerVolume, Math.max(0, Number(volume.value) || 0));
+  });
+  audio.addEventListener("volumechange", () => {
+    volume.value = String(Math.min(maxPlayerVolume, Math.max(0, audio.volume)));
+  });
+} else {
+  audio.volume = 0.08;
 }
 setupMediaSession();
 // The main TUNE IN link is also a user gesture: connect and start the live stream

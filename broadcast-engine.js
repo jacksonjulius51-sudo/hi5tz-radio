@@ -10,8 +10,8 @@ const ICECAST_PORT=Number(process.env.ICECAST_PORT||8000),MOUNT=process.env.ICEC
 const PASSWORD=process.env.ICECAST_SOURCE_PASSWORD||"",ACTIVE=process.env.BROADCAST_ENGINE_ACTIVE==="true";
 const ready=()=>!!(process.env.S3_ENDPOINT&&process.env.S3_BUCKET&&process.env.AWS_ACCESS_KEY_ID&&process.env.AWS_SECRET_ACCESS_KEY);
 const s3=new S3Client({region:process.env.S3_REGION||"auto",endpoint:process.env.S3_ENDPOINT,credentials:ready()?{accessKeyId:process.env.AWS_ACCESS_KEY_ID,secretAccessKey:process.env.AWS_SECRET_ACCESS_KEY}:undefined});
-let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="",playlistRefreshAt=0;
-const playlist="/tmp/hi5tz-autodj-playlist.txt",target=()=>"icecast://source:"+encodeURIComponent(PASSWORD)+"@"+HOST+":"+ICECAST_PORT+MOUNT;
+let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="",playlistRefreshAt=0,autoDjPreparing=false;
+const playlist="/tmp/hi5tz-autodj-playlist.txt",normalizedDir="/tmp/hi5tz-autodj-normalized",target=()=>"icecast://source:"+encodeURIComponent(PASSWORD)+"@"+HOST+":"+ICECAST_PORT+MOUNT;
 const log=(...x)=>console.log(new Date().toISOString(),...x),auth=req=>!!TOKEN&&req.headers.authorization==="Bearer "+TOKEN;
 function apiUrl(pathname){return CONFIG_URL.replace(/\/internal\/broadcast\/config\/?$/,"")+pathname;}
 function tz(){return Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Dar_es_Salaam",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(x=>x.type!=="literal").map(x=>[x.type,x.value]));}
@@ -20,15 +20,57 @@ function setMode(v){if(mode!==v){mode=v;log("Mode:",v);}postStatus();}
 function stopMain(reason){if(!processOnAir)return;const c=processOnAir;processOnAir=null;log("Stopping",mode,reason);c.kill("SIGTERM");}
 function stopRecording(reason){if(!recording)return;const c=recording;recording=null;log("Stop recorder:",reason);c.kill("SIGTERM");}
 async function getConfig(){const r=await fetch(CONFIG_URL,{headers:{authorization:"Bearer "+TOKEN,"cache-control":"no-cache"},signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error("Config HTTP "+r.status);config=await r.json();}
-function startAutoDj(){
- if(!ACTIVE||!PASSWORD||!config||!config.autoDj||!config.tracks?.length||Date.now()<holdUntil||slotKey||processOnAir)return;
- const ids=config.tracks.map(t=>t.id).join("|");
- if(ids!==lastIds||!fs.existsSync(playlist)||Date.now()>playlistRefreshAt){const rows=config.tracks.slice().sort(()=>Math.random()-.5).map(t=>"file '"+String(t.url).replace(/\\/g,"/").replace(/'/g,"'\\''")+"'");fs.writeFileSync(playlist,rows.join("\n")+"\n");lastIds=ids;playlistRefreshAt=Date.now()+45*60*1000;}
- log("Starting Auto DJ:",config.tracks.length,"tracks");
- const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-protocol_whitelist","file,http,https,tcp,tls,crypto,data","-re","-stream_loop","-1","-f","concat","-safe","0","-i",playlist,"-vn","-af","loudnorm=I=-18:TP=-2:LRA=11","-c:a","libmp3lame","-b:a","128k","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
- processOnAir=c;setMode("Auto DJ");c.stderr.on("data",b=>log("AutoDJ:",String(b).trim().slice(0,300)));
- c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;setMode("Standby");setTimeout(reconcile,4000);});
- c.on("error",e=>{log("AutoDJ error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");});
+function runFfmpeg(args){
+ return new Promise((resolve,reject)=>{
+  const child=spawn(FFMPEG,args,{stdio:["ignore","ignore","pipe"]});let stderr="";
+  child.stderr.on("data",b=>{stderr=(stderr+String(b)).slice(-3000);});
+  child.once("error",reject);
+  child.once("exit",(code,signal)=>code===0?resolve():reject(new Error((stderr.trim()||"FFmpeg exited "+code+" ("+signal+")").slice(-1200))));
+ });
+}
+async function normalizeTrack(track){
+ fs.mkdirSync(normalizedDir,{recursive:true});
+ const name=crypto.createHash("sha1").update(String(track.id)).digest("hex")+".mp3";
+ const output=path.join(normalizedDir,name),temp=output+".tmp";
+ if(fs.existsSync(output)&&fs.statSync(output).size>4096)return output;
+ try{
+  if(!/^https?:\\/\\//i.test(String(track.url||"")))throw Error("Track URL is missing or invalid");
+  await runFfmpeg(["-y","-hide_banner","-loglevel","error","-i",track.url,"-vn","-ac","2","-ar","44100","-af","loudnorm=I=-18:TP=-2:LRA=11","-c:a","libmp3lame","-b:a","128k","-f","mp3",temp]);
+  if(!fs.existsSync(temp)||fs.statSync(temp).size<4096)throw Error("Decoded audio file is empty or too small");
+  fs.renameSync(temp,output);return output;
+ }catch(error){try{fs.unlinkSync(temp);}catch{}throw error;}
+}
+async function startAutoDj(){
+ if(!ACTIVE||!PASSWORD||!config||!config.autoDj||!config.tracks?.length||Date.now()<holdUntil||slotKey||processOnAir||autoDjPreparing)return;
+ autoDjPreparing=true;
+ try{
+  const ids=config.tracks.map(t=>t.id).join("|");
+  if(ids!==lastIds||!fs.existsSync(playlist)||Date.now()>playlistRefreshAt){
+   log("Preparing Auto DJ audio:",config.tracks.length,"tracks");
+   const normalized=[];
+   for(let i=0;i<config.tracks.length;i+=3){
+    const batch=config.tracks.slice(i,i+3);
+    const results=await Promise.all(batch.map(async track=>{
+     try{return await normalizeTrack(track);}
+     catch(error){log("AutoDJ track skipped:",String(track.name||track.id),error.message);return null;}
+    }));
+    normalized.push(...results.filter(Boolean));
+   }
+   if(!normalized.length)throw Error("No playable tracks could be prepared; check the uploaded audio files and storage links.");
+   fs.writeFileSync(playlist,normalized.map(file=>"file '"+file.replace(/\\/g,"/").replace(/'/g,"'\\''")+"'").join("\n")+"\n");
+   lastIds=ids;playlistRefreshAt=Date.now()+45*60*1000;
+   log("Auto DJ playlist ready:",normalized.length,"playable tracks");
+  }
+  if(!config.autoDj||Date.now()<holdUntil||slotKey||processOnAir)return;
+  log("Starting Auto DJ:",config.tracks.length,"library tracks");
+  const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re","-stream_loop","-1","-f","concat","-safe","0","-i",playlist,"-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
+  processOnAir=c;setMode("Auto DJ");c.stderr.on("data",b=>log("AutoDJ:",String(b).trim().slice(0,300)));
+  c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;setMode("Standby");setTimeout(reconcile,4000);});
+  c.on("error",e=>{log("AutoDJ error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");});
+ }catch(error){
+  log("AutoDJ preparation failed:",error.message);
+  if(!processOnAir&&config?.autoDj)setTimeout(reconcile,10000);
+ }finally{autoDjPreparing=false;}
 }
 async function finalizeRecording(slot,sk){
  const file=recordingFile;recordingFile=null;if(!file||!fs.existsSync(file))return;

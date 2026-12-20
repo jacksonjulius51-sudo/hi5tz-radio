@@ -81,7 +81,7 @@
     const select=$("vs-"+deck.toLowerCase()+"-track"),track=tracks.find(t=>t.id===select.value);
     audio[deck].pause();
     if(!track){audio[deck].removeAttribute("src");$("vs-"+deck.toLowerCase()+"-name").textContent="No track loaded";return;}
-    audio[deck].src=track.url;audio[deck].load();$("vs-"+deck.toLowerCase()+"-name").textContent=track.name+(track.onAir===false?" · Library preview only":"");
+    audio[deck].src=track.url;audio[deck].load();$("vs-"+deck.toLowerCase()+"-name").textContent=track.name+(track.onAir===false?" · Not in Auto DJ playlist":"");
   }
   async function refreshDevices(){
     if(!navigator.mediaDevices?.enumerateDevices)return;
@@ -133,7 +133,7 @@
       recorder=new MediaRecorder(destination.stream,mime?{mimeType:mime,audioBitsPerSecond:128000}:{audioBitsPerSecond:128000});
       recorder.ondataavailable=event=>{if(event.data.size&&socket?.readyState===WebSocket.OPEN)socket.send(event.data);};
       recorder.onerror=event=>message("Microphone encoder error: "+(event.error?.message||"unknown error"));
-      recorder.start(250);live=true;muted=false;updateMicGain();
+      recorder.start(250);live=true;socket.onclose=()=>{if(live){cleanupLocal();message("Live stream connection ended. Check the station stream before going live again.");refreshStatus();}};muted=false;updateMicGain();
       $("vs-go-live").textContent="● YOU ARE LIVE";$("vs-go-live").classList.add("vs-button-live");$("vs-go-live").disabled=true;$("vs-end-live").disabled=false;
       $("vs-mic-help").textContent="Your microphone mix is being sent to the HI5TZ Radio stream.";
       message("YOU ARE LIVE. Your mic and any playing music decks are now on air. Keep this page open.");await refreshStatus();

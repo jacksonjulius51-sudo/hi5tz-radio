@@ -37,25 +37,58 @@ function setupMediaSession() {
 function safeText(value) {
   return String(value || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 }
+let stationIdTimer = null;
+let stationIdVoice = null;
+let stationIdUtterance = null;
+function stopStationIdLoop() {
+  if (stationIdTimer) clearInterval(stationIdTimer);
+  stationIdTimer = null;
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  stationIdUtterance = null;
+  if (stationIdVoice !== null) audio.volume = stationIdVoice;
+  stationIdVoice = null;
+}
 function speakStationId() {
-  if (stationIdSpoken || !("speechSynthesis" in window)) return;
-  stationIdSpoken = true;
-  const say = () => {
+  if (!("speechSynthesis" in window)) return Promise.resolve();
+  return new Promise(resolve => {
     const voices = window.speechSynthesis.getVoices();
-    // Prefer an installed Swahili voice. If unavailable, use a clear feminine-sounding
-    // voice as a best-effort fallback; actual voice quality depends on the listener's device.
-    const swahiliVoice = voices.find(v => /^sw([-_]|$)|kiswahili/i.test(v.lang + " " + v.name));
-    const feminineFallback = voices.find(v => /female|woman|zira|samantha|victoria|karen|google.*swahili/i.test(v.name));
-    const utterance = new SpeechSynthesisUtterance("Karibu kwenye HI5TZ FM RADIO. Hapa ni nyumbani.");
-    utterance.voice = swahiliVoice || feminineFallback || null;
-    utterance.lang = swahiliVoice?.lang || "sw-TZ";
-    utterance.rate = 0.88;
-    utterance.pitch = 1.12;
+    const englishVoice = voices.find(v => /^en([-_]|$)/i.test(v.lang)) || null;
+    const utterance = new SpeechSynthesisUtterance("This is HI5TZ Radio.");
+    utterance.voice = englishVoice;
+    utterance.lang = englishVoice?.lang || "en-TZ";
+    utterance.rate = 0.91;
+    utterance.pitch = 1.0;
+    utterance.volume = 1;
+    stationIdUtterance = utterance;
+    const previousVolume = audio.volume;
+    stationIdVoice = previousVolume;
+    audio.volume = Math.max(0.12, previousVolume * 0.28);
+    utterance.onend = () => {
+      if (stationIdUtterance === utterance) {
+        audio.volume = previousVolume;
+        stationIdVoice = null;
+        stationIdUtterance = null;
+      }
+      resolve();
+    };
+    utterance.onerror = () => {
+      if (stationIdUtterance === utterance) {
+        audio.volume = previousVolume;
+        stationIdVoice = null;
+        stationIdUtterance = null;
+      }
+      resolve();
+    };
     window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utterance);
-  };
-  if (window.speechSynthesis.getVoices().length) say();
-  else window.speechSynthesis.onvoiceschanged = say;
+  });
+}
+function startStationIdLoop() {
+  if (stationIdTimer) return;
+  speakStationId();
+  stationIdTimer = setInterval(() => {
+    if (!audio.paused && usingLiveStream) speakStationId();
+  }, 60 * 1000);
 }
 function newsPublishedLabel(item) {
   // For syndicated stories, preserve the publisher's exact published date/time string.
@@ -87,17 +120,8 @@ async function load() {
       usingLiveStream = true;
       if (audio.getAttribute("src") !== status.liveStreamUrl) audio.src = status.liveStreamUrl;
       trackSub.textContent = "Live broadcast — connecting…";
-      playerNote.textContent = "Trying to start HI5TZ Radio automatically. If your browser blocks autoplay, tap Listen once.";
-      // Request audible autoplay when the listener opens the website. Browsers may
-      // reject this until the listener interacts with the page; the Listen button remains.
-      audio.autoplay = true;
-      audio.play().then(() => {
-        trackSub.textContent = "Live broadcast — playing now";
-        playerNote.textContent = "You are listening to HI5TZ Radio live.";
-      }).catch(() => {
-        trackSub.textContent = "Live broadcast — ready to play";
-        playerNote.textContent = "Your browser blocked automatic sound. Tap Listen to start the radio.";
-      });
+      trackSub.textContent = "Live broadcast — ready to play";
+      playerNote.textContent = "Tap TUNE IN to hear the station ID and join the live broadcast.";
     } else {
       usingLiveStream = false;
       trackSub.textContent = autoDjEnabled ? "Live stream is not configured" : "Auto DJ is currently paused";
@@ -112,30 +136,35 @@ setupMediaSession();
 // The main TUNE IN link is also a user gesture: connect and start the live stream
 // as soon as a visitor clicks it, without requiring a second player-button click.
 const tuneInLink = document.querySelector('.hero-copy a[href="#listen"]');
-if (tuneInLink) tuneInLink.addEventListener("click", () => {
-  speakStationId();
-  if (usingLiveStream && audio.src) {
-    audio.play().then(() => {
-      trackSub.textContent = "Live broadcast — playing now";
-      playerNote.textContent = "You are listening to HI5TZ Radio live.";
-    }).catch(() => {
-      trackSub.textContent = "Live broadcast — ready to play";
-      playerNote.textContent = "Tap the player button if your browser needs another playback gesture.";
-    });
+async function tuneIntoRadio() {
+  if (!usingLiveStream || !audio.src) {
+    playerNote.textContent = "The live broadcast is not available right now. Please try again later.";
+    return;
   }
-});
+  stopStationIdLoop();
+  startStationIdLoop();
+  try {
+    await audio.play();
+    trackSub.textContent = "Live broadcast — playing now";
+    playerNote.textContent = "You are listening to HI5TZ Radio live.";
+  } catch (error) {
+    stopStationIdLoop();
+    trackSub.textContent = "Live broadcast — ready to play";
+    playerNote.textContent = "Your browser blocked playback. Tap Listen again to start the radio.";
+  }
+}
+if (tuneInLink) tuneInLink.addEventListener("click", () => { tuneIntoRadio(); });
 
 play.addEventListener("click", () => {
-  if (!audio.paused) { audio.pause(); return; }
-  speakStationId();
-  if (usingLiveStream && audio.src) {
-    audio.play().catch(() => { playerNote.textContent = "Unable to connect to the live stream. Please try again."; });
-  } else {
-    playerNote.textContent = "The live broadcast is not available right now. Please try again later.";
+  if (!audio.paused) {
+    audio.pause();
+    stopStationIdLoop();
+    return;
   }
+  tuneIntoRadio();
 });
 audio.addEventListener("play", () => { play.textContent = "Ⅱ"; if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing"; });
-audio.addEventListener("pause", () => { play.textContent = "▶"; if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused"; });
+audio.addEventListener("pause", () => { play.textContent = "▶"; stopStationIdLoop(); if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused"; });
 audio.addEventListener("error", () => {
   if (usingLiveStream) playerNote.textContent = "Live broadcast unavailable. The station playlist is managed by the admin; please try reconnecting later.";
 });

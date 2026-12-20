@@ -625,6 +625,42 @@ app.get("/api/news", async (req, res) => {
     .sort((a,b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
     .slice(0,100));
 });
+
+const SEO_SITE_URL = (process.env.PUBLIC_SITE_URL || "https://hi5tz-radio-website-production.up.railway.app").replace(/\\/$/, "");
+const escapeHtml = value => String(value || "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+app.get("/robots.txt", (req, res) => {
+  res.type("text/plain").send("User-agent: *\\nAllow: /\\nDisallow: /admin\\nDisallow: /api/\\nSitemap: " + SEO_SITE_URL + "/sitemap.xml\\n");
+});
+app.get("/sitemap.xml", async (req, res) => {
+  if (!syndicatedNews.length) { try { await (newsRefreshPromise || refreshExternalNews()); } catch {} }
+  const urls = [
+    { loc: SEO_SITE_URL + "/", modified: new Date().toISOString() },
+    { loc: SEO_SITE_URL + "/news", modified: new Date().toISOString() }
+  ];
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+    urls.map(item => '<url><loc>' + escapeHtml(item.loc) + '</loc><lastmod>' + item.modified + '</lastmod></url>').join("") +
+    '</urlset>';
+  res.type("application/xml").send(xml);
+});
+app.get("/news", async (req, res) => {
+  if (!syndicatedNews.length) { try { await (newsRefreshPromise || refreshExternalNews()); } catch {} }
+  const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  const manual = readJson(NEWS_FILE).filter(item => {
+    const time = Date.parse(item.createdAt || "");
+    return Number.isFinite(time) && time >= cutoff && time <= Date.now() + 60 * 60 * 1000;
+  });
+  const items = [...manual, ...syndicatedNews].sort((a,b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0,50);
+  const cards = items.map(item => {
+    const published = new Date(item.createdAt).toISOString();
+    const source = item.sourceUrl && /^https:\\/\\//i.test(item.sourceUrl) ? item.sourceUrl : "";
+    return '<article><h2>' + escapeHtml(item.title) + '</h2><p>' + escapeHtml(item.body) + '</p><p><small>' + escapeHtml(item.sourceName || "HI5TZ Radio") + ' · <time datetime="' + published + '">' + published.slice(0,10) + '</time></small></p>' +
+      (source ? '<p><a href="' + escapeHtml(source) + '" rel="nofollow noopener noreferrer">Read the full report at the original publisher</a></p>' : '') + '</article>';
+  }).join("");
+  const structured = JSON.stringify({"@context":"https://schema.org","@type":"CollectionPage","name":"Latest Swahili News | HI5TZ Radio","description":"Recent Swahili news headlines and brief summaries from trusted publishers, including BBC Swahili, VOA Swahili, DW Kiswahili, TRT Kiswahili and NHK.","url":SEO_SITE_URL+"/news","mainEntity":{"@type":"ItemList","itemListElement":items.map((item,index)=>({"@type":"ListItem","position":index+1,"name":item.title,"url":item.sourceUrl || SEO_SITE_URL+"/news"}))}});
+  res.type("html").send('<!doctype html><html lang="sw"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Habari za Kiswahili za Hivi Punde | HI5TZ Radio</title><meta name="description" content="Soma vichwa vya habari vya Kiswahili na muhtasari mfupi kutoka BBC, VOA, DW, TRT na NHK kupitia HI5TZ Radio."><link rel="canonical" href="' + SEO_SITE_URL + '/news"><meta name="robots" content="index,follow"><script type="application/ld+json">' + structured.replace(/</g,"\\u003c") + '</script><style>body{font:16px/1.6 system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#182033}a{color:#9b741f}article{padding:1rem 0;border-bottom:1px solid #ddd}h1{line-height:1.2}</style></head><body><p><a href="/">HI5TZ Radio</a></p><h1>Habari za Kiswahili za Hivi Punde</h1><p>Vichwa vya habari na muhtasari mfupi; fungua kiungo cha chanzo kusoma taarifa kamili.</p>' + (cards || '<p>Habari mpya zitapatikana hivi karibuni.</p>') + '<p><a href="/">Rudi HI5TZ Radio na usikilize mubashara</a></p></body></html>');
+});
+
 app.get("/api/shows", (req, res) => res.json(readJson(SHOWS_FILE)));
 app.get("/api/settings", (req, res) => res.json({ autoDj: !!readJson(SETTINGS_FILE).autoDj, liveStreamConfigured: !!process.env.ICECAST_SOURCE_PASSWORD }));
 app.get("/api/dw-schedule", requireAdmin, (req, res) => {

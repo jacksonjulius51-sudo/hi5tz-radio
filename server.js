@@ -808,6 +808,74 @@ app.delete("/api/announcements/:id", requireAdmin, (req, res) => {
   writeJson(ANNOUNCEMENTS_FILE, readJson(ANNOUNCEMENTS_FILE).filter(x => x.id !== req.params.id)); res.json({ ok: true });
 });
 
+
+// Admin operations: staff roster, house-promotion planner, station profile and audit trail.
+const STAFF_FILE = path.join(__dirname, "storage", "staff-roster.json");
+const PROMOS_FILE = path.join(__dirname, "storage", "promotions.json");
+const PROFILE_FILE = path.join(__dirname, "storage", "station-profile.json");
+const AUDIT_FILE = path.join(__dirname, "storage", "admin-audit.json");
+for (const [file, initial] of [
+  [STAFF_FILE, "[]"], [PROMOS_FILE, "[]"],
+  [PROFILE_FILE, JSON.stringify({ stationName: "HI5TZ Radio", location: "Dar es Salaam, Tanzania", timezone: "Africa/Dar_es_Salaam" })],
+  [AUDIT_FILE, "[]"]
+]) if (!fs.existsSync(file)) fs.writeFileSync(file, initial);
+const auditAdminAction = (req, res, next) => {
+  if (req.path === "/api/admin/audit" || !["POST","PUT","PATCH","DELETE"].includes(req.method) || !req.path.startsWith("/api/")) return next();
+  res.on("finish", () => {
+    if (!req.session?.admin || res.statusCode >= 400) return;
+    try {
+      const rows = readJson(AUDIT_FILE);
+      rows.unshift({ id: crypto.randomUUID(), at: new Date().toISOString(), method: req.method, action: req.path });
+      writeJson(AUDIT_FILE, rows.slice(0, 300));
+    } catch (error) { console.error("Admin audit log:", error.message); }
+  });
+  next();
+};
+app.use(auditAdminAction);
+app.get("/api/admin/profile", requireAdmin, (req,res) => res.json(readJson(PROFILE_FILE)));
+app.put("/api/admin/profile", requireAdmin, (req,res) => {
+  const current = readJson(PROFILE_FILE);
+  for (const key of ["stationName","location","contactEmail","whatsapp","tagline"]) {
+    if (typeof req.body[key] === "string") current[key] = req.body[key].trim().slice(0, key === "tagline" ? 180 : 120);
+  }
+  if (!current.stationName) return res.status(400).json({error:"Station name is required."});
+  writeJson(PROFILE_FILE,current); res.json({ok:true,profile:current});
+});
+app.get("/api/admin/staff", requireAdmin, (req,res) => res.json(readJson(STAFF_FILE)));
+app.post("/api/admin/staff", requireAdmin, (req,res) => {
+  const name=String(req.body.name||"").trim().slice(0,80);
+  const role=String(req.body.role||"Presenter");
+  const contact=String(req.body.contact||"").trim().slice(0,120);
+  if(!name || !["Presenter","Producer","News editor","Music coordinator","Community moderator"].includes(role))
+    return res.status(400).json({error:"Enter a name and choose a valid staff role."});
+  const rows=readJson(STAFF_FILE); const item={id:crypto.randomUUID(),name,role,contact,createdAt:new Date().toISOString()};
+  rows.unshift(item); writeJson(STAFF_FILE,rows.slice(0,100)); res.json({ok:true,item});
+});
+app.delete("/api/admin/staff/:id", requireAdmin, (req,res) => {
+  writeJson(STAFF_FILE,readJson(STAFF_FILE).filter(x=>x.id!==req.params.id)); res.json({ok:true});
+});
+app.get("/api/admin/promotions", requireAdmin, (req,res) => res.json(readJson(PROMOS_FILE)));
+app.post("/api/admin/promotions", requireAdmin, (req,res) => {
+  const title=String(req.body.title||"").trim().slice(0,120);
+  const sponsor=String(req.body.sponsor||"").trim().slice(0,100);
+  const details=String(req.body.details||"").trim().slice(0,500);
+  const start=String(req.body.start||"").slice(0,10), end=String(req.body.end||"").slice(0,10);
+  if(!title || !sponsor) return res.status(400).json({error:"Campaign title and sponsor are required."});
+  if(start && end && end<start) return res.status(400).json({error:"End date must be on or after the start date."});
+  const rows=readJson(PROMOS_FILE); const item={id:crypto.randomUUID(),title,sponsor,details,start,end,status:"Planned",createdAt:new Date().toISOString()};
+  rows.unshift(item); writeJson(PROMOS_FILE,rows.slice(0,100)); res.json({ok:true,item});
+});
+app.put("/api/admin/promotions/:id", requireAdmin, (req,res) => {
+  const rows=readJson(PROMOS_FILE), item=rows.find(x=>x.id===req.params.id);
+  if(!item) return res.status(404).json({error:"Campaign not found."});
+  if(!["Planned","Active","Paused","Completed"].includes(req.body.status)) return res.status(400).json({error:"Invalid campaign status."});
+  item.status=req.body.status; writeJson(PROMOS_FILE,rows); res.json({ok:true,item});
+});
+app.delete("/api/admin/promotions/:id", requireAdmin, (req,res) => {
+  writeJson(PROMOS_FILE,readJson(PROMOS_FILE).filter(x=>x.id!==req.params.id)); res.json({ok:true});
+});
+app.get("/api/admin/audit", requireAdmin, (req,res) => res.json(readJson(AUDIT_FILE).slice(0,100)));
+
 const server = http.createServer(app);
 const liveWss = new WebSocketServer({ noServer: true, maxPayload: 1024 * 1024 });
 server.on("upgrade", (req, socket, head) => {

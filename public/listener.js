@@ -147,8 +147,18 @@ async function load() {
       usingLiveStream = true;
       if (audio.getAttribute("src") !== status.liveStreamUrl) audio.src = status.liveStreamUrl;
       trackSub.textContent = "Live broadcast — connecting…";
-      trackSub.textContent = "Live broadcast — ready to play";
-      playerNote.textContent = "Tap TUNE IN to hear the station ID and join the live broadcast.";
+      playerNote.textContent = "Connecting to HI5TZ Radio…";
+      // The audio element's autoplay attribute runs before the stream URL is known.
+      // Retry once the live URL is assigned; browsers may still require a listener gesture.
+      audio.autoplay = true;
+      audio.load();
+      audio.play().then(() => {
+        trackSub.textContent = "Live broadcast — playing now";
+        playerNote.textContent = "HI5TZ Radio is playing live.";
+      }).catch(() => {
+        trackSub.textContent = "Live broadcast — ready to play";
+        playerNote.textContent = "Your browser requires one tap to start audio. Tap anywhere on this page or press Play Radio.";
+      });
     } else {
       usingLiveStream = false;
       trackSub.textContent = autoDjEnabled ? "Live stream is not configured" : "Auto DJ is currently paused";
@@ -196,6 +206,22 @@ async function tuneIntoRadio() {
   }
 }
 if (tuneInLink) tuneInLink.addEventListener("click", () => { tuneIntoRadio(); });
+// A first listener interaction anywhere on the page can satisfy browser autoplay policy.
+let firstGestureHandled = false;
+async function startAfterFirstGesture() {
+  if (firstGestureHandled || !usingLiveStream || !audio.paused) return;
+  firstGestureHandled = true;
+  try {
+    await audio.play();
+    trackSub.textContent = "Live broadcast — playing now";
+    playerNote.textContent = "You are listening to HI5TZ Radio live.";
+  } catch (error) {
+    firstGestureHandled = false;
+    playerNote.textContent = "Playback is still unavailable. Press Play Radio to try again.";
+  }
+}
+document.addEventListener("pointerdown", startAfterFirstGesture, { once: true, passive: true });
+document.addEventListener("keydown", startAfterFirstGesture, { once: true });
 
 play.addEventListener("click", () => {
   if (!audio.paused) {

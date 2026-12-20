@@ -140,3 +140,22 @@ $("#refresh-audit").onclick=()=>refreshAdminModules();
 const previousRefreshAdminModules=refresh;
 refresh=async function(){await previousRefreshAdminModules();if(!$("#studio").hidden)await refreshAdminModules();};
 refresh().catch(e=>console.error(e));
+
+
+const backupLink=$("#download-backup");
+if(backupLink) backupLink.addEventListener("click",async event=>{
+  event.preventDefault();
+  const note=$("#backup-note");
+  try{
+    const response=await fetch("/api/admin/backup",{cache:"no-store"});
+    if(!response.ok){const data=await response.json().catch(()=>({}));throw Error(data.error||"Backup download failed.");}
+    const blob=await response.blob();
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");
+    link.href=url;
+    link.download="hi5tz-radio-backup-"+new Date().toISOString().slice(0,10)+".json";
+    document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+    note.textContent="Backup downloaded. Store it securely; audio and image files are not included.";
+  }catch(error){note.textContent=error.message;}
+});

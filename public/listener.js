@@ -7,29 +7,39 @@ const volume = document.querySelector("#volume");
 const shareRadio = document.querySelector("#share-radio");
 let usingLiveStream = false, stationIdSpoken = false, autoDjEnabled = true;
 let mediaSessionReady = false;
+function updateMediaSession() {
+  if (!("mediaSession" in navigator)) return;
+  try {
+    if ("MediaMetadata" in window) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: "HI5TZ Radio — Live",
+        artist: "Live music, news and programmes",
+        album: "HI5TZ Radio",
+        artwork: [
+          { src: "/histz-logo.jpg", sizes: "512x512", type: "image/jpeg" }
+        ]
+      });
+    }
+    navigator.mediaSession.playbackState = audio.paused ? "paused" : "playing";
+  } catch (error) {
+    // Metadata support differs between browsers; audio playback remains available.
+  }
+}
 function setupMediaSession() {
   if (!("mediaSession" in navigator) || mediaSessionReady) return;
   mediaSessionReady = true;
-  try {
-    navigator.mediaSession.metadata = new MediaMetadata({
-      title: "HI5TZ Radio — Live",
-      artist: "Broadcasting from East Africa",
-      album: "HI5TZ Radio",
-      artwork: [
-        { src: "/histz-logo.jpg", sizes: "512x512", type: "image/jpeg" }
-      ]
-    });
-    navigator.mediaSession.setActionHandler("play", () => {
-      if (usingLiveStream && audio.paused) audio.play().catch(() => {});
-    });
-    navigator.mediaSession.setActionHandler("pause", () => {
-      if (!audio.paused) audio.pause();
-    });
-    navigator.mediaSession.setActionHandler("stop", () => {
-      audio.pause();
-    });
-  } catch (error) {
-    // Media Session controls vary by browser; normal audio playback still works.
+  updateMediaSession();
+  const actions = {
+    play: () => audio.play().catch(() => {
+      playerNote.textContent = "Tap Play Radio on the page to resume listening.";
+    }),
+    pause: () => { if (!audio.paused) audio.pause(); },
+    stop: () => { audio.pause(); },
+    nexttrack: () => {},
+    previoustrack: () => {}
+  };
+  for (const [action, handler] of Object.entries(actions)) {
+    try { navigator.mediaSession.setActionHandler(action, handler); } catch (error) {}
   }
 }
 
@@ -231,13 +241,49 @@ play.addEventListener("click", () => {
   }
   tuneIntoRadio();
 });
-audio.addEventListener("play", () => { play.textContent = "Ⅱ"; if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing"; });
-audio.addEventListener("pause", () => { play.textContent = "▶"; stopStationIdLoop(); if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused"; });
+audio.addEventListener("play", () => {
+  play.textContent = "Ⅱ";
+  updateMediaSession();
+});
+audio.addEventListener("pause", () => {
+  play.textContent = "▶";
+  stopStationIdLoop();
+  updateMediaSession();
+});
+let reconnectAttempts = 0;
+let reconnectTimer = null;
+function reconnectLiveStream() {
+  if (!usingLiveStream || !audio.src || !audio.paused || reconnectAttempts >= 5) return;
+  clearTimeout(reconnectTimer);
+  const delay = Math.min(30000, 2000 * (2 ** reconnectAttempts));
+  reconnectAttempts += 1;
+  playerNote.textContent = "Live connection interrupted. Reconnecting…";
+  reconnectTimer = setTimeout(() => {
+    if (!usingLiveStream || !audio.paused) return;
+    const streamUrl = audio.src;
+    audio.src = streamUrl;
+    audio.load();
+    audio.play().then(() => {
+      reconnectAttempts = 0;
+      playerNote.textContent = "Reconnected to HI5TZ Radio.";
+    }).catch(() => {
+      if (reconnectAttempts < 5) reconnectLiveStream();
+      else playerNote.textContent = "Connection is unavailable. Tap Play Radio to try again.";
+    });
+  }, delay);
+}
+audio.addEventListener("playing", () => {
+  reconnectAttempts = 0;
+  clearTimeout(reconnectTimer);
+});
 audio.addEventListener("error", () => {
-  if (usingLiveStream) playerNote.textContent = "Live broadcast unavailable. The station playlist is managed by the admin; please try reconnecting later.";
+  if (usingLiveStream) {
+    playerNote.textContent = "Live connection interrupted. Trying to reconnect…";
+    reconnectLiveStream();
+  }
 });
 audio.addEventListener("ended", () => {
-  if (usingLiveStream) playerNote.textContent = "The live connection ended. The station broadcast continues independently; tap Listen to reconnect.";
+  if (usingLiveStream) reconnectLiveStream();
 });
 shareRadio.addEventListener("click", async () => {
   const shareUrl = window.location.origin + "/";

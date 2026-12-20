@@ -12,6 +12,7 @@ const { S3Client, GetObjectCommand, DeleteObjectCommand } = require("@aws-sdk/cl
 const { Upload } = require("@aws-sdk/lib-storage");
 const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 const ffmpegPath = process.env.FFMPEG_PATH || "ffmpeg";
+let externalBroadcastState = { mode: "Standby", autoDjRunning: false, dwRelayOnAir: false, recordingActive: false };
 let autoDjProcess = null;
 let autoDjStarting = false;
 let autoDjRestartTimer = null;
@@ -51,11 +52,12 @@ function stopAutoDj() {
   if (autoDjProcess) { const old = autoDjProcess; autoDjProcess = null; old.kill("SIGTERM"); }
 }
 function scheduleAutoDjRestart() {
-  if (autoDjRestartTimer) clearTimeout(autoDjRestartTimer);
+  if (process.env.BROADCAST_ENGINE_ENABLED === "true") return;
+  if (autoDjRestartTimer clearTimeout(autoDjRestartTimer);
   autoDjRestartTimer = setTimeout(() => { stopAutoDj(); startAutoDj(); }, 1200);
 }
 async function startAutoDj() {
-  if (liveHostProcess || dwBroadcastProcess || autoDjProcess || autoDjStarting) return;
+  if (process.env.BROADCAST_ENGINE_ENABLED === "true" || liveHostProcess || dwBroadcastProcess || autoDjProcess || autoDjStarting) return;
   autoDjStarting = true;
   try {
     const settings = readJson(SETTINGS_FILE);
@@ -358,12 +360,12 @@ app.get("/api/status", (req, res) => res.json({
   usedBytes: usedBytes(),
   maxBytes: MAX_LIBRARY_BYTES,
   liveStreamUrl: process.env.LIVE_STREAM_URL || "https://hi5tz-radio-icecast-stream-production.up.railway.app/stream",
-  hostLive: !!liveHostProcess, dwNewsLive: !!dwBroadcastProcess, autoDjRunning: !!autoDjProcess
+  hostLive: !!liveHostProcess, dwNewsLive: externalBroadcastState.dwRelayOnAir || !!dwBroadcastProcess, autoDjRunning: externalBroadcastState.autoDjRunning || !!autoDjProcess
 }));
 
 app.post("/api/live/token", requireAdmin, (req, res) => {
   if (!process.env.ICECAST_SOURCE_PASSWORD) return res.status(503).json({ error: "Live source is not configured on the radio server." });
-  if (liveHostProcess || dwBroadcastProcess) return res.status(409).json({ error: "Another broadcast source is already on air." });
+  if (liveHostProcess || dwBroadcastProcess || externalBroadcastState.dwRelayOnAir) return res.status(409).json({ error: "Another broadcast source is already on air." });
   const token = crypto.randomBytes(32).toString("hex");
   liveTokens.set(token, Date.now() + 60000);
   res.json({ token });
@@ -756,6 +758,7 @@ function startDwBroadcast(slot, slotKey) {
   return true;
 }
 function checkDwSchedule() {
+  if (process.env.BROADCAST_ENGINE_ENABLED === "true") return;
   try {
     const settings = readJson(SETTINGS_FILE);
     const parts = darEsSalaamParts();
@@ -1150,7 +1153,7 @@ app.get("/api/admin/dw-recordings", requireAdmin, async (req, res) => {
     recordedAt: item.recordedAt, expiresAt: item.expiresAt,
     playUrl: await getSignedUrl(s3, new GetObjectCommand({ Bucket: process.env.S3_BUCKET, Key: item.storageKey }), { expiresIn: 300 })
   })));
-  res.json({ recordingActive: !!dwRecordingProcess, storageReady: s3Ready(), recordings });
+  res.json({ recordingActive: externalBroadcastState.recordingActive || !!dwRecordingProcess, storageReady: s3Ready(), recordings });
 });
 app.post("/api/admin/dw-recordings/:id/add-to-autodj", requireAdmin, (req, res) => {
   const item = readDwRecordings().find(row => row.id === req.params.id && Date.parse(row.expiresAt) > Date.now());
@@ -1187,7 +1190,7 @@ app.get("/api/admin/dw-traffic", requireAdmin, (req, res) => {
   }), {sessions: 0, peakListeners: 0, listenerMinutes: 0});
   const active = sessions.find(row => !row.endedAt) || null;
   res.json({
-    active: !!dwBroadcastProcess, currentListeners: active?.currentListeners ?? null,
+    active: externalBroadcastState.dwRelayOnAir || !!dwBroadcastProcess, currentListeners: active?.currentListeners ?? null,
     trackingAvailable: !!active?.trackingAvailable, peakListeners: active?.peakListeners || 0,
     listenerMinutes: Number(total.listenerMinutes.toFixed(1)),
     sessionCount: total.sessions, totalPeakListeners: total.peakListeners,
@@ -1200,7 +1203,7 @@ app.get("/api/dw-schedule", requireAdmin, (req, res) => {
     enabled: settings.dwKiswahiliScheduleEnabled !== false,
     streamUrl: settings.dwKiswahiliStreamUrl || "",
     streamConfigured: !!(settings.dwKiswahiliStreamUrl || process.env.DW_KISWAHILI_STREAM_URL),
-    live: !!dwBroadcastProcess,
+    live: externalBroadcastState.dwRelayOnAir || !!dwBroadcastProcess,
     timezone: "Africa/Dar_es_Salaam",
     slots: DW_NEWS_SLOTS
   });
@@ -1432,11 +1435,11 @@ const recordSecurityEvent = (event) => {
   } catch (error) { console.error("Security event log:", error.message); }
 };
 app.get("/api/admin/operations/overview", requireAdmin, (req,res) => {
-  const mode = liveHostProcess ? "Live presenter" : dwBroadcastProcess ? "Scheduled DW relay" : autoDjProcess ? "Auto DJ" : "Standby";
+  const mode = liveHostProcess ? "Live presenter" : (externalBroadcastState.mode || (dwBroadcastProcess ? "Scheduled DW relay" : autoDjProcess ? "Auto DJ" : "Standby"));
   res.json({
     mode, autoDjEnabled: !!readJson(SETTINGS_FILE).autoDj,
-    autoDjRunning: !!autoDjProcess, livePresenterOnAir: !!liveHostProcess,
-    dwRelayOnAir: !!dwBroadcastProcess, serverUptimeSeconds: Math.floor(process.uptime()),
+    autoDjRunning: externalBroadcastState.autoDjRunning || !!autoDjProcess, livePresenterOnAir: !!liveHostProcess,
+    dwRelayOnAir: externalBroadcastState.dwRelayOnAir || !!dwBroadcastProcess, serverUptimeSeconds: Math.floor(process.uptime()),
     streamUrl: process.env.LIVE_STREAM_URL || "https://hi5tz-radio-icecast-stream-production.up.railway.app/stream",
     listenerCount: null,
     listenerCountNote: "Live listener count is not currently exposed by the connected Icecast status endpoint."
@@ -1514,10 +1517,11 @@ server.on("upgrade", (req, socket, head) => {
   liveTokens.delete(token);
   liveWss.handleUpgrade(req, socket, head, ws => liveWss.emit("connection", ws, req));
 });
-liveWss.on("connection", ws => {
+liveWss.on("connection", async ws => {
   liveHostSocket = ws;
   const password = process.env.ICECAST_SOURCE_PASSWORD;
   if (!password) { ws.close(1011, "Live source not configured"); return; }
+  try { await holdBroadcastEngine(); } catch(e) { ws.close(1011,e.message); return; }
   stopAutoDj();
   const target = "icecast://source:" + encodeURIComponent(password) + "@" + ICECAST_HOST + ":" + ICECAST_PORT + ICECAST_MOUNT;
   const child = spawn(ffmpegPath, [
@@ -1525,12 +1529,15 @@ liveWss.on("connection", ws => {
     "-vn", "-af", "highpass=f=35,lowpass=f=16000,afftdn=nf=-35:tn=1,loudnorm=I=-18:TP=-2:LRA=11", "-c:a", "libmp3lame", "-b:a", "128k", "-content_type", "audio/mpeg", "-f", "mp3", target
   ], { stdio: ["pipe", "ignore", "pipe"] });
   liveHostProcess = child;
+  const engineHeartbeat=process.env.BROADCAST_ENGINE_ENABLED==="true"?setInterval(()=>holdBroadcastEngine().catch(()=>{}),20000):null;
+  const releaseEngine=()=>{if(engineHeartbeat)clearInterval(engineHeartbeat);releaseBroadcastEngine();};
   child.stderr.on("data", chunk => console.log("Live host:", String(chunk).trim().slice(0, 500)));
   child.on("error", err => { console.error("Live host process error:", err.message); if (liveHostProcess === child) liveHostProcess = null; if (ws.readyState === 1) ws.close(1011, "Broadcast process failed"); });
   child.on("exit", () => {
     if (liveHostProcess !== child) return;
     liveHostProcess = null;
     if (liveHostSocket === ws) liveHostSocket = null;
+    releaseEngine();
     if (ws.readyState === 1) ws.close(1011, "Broadcast ended");
     if (readJson(SETTINGS_FILE).autoDj) setTimeout(startAutoDj, 1500);
   });
@@ -1540,10 +1547,49 @@ liveWss.on("connection", ws => {
     if (liveHostProcess === child) {
       liveHostProcess = null;
       if (liveHostSocket === ws) liveHostSocket = null;
+      releaseEngine();
       child.stdin.end();
       setTimeout(() => { if (child.exitCode === null) child.kill("SIGTERM"); if (readJson(SETTINGS_FILE).autoDj) startAutoDj(); }, 1200);
     }
   });
-  ws.on("error", () => { if (liveHostProcess === child) { liveHostProcess = null; if (liveHostSocket === ws) liveHostSocket = null; child.kill("SIGTERM"); if (readJson(SETTINGS_FILE).autoDj) setTimeout(startAutoDj, 1500); } });
+  ws.on("error", () => { if (liveHostProcess === child) { liveHostProcess = null; if (liveHostSocket === ws) liveHostSocket = null; releaseEngine(); child.kill("SIGTERM"); if (readJson(SETTINGS_FILE).autoDj) setTimeout(startAutoDj, 1500); } });
 });
-server.listen(PORT, () => { console.log("HI5TZ Radio running at http://localhost:" + PORT); startAutoDj(); checkDwSchedule(); setInterval(checkDwSchedule, 15000); });
+// Private control plane for the independent broadcaster.
+app.get("/internal/broadcast/config", async (req,res) => {
+  if (!process.env.BROADCAST_ENGINE_TOKEN || req.get("authorization") !== "Bearer " + process.env.BROADCAST_ENGINE_TOKEN) return res.status(401).json({error:"Unauthorized"});
+  try {
+    const settings=readJson(SETTINGS_FILE), base=(process.env.PUBLIC_SITE_URL || "https://hi5tz-radio-website-production.up.railway.app").replace(/\/$/,"");
+    const tracks=await Promise.all(readTracks().filter(t=>t.onAir!==false).map(async t=>({id:t.id,name:t.name,url:t.storageKey?await musicObjectUrl(t):base+"/music/"+encodeURIComponent(t.id)})));
+    res.set("Cache-Control","no-store").json({autoDj:!!settings.autoDj,dwEnabled:settings.dwKiswahiliScheduleEnabled!==false,dwStreamUrl:settings.dwKiswahiliStreamUrl||process.env.DW_KISWAHILI_STREAM_URL||"",slots:DW_NEWS_SLOTS,tracks});
+  } catch(e) { res.status(503).json({error:"Broadcast configuration unavailable"}); }
+});
+app.post("/internal/broadcast/recordings", (req,res) => {
+  if (!process.env.BROADCAST_ENGINE_TOKEN || req.get("authorization") !== "Bearer " + process.env.BROADCAST_ENGINE_TOKEN) return res.status(401).json({error:"Unauthorized"});
+  const item=req.body||{};
+  if (!/^[a-f0-9-]{20,40}$/i.test(String(item.id||"")) || !String(item.storageKey||"").startsWith("dw-recordings/") || !Number.isFinite(Number(item.size)) || Number(item.size)<4096) return res.status(400).json({error:"Invalid recording metadata"});
+  const rows=readDwRecordings();
+  if (!rows.some(x=>x.id===item.id)) { rows.unshift({id:item.id,name:String(item.name||"DW Kiswahili").slice(0,140),slot:String(item.slot||"").slice(0,80),slotKey:String(item.slotKey||"").slice(0,80),storageKey:item.storageKey,size:Number(item.size),recordedAt:new Date().toISOString(),expiresAt:new Date(Date.now()+12*60*60*1000).toISOString(),status:"ready"}); writeJson(DW_RECORDINGS_FILE,{recordings:rows.slice(0,100)}); }
+  res.json({ok:true});
+});
+app.post("/internal/broadcast/status", (req,res) => {
+  if (!process.env.BROADCAST_ENGINE_TOKEN || req.get("authorization") !== "Bearer " + process.env.BROADCAST_ENGINE_TOKEN) return res.status(401).json({error:"Unauthorized"});
+  const b=req.body||{};
+  externalBroadcastState={mode:["Auto DJ","Scheduled DW relay","Standby","Paused for live presenter"].includes(b.mode)?b.mode:"Standby",autoDjRunning:!!b.autoDjRunning,dwRelayOnAir:!!b.dwRelayOnAir,recordingActive:!!b.recordingActive};
+  res.json({ok:true});
+});
+async function holdBroadcastEngine() {
+  if(process.env.BROADCAST_ENGINE_ENABLED!=="true") return;
+  const base=process.env.BROADCAST_ENGINE_URL,token=process.env.BROADCAST_ENGINE_TOKEN;
+  if(!base||!token) throw new Error("Independent broadcast engine is not connected.");
+  const r=await fetch(base.replace(/\/$/,"")+"/control/hold",{method:"POST",headers:{authorization:"Bearer "+token}});
+  if(!r.ok) throw new Error("Could not safely pause Auto DJ for live microphone use.");
+}
+async function releaseBroadcastEngine() {
+  if(process.env.BROADCAST_ENGINE_ENABLED!=="true"||!process.env.BROADCAST_ENGINE_URL||!process.env.BROADCAST_ENGINE_TOKEN)return;
+  try{await fetch(process.env.BROADCAST_ENGINE_URL.replace(/\/$/,"")+"/control/release",{method:"POST",headers:{authorization:"Bearer "+process.env.BROADCAST_ENGINE_TOKEN}});}catch(e){console.error("Engine release:",e.message);}
+}
+server.listen(PORT, () => {
+  console.log("HI5TZ Radio running at http://localhost:" + PORT);
+  if(process.env.BROADCAST_ENGINE_ENABLED!=="true"){startAutoDj();checkDwSchedule();setInterval(checkDwSchedule,15000);}
+  else console.log("Independent broadcast engine mode enabled.");
+});

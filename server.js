@@ -544,16 +544,16 @@ function parseSyndication(xml, source, baseUrl) {
 function extractPublisherImage(html, pageUrl) {
   const source = String(html || "");
   const candidates = [];
-  const metaTags = source.match(/<meta\\b[^>]*>/gi) || [];
+  const metaTags = source.match(/<meta\b[^>]*>/gi) || [];
   for (const tag of metaTags) {
-    const property = tag.match(/\\b(?:property|name)=["']([^"']+)["']/i)?.[1]?.toLowerCase();
-    const content = tag.match(/\\bcontent=["']([^"']+)["']/i)?.[1];
-    if (content && (property === "og:image" || property === "og:image:url" || property === "twitter:image" || property === "twitter:image:src")) candidates.push(content);
+    const property = tag.match(/\b(?:property|name)=["']([^"']+)["']/i)?.[1]?.toLowerCase();
+    const content = tag.match(/\bcontent=["']([^"']+)["']/i)?.[1];
+    if (content && ["og:image","og:image:url","twitter:image","twitter:image:src"].includes(property)) candidates.push(content);
   }
-  const jsonBlocks = source.match(/<script[^>]+type=["']application\\/ld\\+json["'][^>]*>[\\s\\S]*?<\\/script>/gi) || [];
+  const jsonBlocks = source.match(/<script[^>]+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi) || [];
   for (const block of jsonBlocks) {
     try {
-      const data = JSON.parse(block.replace(/^<script[^>]*>/i, "").replace(/<\\/script>$/i, "").trim());
+      const data = JSON.parse(block.replace(/^<script[^>]*>/i, "").replace(/<\/script>$/i, "").trim());
       const visit = value => {
         if (!value || typeof value !== "object") return;
         if (Array.isArray(value)) return value.forEach(visit);
@@ -569,7 +569,7 @@ function extractPublisherImage(html, pageUrl) {
   for (const candidate of candidates) {
     try {
       const image = new URL(candidate, pageUrl);
-      if (image.protocol === "https:" && /\\.(?:jpe?g|png|webp|gif)(?:[?#]|$)/i.test(image.href) || image.protocol === "https:" && /(?:image|photo|media|cdn)/i.test(image.hostname + image.pathname)) return image.href;
+      if (image.protocol === "https:" && /(?:image|photo|media|cdn)/i.test(image.hostname + image.pathname)) return image.href;
     } catch {}
   }
   return "";

@@ -25,7 +25,7 @@ async function getConfig(){const r=await fetch(CONFIG_URL,{headers:{authorizatio
 function runFfmpeg(args){
  return new Promise((resolve,reject)=>{
   const child=spawn(FFMPEG,["-nostdin",...args],{stdio:["ignore","ignore","pipe"]});let stderr="",settled=false;
-  const timer=setTimeout(()=>{if(settled)return;settled=true;child.kill("SIGKILL");reject(new Error("FFmpeg timed out while preparing track audio after 90 seconds."));},90000);
+  const timer=setTimeout(()=>{if(settled)return;settled=true;child.kill("SIGKILL");reject(new Error("FFmpeg timed out while preparing track audio after 300 seconds."));},300000);
   child.stderr.on("data",b=>{stderr=(stderr+String(b)).slice(-3000);});
   child.once("error",e=>{if(settled)return;settled=true;clearTimeout(timer);reject(new Error("FFmpeg could not start: "+e.message));});
   child.once("exit",(code,signal)=>{if(settled)return;settled=true;clearTimeout(timer);code===0?resolve():reject(new Error((stderr.trim()||"FFmpeg exited "+code+" ("+signal+")").slice(-1200)));});
@@ -38,7 +38,11 @@ async function normalizeTrack(track){
  if(fs.existsSync(output)&&fs.statSync(output).size>4096)return output;
  try{
   const trackUrl=String(track.url||"");if(!(trackUrl.startsWith("https://")||trackUrl.startsWith("http://")))throw Error("Track URL is missing or invalid");
-  await runFfmpeg(["-y","-hide_banner","-loglevel","error","-rw_timeout","30000000","-i",track.url,"-vn","-ac","2","-ar","44100","-af","loudnorm=I=-18:TP=-2:LRA=11","-c:a","libmp3lame","-b:a","128k","-f","mp3",temp]);
+  const probe=await fetch(track.url,{headers:{range:"bytes=0-1023"},signal:AbortSignal.timeout(20000)});
+  log("Auto DJ source check:",String(track.name||track.id),"HTTP",probe.status,"type",probe.headers.get("content-type")||"unknown");
+  if(!probe.ok)throw Error("Audio source returned HTTP "+probe.status);
+  if(probe.body)await probe.body.cancel();
+  await runFfmpeg(["-y","-hide_banner","-loglevel","error","-rw_timeout","120000000","-i",track.url,"-vn","-threads","1","-ac","2","-ar","44100","-c:a","libmp3lame","-b:a","128k","-f","mp3",temp]);
   if(!fs.existsSync(temp)||fs.statSync(temp).size<4096)throw Error("Decoded audio file is empty or too small");
   fs.renameSync(temp,output);return output;
  }catch(error){try{fs.unlinkSync(temp);}catch{}throw error;}
@@ -52,13 +56,12 @@ async function startAutoDj(){
    log("Preparing Auto DJ audio:",config.tracks.length,"tracks");
    const normalized=[];
    for(let i=0;i<config.tracks.length;i+=3){
-    const batch=config.tracks.slice(i,i+3);
-    log("Auto DJ preparing batch:",i+1,"to",Math.min(i+batch.length,config.tracks.length),"of",config.tracks.length);
-    const results=await Promise.all(batch.map(async track=>{
-     try{const file=await normalizeTrack(track);log("Auto DJ track prepared:",String(track.name||track.id));return file;}
-     catch(error){log("AutoDJ track skipped:",String(track.name||track.id),error.message);return null;}
-    }));
-    normalized.push(...results.filter(Boolean));
+    const batch=config.tracks.slice(i,i+1);
+    log("Auto DJ preparing track:",i+1,"of",config.tracks.length);
+    for(const track of batch){
+     try{const file=await normalizeTrack(track);log("Auto DJ track prepared:",String(track.name||track.id));normalized.push(file);}
+     catch(error){log("AutoDJ track skipped:",String(track.name||track.id),error.message);}
+    }
    }
    if(!normalized.length)throw Error("No playable tracks could be prepared; check the uploaded audio files and storage links.");
    fs.writeFileSync(playlist,normalized.map(file=>"file '"+file.replace(/\\/g,"/").replace(/'/g,"'\\''")+"'").join("\n")+"\n");

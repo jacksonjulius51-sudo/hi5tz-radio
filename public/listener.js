@@ -162,7 +162,7 @@ async function load() {
 // Give listeners a clear, strong starting level while preserving full manual control.
 if (volume) {
   const maxPlayerVolume = 1;
-  const initialVolume = Math.min(maxPlayerVolume, Math.max(0, Number(volume.value) || 0.7));
+  const initialVolume = Math.min(maxPlayerVolume, Math.max(0, Number(volume.value) || 0.08));
   audio.volume = initialVolume;
   volume.value = String(initialVolume);
   volume.addEventListener("input", () => {
@@ -172,7 +172,7 @@ if (volume) {
     volume.value = String(Math.min(maxPlayerVolume, Math.max(0, audio.volume)));
   });
 } else {
-  audio.volume = 0.7;
+  audio.volume = 0.08;
 }
 setupMediaSession();
 // The main TUNE IN link is also a user gesture: connect and start the live stream

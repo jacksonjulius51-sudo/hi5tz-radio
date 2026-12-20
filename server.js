@@ -212,6 +212,20 @@ const upload = multer({
   }
 });
 
+const auditAdminAction = (req, res, next) => {
+  if (req.path === "/api/admin/audit" || !["POST","PUT","PATCH","DELETE"].includes(req.method) || !req.path.startsWith("/api/")) return next();
+  res.on("finish", () => {
+    if (!req.session?.admin || res.statusCode >= 400) return;
+    try {
+      const rows = readJson(AUDIT_FILE);
+      rows.unshift({ id: crypto.randomUUID(), at: new Date().toISOString(), method: req.method, action: req.path });
+      writeJson(AUDIT_FILE, rows.slice(0, 300));
+    } catch (error) { console.error("Admin audit log:", error.message); }
+  });
+  next();
+};
+app.use(auditAdminAction);
+
 app.post("/api/login", (req, res) => {
   if (req.body.username === ADMIN_USER && req.body.password === ADMIN_PASSWORD) {
     req.session.admin = true;
@@ -819,19 +833,6 @@ for (const [file, initial] of [
   [PROFILE_FILE, JSON.stringify({ stationName: "HI5TZ Radio", location: "Dar es Salaam, Tanzania", timezone: "Africa/Dar_es_Salaam" })],
   [AUDIT_FILE, "[]"]
 ]) if (!fs.existsSync(file)) fs.writeFileSync(file, initial);
-const auditAdminAction = (req, res, next) => {
-  if (req.path === "/api/admin/audit" || !["POST","PUT","PATCH","DELETE"].includes(req.method) || !req.path.startsWith("/api/")) return next();
-  res.on("finish", () => {
-    if (!req.session?.admin || res.statusCode >= 400) return;
-    try {
-      const rows = readJson(AUDIT_FILE);
-      rows.unshift({ id: crypto.randomUUID(), at: new Date().toISOString(), method: req.method, action: req.path });
-      writeJson(AUDIT_FILE, rows.slice(0, 300));
-    } catch (error) { console.error("Admin audit log:", error.message); }
-  });
-  next();
-};
-app.use(auditAdminAction);
 app.get("/api/admin/profile", requireAdmin, (req,res) => res.json(readJson(PROFILE_FILE)));
 app.put("/api/admin/profile", requireAdmin, (req,res) => {
   const current = readJson(PROFILE_FILE);

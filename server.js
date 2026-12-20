@@ -8,8 +8,12 @@ const crypto = require("crypto");
 const { WebSocketServer } = require("ws");
 
 const { spawn } = require("child_process");
+const { S3Client, GetObjectCommand, DeleteObjectCommand } = require("@aws-sdk/client-s3");
+const { Upload } = require("@aws-sdk/lib-storage");
+const { getSignedUrl } = require("@aws-sdk/s3-request-presigner");
 const ffmpegPath = process.env.FFMPEG_PATH || "ffmpeg";
 let autoDjProcess = null;
+let autoDjStarting = false;
 let autoDjRestartTimer = null;
 let autoDjRetryTimer = null;
 let liveHostProcess = null;
@@ -21,8 +25,22 @@ const liveTokens = new Map();
 const ICECAST_HOST = process.env.ICECAST_HOST || "hi5tz-radio-icecast-stream.railway.internal";
 const ICECAST_PORT = Number(process.env.ICECAST_PORT || 8000);
 const ICECAST_MOUNT = process.env.ICECAST_MOUNT || "/stream";
+const s3Ready = () => !!(process.env.S3_ENDPOINT && process.env.S3_BUCKET && process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY);
+const s3 = new S3Client({
+  region: process.env.S3_REGION || "auto",
+  endpoint: process.env.S3_ENDPOINT,
+  forcePathStyle: false,
+  credentials: process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY ? {
+    accessKeyId: process.env.AWS_ACCESS_KEY_ID,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY
+  } : undefined
+});
+const musicObjectUrl = async track => {
+  if (!track.storageKey) return "/music/" + encodeURIComponent(track.filename);
+  return getSignedUrl(s3, new GetObjectCommand({ Bucket: process.env.S3_BUCKET, Key: track.storageKey }), { expiresIn: 3600 });
+};
 function stopAutoDj() {
-  if (autoDjRetryTimer) clearTimeout(autoDjRetryTimer);
+  if ( autoDjRetryTimer) clearTimeout(autoDjRetryTimer);
   autoDjRetryTimer = null;
   if (autoDjProcess) { const old = autoDjProcess; autoDjProcess = null; old.kill("SIGTERM"); }
 }
@@ -30,61 +48,69 @@ function scheduleAutoDjRestart() {
   if (autoDjRestartTimer) clearTimeout(autoDjRestartTimer);
   autoDjRestartTimer = setTimeout(() => { stopAutoDj(); startAutoDj(); }, 1200);
 }
-function startAutoDj() {
-  // Keep exactly one server-side Auto DJ process running, regardless of listener count.
-  if (liveHostProcess || dwBroadcastProcess || autoDjProcess) return;
-  const settings = readJson(SETTINGS_FILE);
-  const tracks = readTracks().filter(t => t.onAir !== false && fs.existsSync(path.join(MUSIC_DIR, t.filename)));
-  const password = process.env.ICECAST_SOURCE_PASSWORD;
-  if (!settings.autoDj || !tracks.length || !password || !ffmpegPath) {
-    if (!password) console.log("AutoDJ waiting: ICECAST_SOURCE_PASSWORD is not configured.");
-    else if (!ffmpegPath) console.log("AutoDJ waiting: ffmpeg-static binary unavailable.");
-    else if (!tracks.length) console.log("AutoDJ waiting: upload audio to the station library.");
-    return;
-  }
-  // Build many independently shuffled rounds so tracks do not repeat until the
-  // current ON AIR library has been played. The stream runs on the server, not per listener.
-  const playlistFile = path.join(__dirname, "storage", "autodj-playlist.txt");
-  const escapeConcatPath = p => p.replace(/\\/g, "/").replace(/'/g, "'\\''");
-  const shuffle = list => {
-    const copy = list.slice();
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
+async function startAutoDj() {
+  if (liveHostProcess || dwBroadcastProcess || autoDjProcess || autoDjStarting) return;
+  autoDjStarting = true;
+  try {
+    const settings = readJson(SETTINGS_FILE);
+    const tracks = readTracks().filter(t => t.onAir !== false && (t.storageKey ? s3Ready() : fs.existsSync(path.join(MUSIC_DIR, t.filename))));
+    const password = process.env.ICECAST_SOURCE_PASSWORD;
+    if (!settings.autoDj || !tracks.length || !password || !ffmpegPath) {
+      if (!password) console.log("AutoDJ waiting: ICECAST_SOURCE_PASSWORD is not configured.");
+      else if (!ffmpegPath) console.log("AutoDJ waiting: ffmpeg binary unavailable.");
+      else if (!tracks.length) console.log("AutoDJ waiting: upload audio to the station library.");
+      return;
     }
-    return copy;
-  };
-  const run = [];
-  let previousLast = null;
-  const rounds = tracks.length > 1 ? 100 : 1;
-  for (let round = 0; round < rounds; round++) {
-    const order = shuffle(tracks);
-    if (order.length > 1 && order[0].id === previousLast) [order[0], order[1]] = [order[1], order[0]];
-    if (round === rounds - 1 && order.length > 1 && order[order.length - 1].id === run[0]?.id) {
-      const swapAt = order.findIndex((track, index) => index < order.length - 1 && track.id !== run[0].id);
-      if (swapAt >= 0) [order[swapAt], order[order.length - 1]] = [order[order.length - 1], order[swapAt]];
+    const playlistFile = path.join(__dirname, "storage", "autodj-playlist.txt");
+    const escapeConcatPath = p => p.replace(/\\/g, "/").replace(/'/g, "'\\''");
+    const shuffle = list => {
+      const copy = list.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    };
+    const run = [];
+    let previousLast = null;
+    const rounds = tracks.length > 1 ? 100 : 1;
+    for (let round = 0; round < rounds; round++) {
+      const order = shuffle(tracks);
+      if (order.length > 1 && order[0].id === previousLast) [order[0], order[1]] = [order[1], order[0]];
+      if (round === rounds - 1 && order.length > 1 && order[order.length - 1].id === run[0]?.id) {
+        const swapAt = order.findIndex((track, index) => index < order.length - 1 && track.id !== run[0].id);
+        if (swapAt >= 0) [order[swapAt], order[order.length - 1]] = [order[order.length - 1], order[swapAt]];
+      }
+      run.push(...order);
+      previousLast = order[order.length - 1]?.id || null;
     }
-    run.push(...order);
-    previousLast = order[order.length - 1]?.id || null;
+    const entries = await Promise.all(run.map(async t => {
+      const source = t.storageKey ? await musicObjectUrl(t) : path.join(MUSIC_DIR, t.filename);
+      return "file '" + escapeConcatPath(source) + "'";
+    }));
+    fs.writeFileSync(playlistFile, entries.join("\n") + "\n");
+    const target = "icecast://source:" + encodeURIComponent(password) + "@" + ICECAST_HOST + ":" + ICECAST_PORT + ICECAST_MOUNT;
+    console.log("Starting HI5TZ server-side AutoDJ with " + tracks.length + " tracks.");
+    const child = spawn(ffmpegPath, [
+      "-hide_banner", "-loglevel", "warning", "-protocol_whitelist", "file,http,https,tcp,tls,crypto,data",
+      "-re", "-stream_loop", "-1", "-f", "concat", "-safe", "0", "-i", playlistFile,
+      "-vn", "-af", "loudnorm=I=-18:TP=-2:LRA=11", "-c:a", "libmp3lame", "-b:a", "128k",
+      "-content_type", "audio/mpeg", "-f", "mp3", target
+    ], { stdio: ["ignore", "ignore", "pipe"] });
+    autoDjProcess = child;
+    child.stderr.on("data", chunk => console.log("AutoDJ:", String(chunk).trim().slice(0, 500)));
+    child.on("error", err => { console.error("AutoDJ process error:", err.message); if (autoDjProcess === child) autoDjProcess = null; });
+    child.on("exit", (code, signal) => {
+      console.log("AutoDJ stopped:", code, signal);
+      if (autoDjProcess !== child) return;
+      autoDjProcess = null;
+      if (readJson(SETTINGS_FILE).autoDj && !liveHostProcess && !dwBroadcastProcess) autoDjRetryTimer = setTimeout(startAutoDj, 10000);
+    });
+  } catch (error) {
+    console.error("AutoDJ setup failed:", error.message);
+  } finally {
+    autoDjStarting = false;
   }
-  fs.writeFileSync(playlistFile, run.map(t => "file '" + escapeConcatPath(path.join(MUSIC_DIR, t.filename)) + "'").join("\n") + "\n");
-  const target = "icecast://source:" + encodeURIComponent(password) + "@" + ICECAST_HOST + ":" + ICECAST_PORT + ICECAST_MOUNT;
-  console.log("Starting HI5TZ server-side AutoDJ with " + tracks.length + " tracks.");
-  const child = spawn(ffmpegPath, [
-    "-hide_banner", "-loglevel", "warning", "-re", "-stream_loop", "-1",
-    "-f", "concat", "-safe", "0", "-i", playlistFile,
-    "-vn", "-af", "loudnorm=I=-18:TP=-2:LRA=11", "-c:a", "libmp3lame", "-b:a", "128k",
-    "-content_type", "audio/mpeg", "-f", "mp3", target
-  ], { stdio: ["ignore", "ignore", "pipe"] });
-  autoDjProcess = child;
-  child.stderr.on("data", chunk => console.log("AutoDJ:", String(chunk).trim().slice(0, 500)));
-  child.on("error", err => { console.error("AutoDJ process error:", err.message); if (autoDjProcess === child) autoDjProcess = null; });
-  child.on("exit", (code, signal) => {
-    console.log("AutoDJ stopped:", code, signal);
-    if (autoDjProcess !== child) return;
-    autoDjProcess = null;
-    if (readJson(SETTINGS_FILE).autoDj && !liveHostProcess && !dwBroadcastProcess) autoDjRetryTimer = setTimeout(startAutoDj, 10000);
-  });
 }
 
 const app = express();
@@ -227,8 +253,10 @@ app.use((req, res, next) => {
   return res.status(403).json({ error: "Your staff role does not have permission for this action." });
 });
 
+const UPLOAD_TEMP_DIR = "/tmp/hi5tz-radio-uploads";
+fs.mkdirSync(UPLOAD_TEMP_DIR, { recursive: true });
 const storage = multer.diskStorage({
-  destination: MUSIC_DIR,
+  destination: UPLOAD_TEMP_DIR,
   filename: (req, file, cb) => {
     const safe = path.basename(file.originalname).replace(/[^a-zA-Z0-9._-]/g, "_");
     cb(null, Date.now() + "-" + crypto.randomBytes(5).toString("hex") + "-" + safe);
@@ -238,7 +266,7 @@ const upload = multer({
   storage,
   limits: { fileSize: MAX_LIBRARY_BYTES, files: 20 },
   fileFilter: (req, file, cb) => {
-    const ok = /^audio\//.test(file.mimetype) || /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(file.originalname);
+    const ok = /^audio\\//.test(file.mimetype) || /\\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(file.originalname);
     cb(ok ? null : new Error("Please upload an audio file"), ok);
   }
 });
@@ -362,27 +390,41 @@ app.get("/api/audience", requireAdmin, (req, res) => {
   res.json({ today: todayStats, total: all, daysTracked: Object.keys(stats.days).length });
 });
 app.post("/api/upload", requireAdmin, (req, res) => {
+  if (!s3Ready()) return res.status(503).json({ error: "Music cloud storage is not configured yet. Existing station storage remains available." });
   if (usedBytes() >= MAX_LIBRARY_BYTES) return res.status(413).json({ error: "The 3GB music library limit has been reached." });
-  upload.array("audio", 20)(req, res, err => {
+  upload.array("audio", 20)(req, res, async err => {
     const files = req.files || [];
-    const removeUploaded = () => files.forEach(file => { try { fs.unlinkSync(file.path); } catch {} });
-    if (err) { removeUploaded(); return res.status(400).json({ error: err.message }); }
+    const removeTemps = () => files.forEach(file => { try { fs.unlinkSync(file.path); } catch {} });
+    if (err) { removeTemps(); return res.status(400).json({ error: err.message }); }
     if (!files.length) return res.status(400).json({ error: "Choose one or more audio files." });
     const incomingBytes = files.reduce((sum, file) => sum + file.size, 0);
     if (usedBytes() + incomingBytes > MAX_LIBRARY_BYTES) {
-      removeUploaded();
-      return res.status(413).json({ error: "These files would exceed the 3GB total music library limit. Remove some files or upload a smaller selection." });
+      removeTemps();
+      return res.status(413).json({ error: "These files would exceed the 3GB total music library limit." });
     }
-    const tracks = readTracks();
-    const added = files.map((file, index) => ({
-      id: Date.now().toString() + "-" + index + "-" + crypto.randomBytes(3).toString("hex"),
-      name: file.originalname, filename: file.filename, size: file.size,
-      url: "/music/" + encodeURIComponent(file.filename), onAir: true
-    }));
-    tracks.push(...added);
-    saveTracks(tracks);
-    scheduleAutoDjRestart();
-    res.json({ ok: true, tracks: added });
+    const added = [];
+    try {
+      for (const [index, file] of files.entries()) {
+        const id = Date.now().toString() + "-" + index + "-" + crypto.randomBytes(3).toString("hex");
+        const storageKey = "audio/" + id + "-" + path.basename(file.originalname).replace(/[^a-zA-Z0-9._-]/g, "_");
+        const task = new Upload({
+          client: s3,
+          params: { Bucket: process.env.S3_BUCKET, Key: storageKey, Body: fs.createReadStream(file.path), ContentType: file.mimetype || "application/octet-stream" },
+          queueSize: 4, partSize: 10 * 1024 * 1024, leavePartsOnError: false
+        });
+        await task.done();
+        added.push({ id, name: file.originalname, filename: path.basename(storageKey), storageKey, size: file.size,
+          url: "/music/" + encodeURIComponent(id), onAir: true });
+      }
+      const tracks = readTracks();
+      tracks.push(...added);
+      saveTracks(tracks);
+      scheduleAutoDjRestart();
+      res.json({ ok: true, tracks: added });
+    } catch (error) {
+      await Promise.all(added.map(t => s3.send(new DeleteObjectCommand({ Bucket: process.env.S3_BUCKET, Key: t.storageKey })).catch(() => {})));
+      res.status(502).json({ error: "Cloud upload failed: " + error.message });
+    } finally { removeTemps(); }
   });
 });
 app.put("/api/tracks/order", requireAdmin, (req, res) => {
@@ -405,16 +447,29 @@ app.put("/api/tracks/:id", requireAdmin, (req, res) => {
   scheduleAutoDjRestart();
   res.json({ ok: true, track: { id: track.id, onAir: track.onAir !== false } });
 });
-app.delete("/api/tracks/:id", requireAdmin, (req, res) => {
+app.delete("/api/tracks/:id", requireAdmin, async (req, res) => {
   const tracks = readTracks();
   const track = tracks.find(t => t.id === req.params.id);
   if (!track) return res.status(404).json({ error: "Track not found" });
-  fs.unlink(path.join(MUSIC_DIR, track.filename), () => {});
-  saveTracks(tracks.filter(t => t.id !== track.id));
-  scheduleAutoDjRestart();
-  res.json({ ok: true });
+  try {
+    if (track.storageKey) await s3.send(new DeleteObjectCommand({ Bucket: process.env.S3_BUCKET, Key: track.storageKey }));
+    else fs.unlink(path.join(MUSIC_DIR, track.filename), () => {});
+    saveTracks(tracks.filter(t => t.id !== track.id));
+    scheduleAutoDjRestart();
+    res.json({ ok: true });
+  } catch (error) { res.status(502).json({ error: "Could not delete audio from cloud storage." }); }
 });
-app.use("/music", express.static(MUSIC_DIR, { acceptRanges: true }));
+app.get("/music/:id", async (req, res) => {
+  const track = readTracks().find(t => t.id === req.params.id || (!t.storageKey && t.filename === req.params.id));
+  if (!track) return res.status(404).end();
+  try {
+    if (track.storageKey) {
+      const url = await musicObjectUrl(track);
+      return res.redirect(302, url);
+    }
+    return res.sendFile(path.join(MUSIC_DIR, track.filename));
+  } catch (error) { console.error("Music delivery failed:", error.message); res.status(502).end(); }
+});
 
 const NEWS_FILE = path.join(__dirname, "storage", "news.json");
 const SHOWS_FILE = path.join(__dirname, "storage", "shows.json");

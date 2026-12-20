@@ -517,6 +517,53 @@ function parseSyndication(xml, source, baseUrl) {
     }, source, baseUrl);
   }).filter(Boolean).sort((a,b) => Date.parse(b.createdAt)-Date.parse(a.createdAt)).slice(0,20);
 }
+function extractPublisherImage(html, pageUrl) {
+  const source = String(html || "");
+  const candidates = [];
+  const metaTags = source.match(/<meta\\b[^>]*>/gi) || [];
+  for (const tag of metaTags) {
+    const property = tag.match(/\\b(?:property|name)=["']([^"']+)["']/i)?.[1]?.toLowerCase();
+    const content = tag.match(/\\bcontent=["']([^"']+)["']/i)?.[1];
+    if (content && (property === "og:image" || property === "og:image:url" || property === "twitter:image" || property === "twitter:image:src")) candidates.push(content);
+  }
+  const jsonBlocks = source.match(/<script[^>]+type=["']application\\/ld\\+json["'][^>]*>[\\s\\S]*?<\\/script>/gi) || [];
+  for (const block of jsonBlocks) {
+    try {
+      const data = JSON.parse(block.replace(/^<script[^>]*>/i, "").replace(/<\\/script>$/i, "").trim());
+      const visit = value => {
+        if (!value || typeof value !== "object") return;
+        if (Array.isArray(value)) return value.forEach(visit);
+        const image = value.image;
+        if (typeof image === "string") candidates.push(image);
+        else if (Array.isArray(image)) image.forEach(x => candidates.push(typeof x === "string" ? x : x?.url || x?.contentUrl || ""));
+        else if (image && typeof image === "object") candidates.push(image.url || image.contentUrl || "");
+        visit(value["@graph"]); visit(value.itemListElement);
+      };
+      visit(data);
+    } catch {}
+  }
+  for (const candidate of candidates) {
+    try {
+      const image = new URL(candidate, pageUrl);
+      if (image.protocol === "https:" && /\\.(?:jpe?g|png|webp|gif)(?:[?#]|$)/i.test(image.href) || image.protocol === "https:" && /(?:image|photo|media|cdn)/i.test(image.hostname + image.pathname)) return image.href;
+    } catch {}
+  }
+  return "";
+}
+async function enrichPublisherImages(items, source) {
+  if (!["dw", "nhk"].includes(source.id)) return items;
+  const targets = items.filter(item => !item.imageUrl).slice(0, 8);
+  await Promise.allSettled(targets.map(async item => {
+    try {
+      const page = await fetchText(item.sourceUrl);
+      const image = extractPublisherImage(page.text, page.url);
+      if (image) item.imageUrl = image;
+    } catch (error) {
+      console.log("Publisher image lookup skipped (" + source.name + "):", error.message);
+    }
+  }));
+  return items;
+}
 function parsePublisherPage(html, source, pageUrl) {
   const found = new Map();
   const add = raw => { const item = normalizeExternalItem(raw, source, pageUrl); if (item) found.set(item.sourceUrl,item); };
@@ -568,7 +615,7 @@ async function discoverFeed(source) {
     try {
       const result = await fetchText(feedUrl);
       const items = parseSyndication(result.text, source, result.url);
-      if (items.length) return { url: result.url, items };
+      if (items.length) return { url: result.url, items: await enrichPublisherImages(items, source) };
     } catch (error) {
       console.log("Direct news feed unavailable (" + source.name + "):", error.message);
     }
@@ -596,12 +643,12 @@ async function discoverFeed(source) {
     try {
       const result = await fetchText(url);
       const items = parseSyndication(result.text, source, result.url);
-      if (items.length) return {url,items};
+      if (items.length) return {url,items:await enrichPublisherImages(items,source)};
     } catch (error) { console.log("News feed candidate failed (" + source.name + "):", error.message); }
   }
   for (const page of pageResults) {
     const items = parsePublisherPage(page.text, source, page.url);
-    if (items.length) return {url:page.url,items,scraped:true};
+    if (items.length) return {url:page.url,items:await enrichPublisherImages(items,source),scraped:true};
   }
   throw new Error("Publisher page returned no current dated RSS or article headlines.");
 }

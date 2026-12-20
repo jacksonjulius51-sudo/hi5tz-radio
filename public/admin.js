@@ -114,3 +114,29 @@ $("#announcement-form").onsubmit=async e=>{
 const refreshBeforeCommunity=refresh;
 refresh=async function(){await refreshBeforeCommunity();if(!$("#studio").hidden)await refreshCommunity();};
 refresh().catch(e=>console.error(e));
+
+
+// Additional admin modules: station profile, team directory, campaign planner and audit log.
+async function refreshAdminModules(){
+  if($("#studio").hidden)return;
+  try{
+    const [profile,staff,promos,audit]=await Promise.all([
+      api("/api/admin/profile"),api("/api/admin/staff"),api("/api/admin/promotions"),api("/api/admin/audit")
+    ]);
+    const pf=$("#profile-form");
+    if(pf && !pf.dataset.loaded){for(const [k,v] of Object.entries(profile)) if(pf.elements[k]) pf.elements[k].value=v||"";pf.dataset.loaded="1";}
+    $("#staff-list").innerHTML=staff.map(x=>'<div class="track-row"><span><b>'+esc(x.name)+'</b><small>'+esc(x.role)+(x.contact?' · '+esc(x.contact):'')+'</small></span><button data-staff-delete="'+esc(x.id)+'">Remove</button></div>').join("")||'<p class="hint">No staff listed yet.</p>';
+    $("#promo-list").innerHTML=promos.map(x=>'<div class="track-row"><span><b>'+esc(x.title)+'</b><small>'+esc(x.sponsor)+' · '+esc(x.status)+' · '+esc(x.start||'No start date')+' to '+esc(x.end||'No end date')+'</small></span><span><select data-promo-status="'+esc(x.id)+'"><option '+(x.status==="Planned"?"selected":"")+'>Planned</option><option '+(x.status==="Active"?"selected":"")+'>Active</option><option '+(x.status==="Paused"?"selected":"")+'>Paused</option><option '+(x.status==="Completed"?"selected":"")+'>Completed</option></select><button data-promo-delete="'+esc(x.id)+'">Delete</button></span></div>').join("")||'<p class="hint">No campaigns planned.</p>';
+    $("#audit-list").innerHTML=audit.map(x=>'<div class="track-row"><span><b>'+esc(x.method)+' '+esc(x.action)+'</b><small>'+esc(new Date(x.at).toLocaleString())+'</small></span></div>').join("")||'<p class="hint">No admin changes recorded yet.</p>';
+    document.querySelectorAll("[data-staff-delete]").forEach(b=>b.onclick=async()=>{try{await api("/api/admin/staff/"+encodeURIComponent(b.dataset.staffDelete),{method:"DELETE"});await refreshAdminModules();}catch(e){alert(e.message);}});
+    document.querySelectorAll("[data-promo-delete]").forEach(b=>b.onclick=async()=>{try{await api("/api/admin/promotions/"+encodeURIComponent(b.dataset.promoDelete),{method:"DELETE"});await refreshAdminModules();}catch(e){alert(e.message);}});
+    document.querySelectorAll("[data-promo-status]").forEach(sel=>sel.onchange=async()=>{try{await api("/api/admin/promotions/"+encodeURIComponent(sel.dataset.promoStatus),{method:"PUT",body:JSON.stringify({status:sel.value})});await refreshAdminModules();}catch(e){alert(e.message);}});
+  }catch(e){console.error("Admin modules:",e);}
+}
+$("#profile-form").onsubmit=async e=>{e.preventDefault();try{await api("/api/admin/profile",{method:"PUT",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});$("#profile-message").textContent="Station profile saved.";e.target.dataset.loaded="";await refreshAdminModules();}catch(err){$("#profile-message").textContent=err.message;}};
+$("#staff-form").onsubmit=async e=>{e.preventDefault();try{await api("/api/admin/staff",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});e.target.reset();$("#staff-message").textContent="Team member added to the directory.";await refreshAdminModules();}catch(err){$("#staff-message").textContent=err.message;}};
+$("#promo-form").onsubmit=async e=>{e.preventDefault();try{await api("/api/admin/promotions",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});e.target.reset();$("#promo-message").textContent="Campaign saved to the planner.";await refreshAdminModules();}catch(err){$("#promo-message").textContent=err.message;}};
+$("#refresh-audit").onclick=()=>refreshAdminModules();
+const previousRefreshAdminModules=refresh;
+refresh=async function(){await previousRefreshAdminModules();if(!$("#studio").hidden)await refreshAdminModules();};
+refresh().catch(e=>console.error(e));

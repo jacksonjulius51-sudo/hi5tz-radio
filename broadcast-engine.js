@@ -4,7 +4,7 @@ const {spawn}=require("child_process");
 const {S3Client}=require("@aws-sdk/client-s3");
 const {Upload}=require("@aws-sdk/lib-storage");
 const PORT=Number(process.env.PORT||3001),TOKEN=process.env.BROADCAST_ENGINE_TOKEN||"";
-const CONFIG_URL=process.env.BROADCAST_CONFIG_URL||"",FFMPEG=process.env.FFMPEG_PATH||"ffmpeg";
+const CONFIG_URL=process.env.BROADCAST_CONFIG_URL||"",FFMPEG=process.env.FFMPEG_PATH||require("ffmpeg-static")||"ffmpeg";
 const HOST=process.env.ICECAST_HOST||"hi5tz-radio-icecast-stream.railway.internal";
 const ICECAST_PORT=Number(process.env.ICECAST_PORT||8000),MOUNT=process.env.ICECAST_MOUNT||"/stream";
 const PASSWORD=process.env.ICECAST_SOURCE_PASSWORD||"",ACTIVE=process.env.BROADCAST_ENGINE_ACTIVE==="true";
@@ -22,10 +22,11 @@ function stopRecording(reason){if(!recording)return;const c=recording;recording=
 async function getConfig(){const r=await fetch(CONFIG_URL,{headers:{authorization:"Bearer "+TOKEN,"cache-control":"no-cache"},signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error("Config HTTP "+r.status);config=await r.json();const base=new URL(CONFIG_URL).origin;config.tracks=(config.tracks||[]).map(track=>({...track,url:track.url?new URL(track.url,base).href:""}));}
 function runFfmpeg(args){
  return new Promise((resolve,reject)=>{
-  const child=spawn(FFMPEG,args,{stdio:["ignore","ignore","pipe"]});let stderr="";
+  const child=spawn(FFMPEG,["-nostdin",...args],{stdio:["ignore","ignore","pipe"]});let stderr="",settled=false;
+  const timer=setTimeout(()=>{if(settled)return;settled=true;child.kill("SIGKILL");reject(new Error("FFmpeg timed out while preparing track audio after 90 seconds."));},90000);
   child.stderr.on("data",b=>{stderr=(stderr+String(b)).slice(-3000);});
-  child.once("error",reject);
-  child.once("exit",(code,signal)=>code===0?resolve():reject(new Error((stderr.trim()||"FFmpeg exited "+code+" ("+signal+")").slice(-1200))));
+  child.once("error",e=>{if(settled)return;settled=true;clearTimeout(timer);reject(new Error("FFmpeg could not start: "+e.message));});
+  child.once("exit",(code,signal)=>{if(settled)return;settled=true;clearTimeout(timer);code===0?resolve():reject(new Error((stderr.trim()||"FFmpeg exited "+code+" ("+signal+")").slice(-1200)));});
  });
 }
 async function normalizeTrack(track){
@@ -35,7 +36,7 @@ async function normalizeTrack(track){
  if(fs.existsSync(output)&&fs.statSync(output).size>4096)return output;
  try{
   const trackUrl=String(track.url||"");if(!(trackUrl.startsWith("https://")||trackUrl.startsWith("http://")))throw Error("Track URL is missing or invalid");
-  await runFfmpeg(["-y","-hide_banner","-loglevel","error","-i",track.url,"-vn","-ac","2","-ar","44100","-af","loudnorm=I=-18:TP=-2:LRA=11","-c:a","libmp3lame","-b:a","128k","-f","mp3",temp]);
+  await runFfmpeg(["-y","-hide_banner","-loglevel","error","-rw_timeout","30000000","-i",track.url,"-vn","-ac","2","-ar","44100","-af","loudnorm=I=-18:TP=-2:LRA=11","-c:a","libmp3lame","-b:a","128k","-f","mp3",temp]);
   if(!fs.existsSync(temp)||fs.statSync(temp).size<4096)throw Error("Decoded audio file is empty or too small");
   fs.renameSync(temp,output);return output;
  }catch(error){try{fs.unlinkSync(temp);}catch{}throw error;}

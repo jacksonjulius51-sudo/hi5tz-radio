@@ -13,7 +13,7 @@
     studio.prepend(toolbar);
 
     sections.forEach((section, index) => {
-      const heading = section.querySelector(":scope > h2") || section.querySelector(".panel-title h2");
+      const heading = section.querySelector(":scope > h2") || section.querySelector(".panel-title h2") || section.querySelector(".vstudio-head h2");
       const eyebrow = section.querySelector(":scope > .eyebrow");
       if (!heading) return;
 

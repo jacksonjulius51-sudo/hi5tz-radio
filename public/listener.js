@@ -159,7 +159,12 @@ async function load() {
     playerNote.textContent = "Please refresh the page and try again.";
   }
 }
-// Website slider controls the player gain; phone hardware buttons continue to control\n// the device media volume. Both controls therefore work together.\nif (volume) {\n  audio.volume = Number(volume.value);\n  volume.addEventListener("input", () => { audio.volume = Number(volume.value); });\n}\nsetupMediaSession();
+// Website slider controls player volume while phone buttons control device media volume.
+if (volume) {
+  audio.volume = Number(volume.value);
+  volume.addEventListener("input", () => { audio.volume = Number(volume.value); });
+}
+setupMediaSession();
 // The main TUNE IN link is also a user gesture: connect and start the live stream
 // as soon as a visitor clicks it, without requiring a second player-button click.
 const tuneInLink = document.querySelector('.hero-copy a[href="#listen"]');

@@ -432,11 +432,11 @@ app.use("/media", express.static(MEDIA_DIR, { acceptRanges: true }));
 // External Kiswahili news feeds. The server discovers RSS/Atom links from each
 // publisher page and only stores headlines, short descriptions and source links.
 const NEWS_FEED_SOURCES = [
-  { id: "bbc", name: "BBC Swahili", page: "https://www.bbc.com/swahili", feedPages: ["https://www.bbc.com/swahili"] },
-  { id: "voa", name: "VOA Swahili", page: "https://www.voaswahili.com/", feedPages: ["https://www.voaswahili.com/rssfeeds", "https://www.voaswahili.com/"] },
-  { id: "dw", name: "DW Kiswahili", page: "https://www.dw.com/sw/", feedPages: ["https://www.dw.com/sw/"] },
-  { id: "trt", name: "TRT Kiswahili", page: "https://www.trt.net.tr/kiswahili", feedPages: ["https://www.trt.net.tr/kiswahili"] },
-  { id: "nhk", name: "NHK WORLD-JAPAN Kiswahili", page: "https://www3.nhk.or.jp/nhkworld/sw/", feedPages: ["https://www3.nhk.or.jp/nhkworld/sw/"] }
+  { id: "bbc", name: "BBC Swahili", page: "https://www.bbc.com/swahili", feedUrls: ["https://feeds.bbci.co.uk/swahili/rss.xml", "https://news.google.com/rss/search?q=site%3Abbc.com%2Fswahili+OR+site%3Abbc.co.uk%2Fswahili&hl=sw&gl=TZ&ceid=TZ%3Asw"], feedPages: ["https://www.bbc.com/swahili"] },
+  { id: "voa", name: "VOA Swahili", page: "https://www.voaswahili.com/", feedUrls: ["https://news.google.com/rss/search?q=site%3Avoaswahili.com&hl=sw&gl=TZ&ceid=TZ%3Asw"], feedPages: ["https://www.voaswahili.com/rssfeeds", "https://www.voaswahili.com/"] },
+  { id: "dw", name: "DW Kiswahili", page: "https://www.dw.com/sw/", feedUrls: ["https://news.google.com/rss/search?q=site%3Adw.com%2Fsw&hl=sw&gl=TZ&ceid=TZ%3Asw"], feedPages: ["https://www.dw.com/sw/"] },
+  { id: "trt", name: "TRT Kiswahili", page: "https://www.trt.net.tr/kiswahili", feedUrls: ["https://news.google.com/rss/search?q=site%3Atrt.net.tr%2Fkiswahili&hl=sw&gl=TZ&ceid=TZ%3Asw"], feedPages: ["https://www.trt.net.tr/kiswahili"] },
+  { id: "nhk", name: "NHK WORLD-JAPAN Kiswahili", page: "https://www3.nhk.or.jp/nhkworld/sw/", feedUrls: ["https://news.google.com/rss/search?q=site%3Anhk.or.jp%2Fnhkworld%2Fsw&hl=sw&gl=TZ&ceid=TZ%3Asw"], feedPages: ["https://www3.nhk.or.jp/nhkworld/sw/"] }
 ];
 let syndicatedNews = [];
 let newsFeedStatus = NEWS_FEED_SOURCES.map(s => ({ id:s.id, name:s.name, status:"Waiting for first refresh", count:0 }));
@@ -532,6 +532,17 @@ async function fetchText(url) {
   } finally { clearTimeout(timer); }
 }
 async function discoverFeed(source) {
+  // Prefer known RSS endpoints and a publisher-domain filtered RSS fallback.
+  // The latter keeps the listener feed working when a publisher changes its page markup.
+  for (const feedUrl of source.feedUrls || []) {
+    try {
+      const result = await fetchText(feedUrl);
+      const items = parseSyndication(result.text, source, result.url);
+      if (items.length) return { url: result.url, items };
+    } catch (error) {
+      console.log("Direct news feed unavailable (" + source.name + "):", error.message);
+    }
+  }
   const pages = [...new Set(source.feedPages || [source.page])];
   const candidates = [];
   const pageResults = [];

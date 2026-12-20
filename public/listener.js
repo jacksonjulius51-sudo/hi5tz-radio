@@ -3,7 +3,6 @@ const play = document.querySelector("#play");
 const trackName = document.querySelector("#track-name");
 const trackSub = document.querySelector("#track-sub");
 const playerNote = document.querySelector("#player-note");
-const volume = document.querySelector("#volume");
 const shareRadio = document.querySelector("#share-radio");
 let usingLiveStream = false, stationIdSpoken = false, autoDjEnabled = true;
 let mediaSessionReady = false;
@@ -221,8 +220,6 @@ shareRadio.addEventListener("click", async () => {
     }
   }
 });
-volume.addEventListener("input", () => { audio.volume = Number(volume.value); });
-audio.volume = Number(volume.value);
 document.querySelector("#year").textContent = new Date().getFullYear();
 load();
 

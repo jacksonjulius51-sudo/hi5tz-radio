@@ -42,10 +42,16 @@ function speakStationId() {
   stationIdSpoken = true;
   const say = () => {
     const voices = window.speechSynthesis.getVoices();
-    const voice = voices.find(v => /male|david|mark|daniel|james|george|guy|alex|fred|google.*male/i.test(v.name));
-    const utterance = new SpeechSynthesisUtterance("This is HI5TZ FM Radio.");
-    if (voice) utterance.voice = voice;
-    utterance.lang = voice?.lang || "en-GB"; utterance.rate = 0.88; utterance.pitch = 0.68;
+    // Prefer an installed Swahili voice. If unavailable, use a clear feminine-sounding
+    // voice as a best-effort fallback; actual voice quality depends on the listener's device.
+    const swahiliVoice = voices.find(v => /^sw([-_]|$)|kiswahili/i.test(v.lang + " " + v.name));
+    const feminineFallback = voices.find(v => /female|woman|zira|samantha|victoria|karen|google.*swahili/i.test(v.name));
+    const utterance = new SpeechSynthesisUtterance("Karibu kwenye HI5TZ FM RADIO. Hapa ni nyumbani.");
+    utterance.voice = swahiliVoice || feminineFallback || null;
+    utterance.lang = swahiliVoice?.lang || "sw-TZ";
+    utterance.rate = 0.88;
+    utterance.pitch = 1.12;
+    window.speechSynthesis.cancel();
     window.speechSynthesis.speak(utterance);
   };
   if (window.speechSynthesis.getVoices().length) say();

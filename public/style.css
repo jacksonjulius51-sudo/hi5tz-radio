@@ -88,3 +88,16 @@
 .low-data-mode .show-grid article{box-shadow:none}
 .low-data-mode img{content-visibility:auto}
 #low-data-toggle{margin-top:12px}
+
+
+/* Compact, collapsed news tools in the admin studio */
+.admin-news-panel > h2{margin-bottom:14px}
+.admin-accordion{border:1px solid rgba(211,177,104,.22);border-radius:12px;margin:10px 0;background:rgba(255,255,255,.025);overflow:hidden}
+.admin-accordion summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;cursor:pointer;font-weight:700;color:var(--ink,#f5f0e5)}
+.admin-accordion summary::-webkit-details-marker{display:none}
+.admin-accordion summary:after{content:"＋";font-size:1.1rem;color:var(--gold,#d4ad62);margin-left:auto}
+.admin-accordion[open] summary:after{content:"−"}
+.admin-accordion summary small{font-size:.78rem;font-weight:400;color:var(--muted,#aaa);text-align:right}
+.admin-accordion[open] summary{border-bottom:1px solid rgba(211,177,104,.16)}
+.admin-accordion .accordion-content{padding:16px}
+.admin-accordion .accordion-content > :first-child{margin-top:0}

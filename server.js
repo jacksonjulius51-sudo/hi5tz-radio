@@ -19,6 +19,9 @@ let autoDjRetryTimer = null;
 let liveHostProcess = null;
 let liveHostSocket = null;
 let dwBroadcastProcess = null;
+let dwRecordingProcess = null;
+let dwRecordingFilePath = null;
+let dwRecordingFinalizing = false;
 let dwBroadcastTimer = null;
 let dwBroadcastSlotKey = null;
 let dwTrafficPollTimer = null;
@@ -599,6 +602,7 @@ function darEsSalaamParts(date = new Date()) {
   return Object.fromEntries(parts.filter(p => p.type !== "literal").map(p => [p.type, p.value]));
 }
 function stopDwBroadcast(reason = "DW Kiswahili slot ended") {
+  stopDwRecording(reason);
   if (dwBroadcastTimer) clearTimeout(dwBroadcastTimer);
   dwBroadcastTimer = null;
   const child = dwBroadcastProcess;
@@ -609,6 +613,102 @@ function stopDwBroadcast(reason = "DW Kiswahili slot ended") {
   child.kill("SIGTERM");
   if (readJson(SETTINGS_FILE).autoDj && !liveHostProcess) setTimeout(startAutoDj, 1500);
 }
+const DW_RECORDINGS_FILE = path.join(__dirname, "storage", "dw-recordings.json");
+if (!fs.existsSync(DW_RECORDINGS_FILE)) fs.writeFileSync(DW_RECORDINGS_FILE, JSON.stringify({ recordings: [] }));
+const readDwRecordings = () => readJson(DW_RECORDINGS_FILE).recordings || [];
+function startDwRecording(sourceUrl, slot, slotKey) {
+  if (!s3Ready() || dwRecordingProcess) {
+    console.log("DW recording unavailable: cloud object storage is not configured or a recording is already active.");
+    return;
+  }
+  const safeSlot = String(slotKey).replace(/[^a-zA-Z0-9_-]/g, "-");
+  const filePath = path.join("/tmp", "hi5tz-dw-" + safeSlot + "-" + Date.now() + ".mp3");
+  const child = spawn(ffmpegPath, [
+    "-hide_banner", "-loglevel", "warning",
+    "-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "5",
+    "-i", sourceUrl, "-vn", "-c:a", "libmp3lame", "-b:a", "128k",
+    "-f", "mp3", filePath
+  ], { stdio: ["ignore", "ignore", "pipe"] });
+  dwRecordingProcess = child;
+  dwRecordingFilePath = filePath;
+  dwRecordingFinalizing = false;
+  child.stderr.on("data", chunk => console.log("DW recorder:", String(chunk).trim().slice(0, 400)));
+  child.on("error", error => {
+    console.error("DW recorder process error:", error.message);
+    if (dwRecordingProcess === child) dwRecordingProcess = null;
+    finalizeDwRecording(filePath, slot, slotKey, "Recorder process error");
+  });
+  child.on("exit", (code, signal) => {
+    if (dwRecordingProcess === child) dwRecordingProcess = null;
+    finalizeDwRecording(filePath, slot, slotKey, "DW recording finished");
+    console.log("DW recorder stopped:", code, signal);
+  });
+}
+async function finalizeDwRecording(filePath, slot, slotKey, reason) {
+  if (dwRecordingFinalizing) return;
+  dwRecordingFinalizing = true;
+  if (dwRecordingFilePath === filePath) dwRecordingFilePath = null;
+  try {
+    if (!fs.existsSync(filePath)) return;
+    const size = fs.statSync(filePath).size;
+    if (size < 4096 || !s3Ready()) {
+      console.log("DW recording discarded: file was empty or cloud storage unavailable.");
+      return;
+    }
+    const id = crypto.randomUUID();
+    const storageKey = "dw-recordings/" + id + ".mp3";
+    const task = new Upload({
+      client: s3,
+      params: { Bucket: process.env.S3_BUCKET, Key: storageKey, Body: fs.createReadStream(filePath), ContentType: "audio/mpeg" },
+      queueSize: 2, partSize: 10 * 1024 * 1024, leavePartsOnError: false
+    });
+    await task.done();
+    const now = Date.now();
+    const recordings = readDwRecordings();
+    recordings.unshift({
+      id, name: "DW Kiswahili · " + slot.label,
+      slot: slot.label, slotKey, storageKey, size,
+      recordedAt: new Date(now).toISOString(),
+      expiresAt: new Date(now + 12 * 60 * 60 * 1000).toISOString(),
+      status: "ready"
+    });
+    writeJson(DW_RECORDINGS_FILE, { recordings: recordings.slice(0, 100) });
+    console.log("Saved DW recording to cloud storage; it expires in 12 hours.", reason);
+  } catch (error) {
+    console.error("Could not save DW recording:", error.message);
+  } finally {
+    try { fs.unlinkSync(filePath); } catch {}
+    dwRecordingFinalizing = false;
+  }
+}
+function stopDwRecording(reason) {
+  const child = dwRecordingProcess;
+  if (!child) return;
+  dwRecordingProcess = null;
+  console.log("Stopping DW recording:", reason);
+  child.kill("SIGTERM");
+}
+async function cleanupExpiredDwRecordings() {
+  if (!s3Ready()) return;
+  const recordings = readDwRecordings();
+  const now = Date.now();
+  const expired = recordings.filter(item => Date.parse(item.expiresAt) <= now);
+  if (!expired.length) return;
+  await Promise.all(expired.map(item => s3.send(new DeleteObjectCommand({
+    Bucket: process.env.S3_BUCKET, Key: item.storageKey
+  })).catch(error => console.error("DW recording expiry cleanup:", error.message))));
+  const expiredIds = new Set(expired.map(item => item.id));
+  writeJson(DW_RECORDINGS_FILE, { recordings: recordings.filter(item => !expiredIds.has(item.id)) });
+  const tracks = readTracks();
+  const kept = tracks.filter(track => !expiredIds.has(track.dwRecordingId));
+  if (kept.length !== tracks.length) {
+    saveTracks(kept);
+    scheduleAutoDjRestart();
+  }
+}
+setInterval(() => cleanupExpiredDwRecordings().catch(error => console.error("DW recording cleanup failed:", error.message)), 60000);
+cleanupExpiredDwRecordings().catch(error => console.error("DW recording cleanup failed:", error.message));
+
 function startDwBroadcast(slot, slotKey) {
   const settings = readJson(SETTINGS_FILE);
   const sourceUrl = String(settings.dwKiswahiliStreamUrl || process.env.DW_KISWAHILI_STREAM_URL || "").trim();
@@ -628,18 +728,21 @@ function startDwBroadcast(slot, slotKey) {
     "-content_type", "audio/mpeg", "-f", "mp3", target
   ], { stdio: ["ignore", "ignore", "pipe"] });
   dwBroadcastProcess = child;
+  startDwRecording(sourceUrl, slot, slotKey);
   beginDwTrafficSession(slot, slotKey);
   startDwTrafficPolling();
   child.stderr.on("data", chunk => console.log("DW relay:", String(chunk).trim().slice(0, 500)));
   child.on("error", err => {
     console.error("DW relay process error:", err.message);
     if (dwBroadcastProcess === child) dwBroadcastProcess = null;
+    stopDwRecording("DW relay process error");
     finishDwTrafficSession("DW relay process error");
     if (readJson(SETTINGS_FILE).autoDj && !liveHostProcess) setTimeout(startAutoDj, 1500);
   });
   child.on("exit", (code, signal) => {
     if (dwBroadcastProcess !== child) return;
     dwBroadcastProcess = null;
+    stopDwRecording("DW relay process ended");
     finishDwTrafficSession("DW relay process ended");
     console.log("DW relay ended:", code, signal);
     if (readJson(SETTINGS_FILE).autoDj && !liveHostProcess) setTimeout(startAutoDj, 1500);
@@ -1040,6 +1143,40 @@ app.get("/news", async (req, res) => {
 
 app.get("/api/shows", (req, res) => res.json(readJson(SHOWS_FILE)));
 app.get("/api/settings", (req, res) => res.json({ autoDj: !!readJson(SETTINGS_FILE).autoDj, liveStreamConfigured: !!process.env.ICECAST_SOURCE_PASSWORD }));
+app.get("/api/admin/dw-recordings", requireAdmin, async (req, res) => {
+  const rows = readDwRecordings().filter(item => Date.parse(item.expiresAt) > Date.now());
+  const recordings = await Promise.all(rows.map(async item => ({
+    id: item.id, name: item.name, slot: item.slot, size: item.size,
+    recordedAt: item.recordedAt, expiresAt: item.expiresAt,
+    playUrl: await getSignedUrl(s3, new GetObjectCommand({ Bucket: process.env.S3_BUCKET, Key: item.storageKey }), { expiresIn: 300 })
+  })));
+  res.json({ recordingActive: !!dwRecordingProcess, storageReady: s3Ready(), recordings });
+});
+app.post("/api/admin/dw-recordings/:id/add-to-autodj", requireAdmin, (req, res) => {
+  const item = readDwRecordings().find(row => row.id === req.params.id && Date.parse(row.expiresAt) > Date.now());
+  if (!item) return res.status(404).json({ error: "Recording has expired or is unavailable." });
+  const tracks = readTracks();
+  if (tracks.some(track => track.dwRecordingId === item.id)) return res.status(409).json({ error: "This recording is already in the Auto DJ playlist." });
+  tracks.push({
+    id: "dw-" + item.id, dwRecordingId: item.id, name: item.name,
+    filename: item.id + ".mp3", storageKey: item.storageKey, size: item.size,
+    url: "/music/" + encodeURIComponent("dw-" + item.id), onAir: true
+  });
+  saveTracks(tracks);
+  scheduleAutoDjRestart();
+  res.json({ ok: true, message: "Recording added to the Auto DJ playlist. It will be removed automatically when its 12-hour retention expires." });
+});
+app.delete("/api/admin/dw-recordings/:id", requireAdmin, async (req, res) => {
+  const rows = readDwRecordings();
+  const item = rows.find(row => row.id === req.params.id);
+  if (!item) return res.status(404).json({ error: "Recording not found." });
+  await s3.send(new DeleteObjectCommand({ Bucket: process.env.S3_BUCKET, Key: item.storageKey }));
+  writeJson(DW_RECORDINGS_FILE, { recordings: rows.filter(row => row.id !== item.id) });
+  const tracks = readTracks();
+  const kept = tracks.filter(track => track.dwRecordingId !== item.id);
+  if (kept.length !== tracks.length) { saveTracks(kept); scheduleAutoDjRestart(); }
+  res.json({ ok: true });
+});
 app.get("/api/admin/dw-traffic", requireAdmin, (req, res) => {
   const data = readJson(DW_TRAFFIC_FILE);
   const sessions = (data.sessions || []).slice(0, 30).map(({lastListenerCount, ...row}) => row);

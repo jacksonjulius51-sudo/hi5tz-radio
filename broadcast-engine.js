@@ -58,7 +58,7 @@ async function startAutoDj(){
   if(ids!==lastIds||!fs.existsSync(playlist)||Date.now()>playlistRefreshAt){
    log("Preparing Auto DJ audio:",config.tracks.length,"tracks");
    const normalized=[];
-   for(let i=0;i<config.tracks.length;i+=3){
+   for(let i=0;i<config.tracks.length;i++){
     const batch=config.tracks.slice(i,i+1);
     log("Auto DJ preparing track:",i+1,"of",config.tracks.length);
     for(const track of batch){

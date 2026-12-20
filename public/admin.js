@@ -116,6 +116,21 @@ refresh=async function(){await refreshBeforeCommunity();if(!$("#studio").hidden)
 refresh().catch(e=>console.error(e));
 
 
+async function refreshStaffAccounts(){
+  const box=$("#staff-account-list"), message=$("#staff-account-message");
+  if(!box || $("#studio").hidden)return;
+  try{
+    const rows=await api("/api/admin/staff-accounts");
+    box.innerHTML=rows.map(x=>'<div class="track-row"><span><b>'+esc(x.username)+'</b><small>'+esc(x.role)+' · '+(x.active?"Active":"Disabled")+'</small></span><span><button type="button" data-account-toggle="'+esc(x.id)+'" data-active="'+(!x.active)+'">'+(x.active?"Disable":"Enable")+'</button> <button type="button" data-account-delete="'+esc(x.id)+'">Remove</button></span></div>').join("")||'<p class="hint">No staff login accounts created.</p>';
+    box.querySelectorAll("[data-account-toggle]").forEach(b=>b.onclick=async()=>{try{await api("/api/admin/staff-accounts/"+encodeURIComponent(b.dataset.accountToggle),{method:"PUT",body:JSON.stringify({active:b.dataset.active==="true"})});await refreshStaffAccounts();}catch(e){message.textContent=e.message;}});
+    box.querySelectorAll("[data-account-delete]").forEach(b=>b.onclick=async()=>{try{await api("/api/admin/staff-accounts/"+encodeURIComponent(b.dataset.accountDelete),{method:"DELETE"});await refreshStaffAccounts();}catch(e){message.textContent=e.message;}});
+  }catch(e){box.innerHTML='<p class="hint">'+esc(e.message)+'</p>';}
+}
+$("#staff-account-form").onsubmit=async e=>{
+  e.preventDefault();const message=$("#staff-account-message");
+  try{const data=Object.fromEntries(new FormData(e.target));await api("/api/admin/staff-accounts",{method:"POST",body:JSON.stringify(data)});e.target.reset();message.textContent="Staff login created. Share the username and temporary password privately.";await refreshStaffAccounts();}
+  catch(err){message.textContent=err.message;}
+};
 // Additional admin modules: station profile, team directory, campaign planner and audit log.
 async function refreshAdminModules(){
   if($("#studio").hidden)return;

@@ -122,3 +122,7 @@
 .admin-compact-panel .admin-section-content>.panel:first-child{margin-top:14px}
 .admin-section-accordion[open]>summary{background:#f8f9fb}
 @media(max-width:520px){.admin-section-accordion>summary{padding:14px}.admin-section-title{font-size:18px}.admin-section-content{padding:4px 12px 15px}.admin-compact-toolbar{align-items:flex-start}}
+
+
+/* Listener-site sponsored advertising placements */
+.ad-slot{width:min(1120px,calc(100% - 40px));min-height:116px;margin:28px auto;padding:18px 22px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(110deg,#f7f4ec,#fff);border:1px solid #e5dcc8;border-radius:8px;color:#102747}.ad-slot .ad-label{align-self:flex-start;font-size:9px;letter-spacing:2px;font-weight:800;color:#8a6a2b}.ad-slot-content{flex:1;text-align:center}.ad-slot-content strong{font:700 19px 'Playfair Display',serif}.ad-slot-content p{margin:6px 0;color:#64748b;font-size:12px}.ad-slot-content a{color:#8a6a2b;font-size:12px;font-weight:700;text-decoration:underline}.ad-slot-footer{margin-bottom:36px}@media(max-width:560px){.ad-slot{width:calc(100% - 24px);padding:15px;gap:10px}.ad-slot-content strong{font-size:16px}.ad-slot-content p{font-size:11px}}

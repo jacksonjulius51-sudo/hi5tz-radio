@@ -961,6 +961,45 @@ app.delete("/api/admin/promotions/:id", requireAdmin, (req,res) => {
 });
 app.get("/api/admin/audit", requireAdmin, (req,res) => res.json(readJson(AUDIT_FILE).slice(0,100)));
 
+// Public station information: expose only fields the station intentionally publishes.
+app.get("/api/public/station", (req,res) => {
+  const profile = readJson(PROFILE_FILE);
+  const staff = readJson(STAFF_FILE).map(({name,role}) => ({name,role}));
+  res.set("Cache-Control","public, max-age=60");
+  res.json({
+    stationName: profile.stationName || "HI5TZ Radio",
+    location: profile.location || "",
+    tagline: profile.tagline || "",
+    contactEmail: profile.contactEmail || "",
+    whatsapp: profile.whatsapp || "",
+    staff
+  });
+});
+
+// Admin-only JSON backup of station records. Uploaded media/audio files are not included.
+app.get("/api/admin/backup", requireAdmin, (req,res) => {
+  const backup = {
+    product: "HI5TZ Radio",
+    backupType: "station-data-only",
+    createdAt: new Date().toISOString(),
+    tracks: readTracks(),
+    news: readJson(NEWS_FILE),
+    shows: readJson(SHOWS_FILE),
+    settings: readJson(SETTINGS_FILE),
+    audience: readJson(ANALYTICS_FILE),
+    requests: readJson(REQUESTS_FILE),
+    polls: readJson(POLLS_FILE),
+    announcements: readJson(ANNOUNCEMENTS_FILE),
+    profile: readJson(PROFILE_FILE),
+    staff: readJson(STAFF_FILE),
+    promotions: readJson(PROMOS_FILE),
+    audit: readJson(AUDIT_FILE)
+  };
+  res.set("Content-Type","application/json");
+  res.set("Content-Disposition",'attachment; filename="hi5tz-radio-backup-'+new Date().toISOString().slice(0,10)+'.json"');
+  res.send(JSON.stringify(backup,null,2));
+});
+
 const server = http.createServer(app);
 const liveWss = new WebSocketServer({ noServer: true, maxPayload: 1024 * 1024 });
 server.on("upgrade", (req, socket, head) => {

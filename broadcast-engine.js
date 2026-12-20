@@ -39,8 +39,11 @@ async function normalizeTrack(track){
  try{
   const trackUrl=String(track.url||"");if(!(trackUrl.startsWith("https://")||trackUrl.startsWith("http://")))throw Error("Track URL is missing or invalid");
   const probe=await fetch(track.url,{headers:{range:"bytes=0-1023"},signal:AbortSignal.timeout(20000)});
-  log("Auto DJ source check:",String(track.name||track.id),"HTTP",probe.status,"type",probe.headers.get("content-type")||"unknown");
+  const range=probe.headers.get("content-range")||"";
+  const totalMatch=range.match(/\/(\d+)$/),totalBytes=totalMatch?Number(totalMatch[1]):0;
+  log("Auto DJ source check:",String(track.name||track.id),"HTTP",probe.status,"type",probe.headers.get("content-type")||"unknown","size",totalBytes||"unknown");
   if(!probe.ok)throw Error("Audio source returned HTTP "+probe.status);
+  if(totalBytes>50*1024*1024)throw Error("Skipped oversized mix (>50 MB) to keep Auto DJ startup fast.");
   if(probe.body)await probe.body.cancel();
   await runFfmpeg(["-y","-hide_banner","-loglevel","error","-rw_timeout","120000000","-i",track.url,"-vn","-threads","1","-ac","2","-ar","44100","-c:a","libmp3lame","-b:a","128k","-f","mp3",temp]);
   if(!fs.existsSync(temp)||fs.statSync(temp).size<4096)throw Error("Decoded audio file is empty or too small");

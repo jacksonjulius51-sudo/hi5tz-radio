@@ -451,7 +451,7 @@ const NEWS_FEED_SOURCES = [
   { id: "dw", name: "DW Kiswahili", page: "https://www.dw.com/sw/", feedUrls: ["https://news.google.com/rss/search?q=site%3Adw.com%2Fsw&hl=sw&gl=TZ&ceid=TZ%3Asw", "https://rsshub.app/dw/rss/rss-sw-all"], feedPages: ["https://www.dw.com/sw/"] },
   { id: "trt", name: "TRT Kiswahili", page: "https://www.trt.net.tr/kiswahili", feedUrls: ["https://news.google.com/rss/search?q=site%3Atrt.net.tr%2Fkiswahili+OR+site%3Atrt.global%2Fswahili&hl=sw&gl=TZ&ceid=TZ%3Asw"], feedPages: ["https://www.trt.net.tr/kiswahili"] },
   { id: "nhk", name: "NHK WORLD-JAPAN Kiswahili", page: "https://www3.nhk.or.jp/nhkworld/sw/", feedUrls: ["https://www3.nhk.or.jp/rj/podcast/rss/swahili.xml", "https://news.google.com/rss/search?q=site%3Anhk.or.jp%2Fnhkworld%2Fsw&hl=sw&gl=TZ&ceid=TZ%3Asw"], feedPages: ["https://www3.nhk.or.jp/nhkworld/sw/"] },
-  { id: "people-celebrity", name: "Celebrity & Entertainment", page: "https://people.com/celebrity/", feedUrls: ["https://feeds-api.dotdashmeredith.com/redirect/4780ef1e-1952-43da-abd9-3b7c690f1f72"], feedPages: ["https://people.com/celebrity/"] }
+  { id: "bbc-culture", name: "BBC Culture & Entertainment", page: "https://www.bbc.com/culture", feedUrls: ["https://www.bbc.com/culture/feed.rss"], feedPages: ["https://www.bbc.com/culture"] }
 ];
 let syndicatedNews = [];
 let newsFeedStatus = NEWS_FEED_SOURCES.map(s => ({ id:s.id, name:s.name, status:"Waiting for first refresh", count:0 }));

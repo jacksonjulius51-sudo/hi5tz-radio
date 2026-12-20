@@ -213,3 +213,18 @@ async function refreshNewsOnly() {
 }
 setInterval(refreshNewsOnly, 60 * 1000);
 
+
+
+async function loadCommunity(){
+ const announcementsBox=document.querySelector("#station-announcements");
+ const pollsBox=document.querySelector("#listener-polls");
+ try{
+  const [announcements,polls]=await Promise.all([fetch("/api/announcements").then(r=>r.json()),fetch("/api/polls").then(r=>r.json())]);
+  if(announcementsBox) announcementsBox.innerHTML=announcements.map(a=>'<article><span>HI5TZ RADIO · ANNOUNCEMENT</span><p>'+safeText(a.text)+'</p></article>').join("")||'<p class="hint">No new announcements.</p>';
+  if(pollsBox) pollsBox.innerHTML=polls.map(p=>'<article><h3>'+safeText(p.question)+'</h3><form data-vote="'+safeText(p.id)+'">'+p.options.map(o=>'<label><input type="radio" name="option" value="'+safeText(o)+'" required> '+safeText(o)+' ('+Number((p.votes||{})[o]||0)+')</label>').join('')+'<button class="gold-button">Vote</button><p class="hint" role="status"></p></form></article>').join("")||'<p class="hint">No active polls right now.</p>';
+  pollsBox?.querySelectorAll("form[data-vote]").forEach(form=>form.onsubmit=async ev=>{ev.preventDefault();const option=new FormData(form).get("option");const msg=form.querySelector(".hint");try{const res=await fetch("/api/polls/"+encodeURIComponent(form.dataset.vote)+"/vote",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({option})});const data=await res.json();if(!res.ok)throw Error(data.error||"Vote failed.");msg.textContent="Thank you for voting!";loadCommunity();}catch(err){msg.textContent=err.message;}});
+ }catch(err){if(announcementsBox)announcementsBox.textContent="Community updates are temporarily unavailable.";}
+}
+document.querySelector("#listener-request-form")?.addEventListener("submit",async ev=>{ev.preventDefault();const form=ev.currentTarget,feedback=document.querySelector("#request-feedback");try{const res=await fetch("/api/requests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(form)))});const data=await res.json();if(!res.ok)throw Error(data.error||"Could not send request.");feedback.textContent=data.message;form.reset();}catch(err){feedback.textContent=err.message;}});
+loadCommunity();
+

@@ -117,9 +117,19 @@ function newsPublishedLabel(item) {
   return Number.isNaN(date.getTime()) ? "Publication date unavailable" :
     date.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
 }
+function safeNewsMediaUrl(value) {
+  if (String(value || "").startsWith("/media/")) return String(value);
+  try { const url = new URL(String(value || ""), window.location.origin); return url.protocol === "https:" ? url.href : ""; }
+  catch { return ""; }
+}
 function renderNewsItems(news) {
   const newsBox = document.querySelector("#news-items");
-  if (newsBox) newsBox.innerHTML = latestTwoPerNewsSource(news).map(n => `<article><span>${safeText(n.sourceName || "HI5TZ Radio")} · ${safeText(newsPublishedLabel(n))}</span><h3>${safeText(n.title)}</h3><p>${safeText(n.body)}</p>${n.imageUrl && (n.imageUrl.startsWith("/media/") || /^https:\\/\\//i.test(n.imageUrl)) ? `<img class="news-image" src="${safeText(n.imageUrl)}" alt="${safeText(n.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.hidden=true">` : ""}${n.videoUrl && (n.videoUrl.startsWith("/media/") || (/^https:\\/\\//i.test(n.videoUrl) && /\\.(mp4|webm|mov)(\\?|$)/i.test(n.videoUrl))) ? `<video class="news-video" src="${safeText(n.videoUrl)}" controls preload="metadata"></video>` : ""}${n.external && n.sourceUrl ? `<p><a class="news-source-link" href="${safeText(n.sourceUrl)}" target="_blank" rel="noopener noreferrer">Soma habari kamili kwa chanzo ↗</a></p>` : ""}</article>`).join("") || '<p class="hint">No news posted yet.</p>';
+  if (!newsBox) return;
+  newsBox.innerHTML = latestTwoPerNewsSource(news).map(n => {
+    const imageUrl = safeNewsMediaUrl(n.imageUrl);
+    const videoUrl = safeNewsMediaUrl(n.videoUrl);
+    return `<article><span>${safeText(n.sourceName || "HI5TZ Radio")} · ${safeText(newsPublishedLabel(n))}</span><h3>${safeText(n.title)}</h3><p>${safeText(n.body)}</p>${imageUrl ? `<img class="news-image" src="${safeText(imageUrl)}" alt="${safeText(n.title)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" onerror="this.hidden=true">` : ""}${videoUrl && /\.(mp4|webm|mov)(\?|$)/i.test(videoUrl) ? `<video class="news-video" src="${safeText(videoUrl)}" controls preload="metadata"></video>` : ""}${n.external && n.sourceUrl ? `<p><a class="news-source-link" href="${safeText(n.sourceUrl)}" target="_blank" rel="noopener noreferrer">Soma habari kamili kwa chanzo ↗</a></p>` : ""}</article>`;
+  }).join("") || '<p class="hint">No news posted yet.</p>';
 }
 function renderContent(news, shows) {
   renderNewsItems(news);

@@ -73,7 +73,7 @@ function startAutoDj() {
   const child = spawn(ffmpegPath, [
     "-hide_banner", "-loglevel", "warning", "-re", "-stream_loop", "-1",
     "-f", "concat", "-safe", "0", "-i", playlistFile,
-    "-vn", "-c:a", "libmp3lame", "-b:a", "128k",
+    "-vn", "-af", "highpass=f=35,lowpass=f=16000,afftdn=nf=-35:tn=1,loudnorm=I=-18:TP=-2:LRA=11", "-c:a", "libmp3lame", "-b:a", "128k",
     "-content_type", "audio/mpeg", "-f", "mp3", target
   ], { stdio: ["ignore", "ignore", "pipe"] });
   autoDjProcess = child;
@@ -384,7 +384,7 @@ function startDwBroadcast(slot, slotKey) {
   const child = spawn(ffmpegPath, [
     "-hide_banner", "-loglevel", "warning",
     "-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "5",
-    "-i", sourceUrl, "-vn", "-c:a", "libmp3lame", "-b:a", "128k",
+    "-i", sourceUrl, "-vn", "-af", "highpass=f=35,lowpass=f=16000,afftdn=nf=-35:tn=1,loudnorm=I=-18:TP=-2:LRA=11", "-c:a", "libmp3lame", "-b:a", "128k",
     "-content_type", "audio/mpeg", "-f", "mp3", target
   ], { stdio: ["ignore", "ignore", "pipe"] });
   dwBroadcastProcess = child;
@@ -1124,7 +1124,7 @@ liveWss.on("connection", ws => {
   const target = "icecast://source:" + encodeURIComponent(password) + "@" + ICECAST_HOST + ":" + ICECAST_PORT + ICECAST_MOUNT;
   const child = spawn(ffmpegPath, [
     "-hide_banner", "-loglevel", "warning", "-f", "webm", "-i", "pipe:0",
-    "-vn", "-c:a", "libmp3lame", "-b:a", "128k", "-content_type", "audio/mpeg", "-f", "mp3", target
+    "-vn", "-af", "highpass=f=35,lowpass=f=16000,afftdn=nf=-35:tn=1,loudnorm=I=-18:TP=-2:LRA=11", "-c:a", "libmp3lame", "-b:a", "128k", "-content_type", "audio/mpeg", "-f", "mp3", target
   ], { stdio: ["pipe", "ignore", "pipe"] });
   liveHostProcess = child;
   child.stderr.on("data", chunk => console.log("Live host:", String(chunk).trim().slice(0, 500)));

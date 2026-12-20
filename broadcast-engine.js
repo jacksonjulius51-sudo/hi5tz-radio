@@ -4,7 +4,7 @@ const {spawn}=require("child_process");
 const {S3Client}=require("@aws-sdk/client-s3");
 const {Upload}=require("@aws-sdk/lib-storage");
 const PORT=Number(process.env.PORT||3001),TOKEN=process.env.BROADCAST_ENGINE_TOKEN||"";
-const CONFIG_URL=process.env.BROADCAST_CONFIG_URL||"",FFMPEG=process.env.FFMPEG_PATH||require("ffmpeg-static")||"ffmpeg";
+const CONFIG_URL=process.env.BROADCAST_CONFIG_URL||"",FFMPEG=process.env.FFMPEG_PATH||"ffmpeg";
 const HOST=process.env.ICECAST_HOST||"hi5tz-radio-icecast-stream.railway.internal";
 const ICECAST_PORT=Number(process.env.ICECAST_PORT||8000),MOUNT=process.env.ICECAST_MOUNT||"/stream";
 const PASSWORD=process.env.ICECAST_SOURCE_PASSWORD||"",ACTIVE=process.env.BROADCAST_ENGINE_ACTIVE==="true";

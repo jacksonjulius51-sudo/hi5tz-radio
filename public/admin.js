@@ -29,3 +29,5 @@ $("#poll-form").onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries
 $("#announcement-form").onsubmit=async e=>{e.preventDefault();try{await api("/api/announcements",{method:"POST",body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});e.target.reset();$("#announcement-message").textContent="Announcement published.";refreshCommunity();}catch(err){$("#announcement-message").textContent=err.message;}};
 
 const oldRefresh=refresh; refresh=async function(){await oldRefresh();if(!$("#studio").hidden) await refreshCommunity();};
+
+refresh().catch(e=>console.error(e));

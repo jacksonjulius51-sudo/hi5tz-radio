@@ -264,7 +264,7 @@ const storage = multer.diskStorage({
 });
 const upload = multer({
   storage,
-  limits: { fileSize: MAX_LIBRARY_BYTES, files: 20 },
+  limits: { fileSize: MAX_LIBRARY_BYTES, files: 50 },
   fileFilter: (req, file, cb) => {
     const ok = /^audio\//.test(file.mimetype) || /\.(mp3|wav|m4a|aac|ogg|flac)$/i.test(file.originalname);
     cb(ok ? null : new Error("Please upload an audio file"), ok);
@@ -392,7 +392,7 @@ app.get("/api/audience", requireAdmin, (req, res) => {
 app.post("/api/upload", requireAdmin, (req, res) => {
   if (!s3Ready()) return res.status(503).json({ error: "Music cloud storage is not configured yet. Existing station storage remains available." });
   if (usedBytes() >= MAX_LIBRARY_BYTES) return res.status(413).json({ error: "The 3GB music library limit has been reached." });
-  upload.array("audio", 20)(req, res, async err => {
+  upload.array("audio", 50)(req, res, async err => {
     const files = req.files || [];
     const removeTemps = () => files.forEach(file => { try { fs.unlinkSync(file.path); } catch {} });
     if (err) { removeTemps(); return res.status(400).json({ error: err.message }); }

@@ -18,11 +18,23 @@ async function refreshDwTraffic(){
  $("#dw-traffic-status").textContent=d.active?(d.trackingAvailable?"DW relay is live · Icecast listener count is updating every 15 seconds.":"DW relay is live, but Icecast listener statistics are not reachable yet."):"DW Kiswahili is not currently on air. The report updates during scheduled DW relay hours.";
  $("#dw-session-history").innerHTML=(d.sessions||[]).map(x=>'<div class="track-row"><span><b>'+esc(x.slot||"DW Kiswahili")+' · '+esc(new Date(x.startedAt).toLocaleDateString())+'</b><small>'+esc(new Date(x.startedAt).toLocaleTimeString())+' – '+(x.endedAt?esc(new Date(x.endedAt).toLocaleTimeString()):"LIVE")+' · '+Number(x.listenerMinutes||0).toFixed(1)+' listener-min</small></span><strong>Peak '+Number(x.peakListeners||0)+'</strong></div>').join("")||'<p class="hint">No DW broadcast sessions recorded yet.</p>';
 }
+async function refreshDwRecordings(){
+ const status=$("#dw-recording-status"), box=$("#dw-recording-list");
+ if(!status||!box||$("#studio").hidden)return;
+ try{
+  const d=await api("/api/admin/dw-recordings");
+  status.textContent=d.recordingActive?"DW programme recording is in progress. The archive will appear after the scheduled programme ends.":(d.storageReady?"Cloud recording storage is ready.":"Recording storage is not configured; no recording can be saved.");
+  box.innerHTML=(d.recordings||[]).map(x=>'<div class="track-row"><span><b>'+esc(x.name)+'</b><small>'+(x.size/1048576).toFixed(1)+' MB · Recorded '+esc(new Date(x.recordedAt).toLocaleString())+' · Expires '+esc(new Date(x.expiresAt).toLocaleTimeString())+'</small><audio controls preload="none" src="'+esc(x.playUrl)+'" style="display:block;max-width:100%;margin-top:8px"></audio></span><span><button type="button" data-dw-add="'+esc(x.id)+'">Add to Auto DJ</button> <button type="button" data-dw-delete="'+esc(x.id)+'">Delete</button></span></div>').join("")||'<p class="hint">No saved DW recordings yet. A recording will appear here after a scheduled DW programme finishes.</p>';
+  box.querySelectorAll("[data-dw-add]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const result=await api("/api/admin/dw-recordings/"+encodeURIComponent(b.dataset.dwAdd)+"/add-to-autodj",{method:"POST"});status.textContent=result.message;await refresh();}catch(e){status.textContent=e.message;b.disabled=false;}});
+  box.querySelectorAll("[data-dw-delete]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api("/api/admin/dw-recordings/"+encodeURIComponent(b.dataset.dwDelete),{method:"DELETE"});status.textContent="Recording deleted.";await refreshDwRecordings();}catch(e){status.textContent=e.message;b.disabled=false;}});
+ }catch(e){status.textContent=e.message;}
+}
 async function refresh(){const st=await api("/api/status");$("#login-panel").hidden=st.admin;$("#studio").hidden=!st.admin;if(!st.admin)return;
 $("#used").textContent=(st.usedBytes/1048576).toFixed(1)+" MB used / "+(st.maxBytes/1048576).toFixed(0)+" MB total";$("#bar-fill").style.width=Math.min(100,st.usedBytes/st.maxBytes*100)+"%";
 const settings=await api("/api/settings");
 const dw=await api("/api/dw-schedule");
 await refreshDwTraffic();
+await refreshDwRecordings();
 $("#dw-schedule-enabled").checked=dw.enabled;
 if(!$("#dw-stream-url").value) $("#dw-stream-url").value=dw.streamUrl||"";
 $("#dw-schedule-message").textContent=dw.live?"DW Kiswahili is currently on air.":(dw.streamConfigured?"Schedule enabled · waiting for the next slot.":"Schedule saved, but an authorized DW HTTPS audio stream URL is still required.");
@@ -74,7 +86,7 @@ if(refreshFeedsButton)refreshFeedsButton.onclick=async()=>{
   finally{refreshFeedsButton.disabled=false;}
 };
 refresh().then(refreshNewsFeeds).catch(e=>console.error(e));
-setInterval(()=>{if(!$("#studio").hidden)refreshDwTraffic().catch(()=>{});},15000);
+setInterval(()=>{if(!$("#studio").hidden){refreshDwTraffic().catch(()=>{});refreshDwRecordings().catch(()=>{});}},15000);
 
 
 $("#dw-schedule-form").onsubmit=async e=>{

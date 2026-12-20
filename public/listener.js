@@ -3,6 +3,7 @@ const play = document.querySelector("#play");
 const trackName = document.querySelector("#track-name");
 const trackSub = document.querySelector("#track-sub");
 const playerNote = document.querySelector("#player-note");
+const volume = document.querySelector("#volume");
 const shareRadio = document.querySelector("#share-radio");
 let usingLiveStream = false, stationIdSpoken = false, autoDjEnabled = true;
 let mediaSessionReady = false;
@@ -158,7 +159,7 @@ async function load() {
     playerNote.textContent = "Please refresh the page and try again.";
   }
 }
-setupMediaSession();
+// Website slider controls the player gain; phone hardware buttons continue to control\n// the device media volume. Both controls therefore work together.\nif (volume) {\n  audio.volume = Number(volume.value);\n  volume.addEventListener("input", () => { audio.volume = Number(volume.value); });\n}\nsetupMediaSession();
 // The main TUNE IN link is also a user gesture: connect and start the live stream
 // as soon as a visitor clicks it, without requiring a second player-button click.
 const tuneInLink = document.querySelector('.hero-copy a[href="#listen"]');

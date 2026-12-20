@@ -10,7 +10,7 @@ const ICECAST_PORT=Number(process.env.ICECAST_PORT||8000),MOUNT=process.env.ICEC
 const PASSWORD=process.env.ICECAST_SOURCE_PASSWORD||"",ACTIVE=process.env.BROADCAST_ENGINE_ACTIVE==="true";
 const ready=()=>!!(process.env.S3_ENDPOINT&&process.env.S3_BUCKET&&process.env.AWS_ACCESS_KEY_ID&&process.env.AWS_SECRET_ACCESS_KEY);
 const s3=new S3Client({region:process.env.S3_REGION||"auto",endpoint:process.env.S3_ENDPOINT,credentials:ready()?{accessKeyId:process.env.AWS_ACCESS_KEY_ID,secretAccessKey:process.env.AWS_SECRET_ACCESS_KEY}:undefined});
-let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="";
+let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="",playlistRefreshAt=0;
 const playlist="/tmp/hi5tz-autodj-playlist.txt",target=()=>"icecast://source:"+encodeURIComponent(PASSWORD)+"@"+HOST+":"+ICECAST_PORT+MOUNT;
 const log=(...x)=>console.log(new Date().toISOString(),...x),auth=req=>!!TOKEN&&req.headers.authorization==="Bearer "+TOKEN;
 function apiUrl(pathname){return CONFIG_URL.replace(/\/internal\/broadcast\/config\/?$/,"")+pathname;}
@@ -23,7 +23,7 @@ async function getConfig(){const r=await fetch(CONFIG_URL,{headers:{authorizatio
 function startAutoDj(){
  if(!ACTIVE||!PASSWORD||!config||!config.autoDj||!config.tracks?.length||Date.now()<holdUntil||slotKey||processOnAir)return;
  const ids=config.tracks.map(t=>t.id).join("|");
- if(ids!==lastIds||!fs.existsSync(playlist)){const rows=config.tracks.slice().sort(()=>Math.random()-.5).map(t=>"file '"+String(t.url).replace(/\\/g,"/").replace(/'/g,"'\\''")+"'");fs.writeFileSync(playlist,rows.join("\n")+"\n");lastIds=ids;}
+ if(ids!==lastIds||!fs.existsSync(playlist)||Date.now()>playlistRefreshAt){const rows=config.tracks.slice().sort(()=>Math.random()-.5).map(t=>"file '"+String(t.url).replace(/\\/g,"/").replace(/'/g,"'\\''")+"'");fs.writeFileSync(playlist,rows.join("\n")+"\n");lastIds=ids;playlistRefreshAt=Date.now()+45*60*1000;}
  log("Starting Auto DJ:",config.tracks.length,"tracks");
  const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-protocol_whitelist","file,http,https,tcp,tls,crypto,data","-re","-stream_loop","-1","-f","concat","-safe","0","-i",playlist,"-vn","-af","loudnorm=I=-18:TP=-2:LRA=11","-c:a","libmp3lame","-b:a","128k","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
  processOnAir=c;setMode("Auto DJ");c.stderr.on("data",b=>log("AutoDJ:",String(b).trim().slice(0,300)));
@@ -74,7 +74,7 @@ async function refresh(){
  }catch(e){log("Config refresh failed:",e.message);}
 }
 http.createServer((req,res)=>{
- if(req.url==="/health"){res.writeHead(200,{"content-type":"application/json"});return res.end(JSON.stringify({ok:true,active:ACTIVE,mode,configConnected:!!config}));}
+ if(req.url==="/health"){res.writeHead(200,{"content-type":"application/json"});return res.end(JSON.stringify({ok:true,active:ACTIVE,mode,configConnected:!!config,trackCount:config?.tracks?.length||0,icecastConfigured:!!PASSWORD,storageReady:ready(),dwConfigured:!!config?.dwStreamUrl}));}
  if(req.url==="/status"){res.writeHead(200,{"content-type":"application/json"});return res.end(JSON.stringify({mode,active:ACTIVE,held:Date.now()<holdUntil,recordingActive:!!recording}));}
  if(req.url==="/control/hold"&&req.method==="POST"){if(!auth(req)){res.writeHead(401);return res.end();}if(mode==="Scheduled DW relay"){res.writeHead(409);return res.end("DW programme is on air");}holdUntil=Date.now()+45000;stopMain("Presenter microphone priority");setMode("Paused for live presenter");res.writeHead(200);return res.end('{"ok":true}');}
  if(req.url==="/control/release"&&req.method==="POST"){if(!auth(req)){res.writeHead(401);return res.end();}holdUntil=0;setMode("Standby");res.writeHead(200);res.end('{"ok":true}');setTimeout(reconcile,500);return;}

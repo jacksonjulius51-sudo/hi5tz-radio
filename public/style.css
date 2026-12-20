@@ -78,3 +78,13 @@
 .news-feed-admin{margin-top:26px;padding:18px;background:#f4f6f9;border-left:3px solid var(--gold)}.news-feed-admin .panel-title{gap:12px;flex-wrap:wrap}.news-feed-admin h3{font:600 20px 'Playfair Display',serif;margin:8px 0}.news-feed-admin .track-row small{display:block;color:var(--muted);font-size:11px;margin-top:5px}.news-source-link{display:inline-block;margin-top:8px;color:var(--blue);font-size:12px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 
 .news-image-placeholder{min-height:170px;max-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(135deg,#071a36,#15375a 58%,#9b741f);color:#fff;text-align:center;letter-spacing:.14em;padding:24px;box-sizing:border-box}.news-image-placeholder span{font-size:12px;font-weight:800;color:#e5c77e}.news-image-placeholder strong{font:700 25px 'Playfair Display',serif;letter-spacing:.04em}.news-image-placeholder small{font-size:11px;letter-spacing:.08em;opacity:.85}.news-image-fallback{object-fit:contain;padding:18px;box-sizing:border-box}
+
+
+/* Low-data mode keeps text and radio controls available while hiding nonessential imagery. */
+.low-data-mode .news-image,
+.low-data-mode .news-video,
+.low-data-mode .hero-mark,
+.low-data-mode .brand img{display:none!important}
+.low-data-mode .show-grid article{box-shadow:none}
+.low-data-mode img{content-visibility:auto}
+#low-data-toggle{margin-top:12px}

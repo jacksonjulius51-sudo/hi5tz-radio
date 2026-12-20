@@ -151,6 +151,7 @@ app.use((req, res, next) => {
   }
   next();
 });
+app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "public", "admin.html")));
 app.use(express.static(path.join(__dirname, "public")));
 
 const readTracks = () => JSON.parse(fs.readFileSync(DB_FILE, "utf8"));

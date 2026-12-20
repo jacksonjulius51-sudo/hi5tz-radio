@@ -9,10 +9,20 @@ const renderWorldMap = countries => {
   if(summary) summary.textContent=mapped+" countries with recorded visits · "+known.toLocaleString()+" recorded visits. Use the Google map to explore the world; country totals are listed below.";
 };
 async function api(url,options={}){const r=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.error||"Request failed");return data;}
+async function refreshDwTraffic(){
+ const d=await api("/api/admin/dw-traffic");
+ $("#dw-current-listeners").textContent=d.currentListeners===null?"—":Number(d.currentListeners).toLocaleString();
+ $("#dw-peak-listeners").textContent=Number(d.peakListeners||0).toLocaleString();
+ $("#dw-listener-minutes").textContent=Number(d.listenerMinutes||0).toFixed(1);
+ $("#dw-session-count").textContent=Number(d.sessionCount||0).toLocaleString();
+ $("#dw-traffic-status").textContent=d.active?(d.trackingAvailable?"DW relay is live · Icecast listener count is updating every 15 seconds.":"DW relay is live, but Icecast listener statistics are not reachable yet."):"DW Kiswahili is not currently on air. The report updates during scheduled DW relay hours.";
+ $("#dw-session-history").innerHTML=(d.sessions||[]).map(x=>'<div class="track-row"><span><b>'+esc(x.slot||"DW Kiswahili")+' · '+esc(new Date(x.startedAt).toLocaleDateString())+'</b><small>'+esc(new Date(x.startedAt).toLocaleTimeString())+' – '+(x.endedAt?esc(new Date(x.endedAt).toLocaleTimeString()):"LIVE")+' · '+Number(x.listenerMinutes||0).toFixed(1)+' listener-min</small></span><strong>Peak '+Number(x.peakListeners||0)+'</strong></div>').join("")||'<p class="hint">No DW broadcast sessions recorded yet.</p>';
+}
 async function refresh(){const st=await api("/api/status");$("#login-panel").hidden=st.admin;$("#studio").hidden=!st.admin;if(!st.admin)return;
 $("#used").textContent=(st.usedBytes/1048576).toFixed(1)+" MB used / "+(st.maxBytes/1048576).toFixed(0)+" MB total";$("#bar-fill").style.width=Math.min(100,st.usedBytes/st.maxBytes*100)+"%";
 const settings=await api("/api/settings");
 const dw=await api("/api/dw-schedule");
+await refreshDwTraffic();
 $("#dw-schedule-enabled").checked=dw.enabled;
 if(!$("#dw-stream-url").value) $("#dw-stream-url").value=dw.streamUrl||"";
 $("#dw-schedule-message").textContent=dw.live?"DW Kiswahili is currently on air.":(dw.streamConfigured?"Schedule enabled · waiting for the next slot.":"Schedule saved, but an authorized DW HTTPS audio stream URL is still required.");
@@ -64,6 +74,7 @@ if(refreshFeedsButton)refreshFeedsButton.onclick=async()=>{
   finally{refreshFeedsButton.disabled=false;}
 };
 refresh().then(refreshNewsFeeds).catch(e=>console.error(e));
+setInterval(()=>{if(!$("#studio").hidden)refreshDwTraffic().catch(()=>{});},15000);
 
 
 $("#dw-schedule-form").onsubmit=async e=>{

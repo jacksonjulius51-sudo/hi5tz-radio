@@ -474,18 +474,18 @@ function imageCandidate(value) {
   return "";
 }
 function extractImageFromMarkup(markup, baseUrl) {
-  const html = String(markup || "").replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+  const html = String(markup || "").replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'");
-  const tags = html.match(/<(?:img|meta|source)\\b[^>]*>/gi) || [];
-  const attr = (tag, name) => tag.match(new RegExp("\\\\b" + name + "\\\\s*=\\\\s*[\"']([^\"']+)", "i"))?.[1] || "";
+  const tags = html.match(/<(?:img|meta|source)\b[^>]*>/gi) || [];
+  const attr = (tag, name) => tag.match(new RegExp("\\b" + name + "\\s*=\\s*[\"']([^\"']+)", "i"))?.[1] || "";
   for (const tag of tags) {
     const value = ["src","data-src","data-lazy-src","data-original","data-original-src","data-image","data-img","content","href"]
       .map(name => attr(tag,name)).find(Boolean) || "";
     const srcset = attr(tag,"srcset") || attr(tag,"data-srcset") || "";
-    for (const candidate of [value, srcset ? srcset.split(",").map(x=>x.trim().split(/\\s+/)[0]).filter(Boolean).pop() : ""]) {
+    for (const candidate of [value, srcset ? srcset.split(",").map(x=>x.trim().split(/\s+/)[0]).filter(Boolean).pop() : ""]) {
       try {
         const url = new URL(candidate, baseUrl);
-        if (candidate && url.protocol === "https:" && !/\\.(?:svg|gif)(?:[?#]|$)/i.test(url.pathname)) return url.href;
+        if (candidate && url.protocol === "https:" && !/\.(?:svg|gif)(?:[?#]|$)/i.test(url.pathname)) return url.href;
       } catch {}
     }
   }
@@ -548,17 +548,17 @@ function parseSyndication(xml, source, baseUrl) {
 function extractPublisherImage(html, pageUrl) {
   const source = String(html || "");
   const candidates = [];
-  const metaTags = source.match(/<meta\\b[^>]*>/gi) || [];
-  const attr = (tag, name) => tag.match(new RegExp("\\\\b" + name + "\\\\s*=\\\\s*[\"']([^\"']+)", "i"))?.[1] || "";
+  const metaTags = source.match(/<meta\b[^>]*>/gi) || [];
+  const attr = (tag, name) => tag.match(new RegExp("\\b" + name + "\\s*=\\s*[\"']([^\"']+)", "i"))?.[1] || "";
   for (const tag of metaTags) {
     const property = (attr(tag,"property") || attr(tag,"name") || attr(tag,"itemprop")).toLowerCase();
     const content = attr(tag,"content");
     if (content && ["og:image","og:image:url","twitter:image","twitter:image:src","image"].includes(property)) candidates.push(content);
   }
-  const jsonBlocks = source.match(/<script[^>]+type=[\"']application\\/ld\\+json[\"'][^>]*>[\\s\\S]*?<\\/script>/gi) || [];
+  const jsonBlocks = source.match(/<script[^>]+type=["']application\/ld\+json["'][^>]*>[\s\S]*?<\/script>/gi) || [];
   for (const block of jsonBlocks) {
     try {
-      const data = JSON.parse(block.replace(/^<script[^>]*>/i, "").replace(/<\\/script>$/i, "").trim());
+      const data = JSON.parse(block.replace(/^<script[^>]*>/i, "").replace(/<\/script>$/i, "").trim());
       const visit = value => {
         if (!value || typeof value !== "object") return;
         if (Array.isArray(value)) return value.forEach(visit);
@@ -577,7 +577,7 @@ function extractPublisherImage(html, pageUrl) {
       const image = new URL(candidate, pageUrl);
       if (image.protocol !== "https:" || seen.has(image.href)) continue;
       seen.add(image.href);
-      if (/\\b(?:logo|icon|avatar|sprite|favicon)\\b/i.test(image.pathname)) continue;
+      if (/\b(?:logo|icon|avatar|sprite|favicon)\b/i.test(image.pathname)) continue;
       return image.href;
     } catch {}
   }
@@ -585,8 +585,8 @@ function extractPublisherImage(html, pageUrl) {
 }
 async function enrichPublisherImages(items, source) {
   if (!["dw", "nhk"].includes(source.id)) return items;
-  // Publisher pages often expose the real article photo in OG/Twitter metadata,
-  // even when the RSS/Google News item has only a generic thumbnail or no image.
+  // Publisher pages often expose the article photo in OG/Twitter metadata,
+  // even when the RSS item has only a generic thumbnail or no image.
   const targets = items.slice(0, 8);
   await Promise.allSettled(targets.map(async item => {
     try {

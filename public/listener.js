@@ -283,3 +283,21 @@ async function loadStationInfo(){
   }
 }
 loadStationInfo();
+
+
+const lowDataToggle=document.querySelector("#low-data-toggle");
+function applyLowDataMode(enabled){
+  document.body.classList.toggle("low-data-mode",enabled);
+  if(lowDataToggle){lowDataToggle.textContent=enabled?"LOW-DATA MODE: ON":"LOW-DATA MODE: OFF";lowDataToggle.setAttribute("aria-pressed",String(enabled));}
+}
+let lowDataEnabled=false;
+try{lowDataEnabled=localStorage.getItem("hi5tz-low-data")==="1";}catch(error){}
+applyLowDataMode(lowDataEnabled);
+lowDataToggle?.addEventListener("click",()=>{
+  lowDataEnabled=!lowDataEnabled;
+  try{localStorage.setItem("hi5tz-low-data",lowDataEnabled?"1":"0");}catch(error){}
+  applyLowDataMode(lowDataEnabled);
+});
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(error=>console.warn("Offline shell registration failed:",error)));
+}

@@ -25,7 +25,7 @@ async function getConfig(){const r=await fetch(CONFIG_URL,{headers:{authorizatio
 function runFfmpeg(args){
  return new Promise((resolve,reject)=>{
   const child=spawn(FFMPEG,["-nostdin",...args],{stdio:["ignore","ignore","pipe"]});let stderr="",settled=false;
-  const timer=setTimeout(()=>{if(settled)return;settled=true;child.kill("SIGKILL");reject(new Error("FFmpeg timed out while preparing track audio after 300 seconds."));},300000);
+  const timer=setTimeout(()=>{if(settled)return;settled=true;child.kill("SIGKILL");reject(new Error("FFmpeg timed out while preparing track audio after 120 seconds."));},120000);
   child.stderr.on("data",b=>{stderr=(stderr+String(b)).slice(-3000);});
   child.once("error",e=>{if(settled)return;settled=true;clearTimeout(timer);reject(new Error("FFmpeg could not start: "+e.message));});
   child.once("exit",(code,signal)=>{if(settled)return;settled=true;clearTimeout(timer);code===0?resolve():reject(new Error((stderr.trim()||"FFmpeg exited "+code+" ("+signal+")").slice(-1200)));});

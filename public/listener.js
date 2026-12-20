@@ -258,3 +258,28 @@ async function loadCommunity(){
 document.querySelector("#listener-request-form")?.addEventListener("submit",async ev=>{ev.preventDefault();const form=ev.currentTarget,feedback=document.querySelector("#request-feedback");try{const res=await fetch("/api/requests",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(form)))});const data=await res.json();if(!res.ok)throw Error(data.error||"Could not send request.");feedback.textContent=data.message;form.reset();}catch(err){feedback.textContent=err.message;}});
 loadCommunity();
 
+
+
+async function loadStationInfo(){
+  const staffBox=document.querySelector("#public-staff");
+  const contactBox=document.querySelector("#public-contact");
+  try{
+    const response=await fetch("/api/public/station",{cache:"no-store"});
+    if(!response.ok) throw Error("Station information unavailable");
+    const info=await response.json();
+    if(staffBox){
+      staffBox.innerHTML=(info.staff||[]).map(person=>'<article><span>HI5TZ RADIO TEAM</span><h3>'+safeText(person.name)+'</h3><p>'+safeText(person.role)+'</p></article>').join("")||'<p class="hint">Presenter profiles will be published here soon.</p>';
+    }
+    if(contactBox){
+      const links=[];
+      if(info.contactEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(info.contactEmail)) links.push('<a href="mailto:'+safeText(info.contactEmail)+'">Email the station</a>');
+      const digits=String(info.whatsapp||"").replace(/\D/g,"");
+      if(digits.length>=8) links.push('<a href="https://wa.me/'+digits+'" target="_blank" rel="noopener noreferrer">WhatsApp the station</a>');
+      contactBox.innerHTML='<p><b>'+safeText(info.stationName||"HI5TZ Radio")+'</b>'+(info.location?' · '+safeText(info.location):'')+'</p>'+(info.tagline?'<p>'+safeText(info.tagline)+'</p>':'')+(links.length?'<p>'+links.join(' · ')+'</p>':'<p>Station contact details will be published here soon.</p>');
+    }
+  }catch(error){
+    if(staffBox) staffBox.innerHTML='<p class="hint">Station team details are temporarily unavailable.</p>';
+    if(contactBox) contactBox.textContent="Station contact details are temporarily unavailable.";
+  }
+}
+loadStationInfo();

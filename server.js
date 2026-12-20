@@ -204,7 +204,13 @@ const hashStaffPassword = (password, salt = crypto.randomBytes(16).toString("hex
   salt, hash: crypto.scryptSync(password, salt, 64).toString("hex")
 });
 const staffRoleAllows = (role, method, route) => {
-  if (method === "GET" && ["/api/status", "/api/settings", "/api/shows", "/api/announcements"].includes(route)) return true;
+  if (method === "GET" && [
+    "/api/status","/api/settings","/api/tracks","/api/audience","/api/news","/api/news/feeds",
+    "/api/news/feeds/status","/api/shows","/api/dw-schedule","/api/requests","/api/polls/manage",
+    "/api/announcements","/api/admin/profile","/api/admin/staff","/api/admin/promotions",
+    "/api/admin/audit","/api/admin/operations/overview","/api/admin/calendar",
+    "/api/admin/audience/report","/api/admin/audience.csv","/api/admin/media"
+  ].includes(route)) return true;
   const rules = {
     Presenter: [/^POST \/api\/live\/(token|stop)$/,/^GET \/api\/admin\/operations\/overview$/],
     Producer: [/^(GET|POST|DELETE) \/api\/(shows|calendar|announcements|polls)(\/.*)?$/,/^(GET|PUT) \/api\/dw-schedule$/],
@@ -309,7 +315,10 @@ app.delete("/api/admin/staff-accounts/:id", requireAdmin, (req,res) => {
 });
 app.post("/api/logout", (req, res) => req.session.destroy(() => res.json({ ok: true })));
 app.get("/api/status", (req, res) => res.json({
-  admin: !!req.session.admin, usedBytes: usedBytes(),
+  admin: !!req.session.admin || !!req.session.staffRole,
+  role: req.session.admin ? "Administrator" : (req.session.staffRole || null),
+  username: req.session.staffUsername || (req.session.admin ? ADMIN_USER : null),
+  usedBytes: usedBytes(),
   maxBytes: MAX_LIBRARY_BYTES,
   liveStreamUrl: process.env.LIVE_STREAM_URL || "https://hi5tz-radio-icecast-stream-production.up.railway.app/stream",
   hostLive: !!liveHostProcess, dwNewsLive: !!dwBroadcastProcess, autoDjRunning: !!autoDjProcess

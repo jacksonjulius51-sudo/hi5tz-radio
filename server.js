@@ -626,10 +626,10 @@ app.get("/api/news", async (req, res) => {
     .slice(0,100));
 });
 
-const SEO_SITE_URL = (process.env.PUBLIC_SITE_URL || "https://hi5tz-radio-website-production.up.railway.app").replace(/\\/$/, "");
+const SEO_SITE_URL = (process.env.PUBLIC_SITE_URL || "https://hi5tz-radio-website-production.up.railway.app").replace(/\/$/, "");
 const escapeHtml = value => String(value || "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 app.get("/robots.txt", (req, res) => {
-  res.type("text/plain").send("User-agent: *\\nAllow: /\\nDisallow: /admin\\nDisallow: /api/\\nSitemap: " + SEO_SITE_URL + "/sitemap.xml\\n");
+  res.type("text/plain").send("User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: " + SEO_SITE_URL + "/sitemap.xml\\n");
 });
 app.get("/sitemap.xml", async (req, res) => {
   if (!syndicatedNews.length) { try { await (newsRefreshPromise || refreshExternalNews()); } catch {} }
@@ -653,7 +653,7 @@ app.get("/news", async (req, res) => {
   const items = [...manual, ...syndicatedNews].sort((a,b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0,50);
   const cards = items.map(item => {
     const published = new Date(item.createdAt).toISOString();
-    const source = item.sourceUrl && /^https:\\/\\//i.test(item.sourceUrl) ? item.sourceUrl : "";
+    let source = ""; try { if (new URL(item.sourceUrl).protocol === "https:") source = item.sourceUrl; } catch {}
     return '<article><h2>' + escapeHtml(item.title) + '</h2><p>' + escapeHtml(item.body) + '</p><p><small>' + escapeHtml(item.sourceName || "HI5TZ Radio") + ' · <time datetime="' + published + '">' + published.slice(0,10) + '</time></small></p>' +
       (source ? '<p><a href="' + escapeHtml(source) + '" rel="nofollow noopener noreferrer">Read the full report at the original publisher</a></p>' : '') + '</article>';
   }).join("");

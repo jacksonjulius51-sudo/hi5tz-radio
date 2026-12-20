@@ -626,7 +626,7 @@ app.get("/api/news", async (req, res) => {
     .slice(0,100));
 });
 
-const SEO_SITE_URL = (process.env.PUBLIC_SITE_URL || "https://hi5tz-radio-website-production.up.railway.app").replace(/\/$/, "");
+const SEO_SITE_URL = process.env.PUBLIC_SITE_URL || "https://hi5tz-radio-website-production.up.railway.app";
 const escapeHtml = value => String(value || "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 app.get("/robots.txt", (req, res) => {
   res.type("text/plain").send("User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: " + SEO_SITE_URL + "/sitemap.xml\\n");

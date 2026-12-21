@@ -1,6 +1,6 @@
 "use strict";
 const http=require("http"),fs=require("fs"),path=require("path"),crypto=require("crypto");
-const {spawn,spawnSync}=require("child_process");
+const {spawn}=require("child_process");
 const {S3Client}=require("@aws-sdk/client-s3");
 const {Upload}=require("@aws-sdk/lib-storage");
 const PORT=Number(process.env.PORT||3001),TOKEN=process.env.BROADCAST_ENGINE_TOKEN||"";
@@ -10,17 +10,17 @@ const ICECAST_PORT=Number(process.env.ICECAST_PORT||8000),MOUNT=process.env.ICEC
 const PASSWORD=process.env.ICECAST_SOURCE_PASSWORD||"",ACTIVE=process.env.BROADCAST_ENGINE_ACTIVE==="true";
 const ready=()=>!!(process.env.S3_ENDPOINT&&process.env.S3_BUCKET&&process.env.AWS_ACCESS_KEY_ID&&process.env.AWS_SECRET_ACCESS_KEY);
 const s3=new S3Client({region:process.env.S3_REGION||"auto",endpoint:process.env.S3_ENDPOINT,credentials:ready()?{accessKeyId:process.env.AWS_ACCESS_KEY_ID,secretAccessKey:process.env.AWS_SECRET_ACCESS_KEY}:undefined});
-let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="",playlistRefreshAt=0,autoDjPreparing=false,playlistPreparing=false,handledPriorityRequestId='';
+let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="",playlistRefreshAt=0,autoDjPreparing=false,playlistPreparing=false,handledPriorityRequestId='',refreshing=false;
 const playlist="/tmp/hi5tz-autodj-playlist.txt",normalizedDir="/tmp/hi5tz-autodj-normalized",target=()=>"icecast://source:"+encodeURIComponent(PASSWORD)+"@"+HOST+":"+ICECAST_PORT+MOUNT;
 const log=(...x)=>console.log(new Date().toISOString(),...x),auth=req=>!!TOKEN&&req.headers.authorization==="Bearer "+TOKEN;
-const ffmpegCheck=spawnSync(FFMPEG,["-version"],{encoding:"utf8",timeout:5000});
-log("FFmpeg runtime:",ffmpegCheck.status===0?(ffmpegCheck.stdout||"").split("\n")[0]:"unavailable",ffmpegCheck.error?.message||ffmpegCheck.stderr||"");
+log("FFmpeg startup probe deferred; playback checks the encoder when the first track is prepared.");
 function apiUrl(pathname){return CONFIG_URL.replace(/\/internal\/broadcast\/config\/?$/,"")+pathname;}
 function tz(){return Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Dar_es_Salaam",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(x=>x.type!=="literal").map(x=>[x.type,x.value]));}
 async function postStatus(){if(!CONFIG_URL||!TOKEN)return;const body={mode,autoDjRunning:mode==="Auto DJ",dwRelayOnAir:mode==="Scheduled DW relay",recordingActive:!!recording,priorityRequestId:handledPriorityRequestId};try{await fetch(apiUrl("/internal/broadcast/status"),{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+TOKEN},body:JSON.stringify(body),signal:AbortSignal.timeout(5000)});}catch(e){log("Status sync:",e.message);}}
 function setMode(v){if(mode!==v){mode=v;log("Mode:",v);}postStatus();}
 function stopMain(reason){if(!processOnAir)return;const c=processOnAir;processOnAir=null;log("Stopping",mode,reason);c.kill("SIGTERM");}
 function stopRecording(reason){if(!recording)return;const c=recording;recording=null;log("Stop recorder:",reason);c.kill("SIGTERM");}
+function handleStreamError(child,label,chunk){const message=String(chunk).trim();log(label+":",message.slice(0,300));if(/broken pipe|connection refused|connection reset|i\/o error|error writing header|server returned 5\\d\\d/i.test(message)&&processOnAir===child){processOnAir=null;child.kill("SIGTERM");slotKey=null;setMode("Standby");stopRecording("Broadcast output connection lost");log(label+" output lost; restarting broadcast automatically.");setTimeout(reconcile,1500);}}
 async function getConfig(){const r=await fetch(CONFIG_URL,{headers:{authorization:"Bearer "+TOKEN,"cache-control":"no-cache"},signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error("Config HTTP "+r.status);config=await r.json();const base=new URL(CONFIG_URL).origin;config.tracks=(config.tracks||[]).map(track=>({...track,url:track.url?new URL(track.url,base).href:""}));}
 function runFfmpeg(args){
  return new Promise((resolve,reject)=>{
@@ -52,7 +52,7 @@ async function normalizeTrack(track){
 }
 function launchAutoDjPlaylist(){
  const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re","-stream_loop","-1","-f","concat","-safe","0","-i",playlist,"-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
- processOnAir=c;setMode("Auto DJ");c.stderr.on("data",b=>log("AutoDJ:",String(b).trim().slice(0,300)));
+ processOnAir=c;setMode("Auto DJ");c.stderr.on("data",b=>handleStreamError(c,"AutoDJ",b));
  c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;setMode("Standby");setTimeout(reconcile,4000);});
  c.on("error",e=>{log("AutoDJ error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,4000);});
 }
@@ -135,7 +135,7 @@ function startDw(slot,sk){
  if(processOnAir)return;
  slotKey=sk;const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-reconnect","1","-reconnect_streamed","1","-reconnect_delay_max","5","-i",config.dwStreamUrl,"-vn","-af","highpass=f=35,lowpass=f=16000,afftdn=nf=-35:tn=1,loudnorm=I=-18:TP=-2:LRA=11","-c:a","libmp3lame","-b:a","128k","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
  processOnAir=c;setMode("Scheduled DW relay");startRecorder(config.dwStreamUrl,slot,sk);
- c.stderr.on("data",b=>log("DW relay:",String(b).trim().slice(0,300)));
+ c.stderr.on("data",b=>handleStreamError(c,"DW relay",b));
  c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;slotKey=null;stopRecording("Relay ended");setMode("Standby");setTimeout(reconcile,1500);});
  c.on("error",e=>{log("DW relay error:",e.message);if(processOnAir===c)processOnAir=null;slotKey=null;stopRecording("Relay error");setMode("Standby");setTimeout(reconcile,3000);});
  const p=tz(),elapsed=Number(p.hour)*60+Number(p.minute)-slot.hour*60-slot.minute;
@@ -153,7 +153,7 @@ async function playPriorityTrack(){
   if(String(config?.priorityRequestId||"")!==requestId||slotKey||Date.now()<holdUntil)return;
   const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re","-i",file,"-vn","-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
   processOnAir=c;handledPriorityRequestId=requestId;setMode("Admin track broadcast");
-  c.stderr.on("data",b=>log("Admin track:",String(b).trim().slice(0,300)));
+  c.stderr.on("data",b=>handleStreamError(c,"Admin track",b));
   c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;setMode("Standby");setTimeout(reconcile,1200);});
   c.on("error",e=>{log("Admin track broadcast error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,2500);});
  }catch(e){log("Admin track broadcast failed; request will be retried:",e.message);setTimeout(reconcile,5000);}
@@ -167,11 +167,13 @@ function reconcile(){
  if(!processOnAir&&config.autoDj)startAutoDj();else if(!processOnAir)setMode("Standby");
 }
 async function refresh(){
+ if(refreshing)return;refreshing=true;
  try{const previous=config?.tracks?.map(t=>t.id).join("|")||"",oldAuto=!!config?.autoDj,oldPriority=config?.priorityRequestId||"";await getConfig();const next=config.tracks?.map(t=>t.id).join("|")||"",newPriority=config.priorityRequestId||"";
  if(ACTIVE&&processOnAir&&newPriority!==oldPriority&&mode!=="Scheduled DW relay"){stopMain("Admin selected a track for broadcast");setMode("Standby");}
  else if(ACTIVE&&processOnAir&&mode==="Auto DJ"&&(previous!==next||oldAuto!==!!config.autoDj)){stopMain("Playlist updated");setMode("Standby");}
  reconcile();
  }catch(e){log("Config refresh failed:",e.message);}
+ finally{refreshing=false;}
 }
 http.createServer((req,res)=>{
  if(req.url==="/health"){res.writeHead(200,{"content-type":"application/json"});return res.end(JSON.stringify({ok:true,active:ACTIVE,mode,configConnected:!!config,trackCount:config?.tracks?.length||0,icecastConfigured:!!PASSWORD,storageReady:ready(),dwConfigured:!!config?.dwStreamUrl}));}

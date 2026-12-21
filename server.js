@@ -192,7 +192,7 @@ app.use(express.static(path.join(__dirname, "public")));
 
 const readTracks = () => JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
 const saveTracks = tracks => fs.writeFileSync(DB_FILE, JSON.stringify(tracks, null, 2));
-const usedBytes = () => readTracks().reduce((n, t) => n + t.size, 0);
+const usedBytes = () => readTracks().reduce((n, t) => n + (t.onlineSourceUrl ? 0 : Number(t.size || 0)), 0);
 
 // Seed one short, original synthesized instrumental so the player can be tested
 // without using copyrighted recordings. It is generated locally on first boot.
@@ -252,7 +252,7 @@ const staffRoleAllows = (role, method, route) => {
     Presenter: [/^POST \/api\/live\/(token|stop)$/,/^GET \/api\/admin\/operations\/overview$/],
     Producer: [/^(GET|POST|DELETE) \/api\/(shows|calendar|announcements|polls)(\/.*)?$/,/^(GET|PUT) \/api\/dw-schedule$/],
     "News editor": [/^(GET|POST|DELETE) \/api\/news(\/.*)?$/,/^POST \/api\/news\/media$/],
-    "Music coordinator": [/^(GET|POST|PUT|DELETE) \/api\/(tracks|upload|autodj)(\/.*)?$/,/^GET \/api\/settings$/,/^PUT \/api\/settings$/],
+    "Music coordinator": [/^(GET|POST|PUT|DELETE) \/api\/(tracks|upload|autodj|music)(\/.*)?$/,/^GET \/api\/settings$/,/^PUT \/api\/settings$/],
     "Community moderator": [/^(GET|POST|PUT|DELETE) \/api\/(requests|polls|announcements)(\/.*)?$/]
   };
   return (rules[role] || []).some(rule => rule.test(method + " " + route));
@@ -386,6 +386,82 @@ app.post("/api/live/stop", requireAdmin, (req, res) => {
   res.json({ ok: true, message: "No live microphone broadcast is active." });
 });
 
+
+const OPENVERSE_API = "https://api.openverse.org/v1";
+const OPENVERSE_COMMERCIAL_LICENSES = new Set(["cc0", "pdm", "by", "by-sa"]);
+function safeOpenverseTrack(item) {
+  const audioUrl = String(item.url || "");
+  const landingUrl = String(item.foreign_landing_url || "");
+  let parsedAudio, parsedLanding;
+  try { parsedAudio = new URL(audioUrl); parsedLanding = new URL(landingUrl); } catch { return null; }
+  if (parsedAudio.protocol !== "https:" || parsedLanding.protocol !== "https:") return null;
+  if (!OPENVERSE_COMMERCIAL_LICENSES.has(String(item.license || "").toLowerCase())) return null;
+  if (item.mature === true || (Number(item.filesize) > 50 * 1024 * 1024)) return null;
+  return {
+    id: String(item.id || ""), title: String(item.title || "Untitled audio").slice(0, 180),
+    creator: String(item.creator || "Unknown creator").slice(0, 120),
+    url: audioUrl, landingUrl, license: String(item.license || "").toLowerCase(),
+    licenseVersion: String(item.license_version || ""),
+    licenseUrl: String(item.license_url || ""),
+    attribution: String(item.attribution || ""),
+    provider: String(item.provider || item.source || "Openverse"),
+    filesize: Number(item.filesize || 0), duration: Number(item.duration || 0),
+    filetype: String(item.filetype || "")
+  };
+}
+app.get("/api/music/online/search", requireAdmin, async (req, res) => {
+  const q = String(req.query.q || "").trim().slice(0, 180);
+  if (!q) return res.status(400).json({ error: "Enter an artist, song title or Tanzanian music genre." });
+  try {
+    const url = new URL(OPENVERSE_API + "/audio/");
+    url.searchParams.set("q", q);
+    url.searchParams.set("category", "music");
+    url.searchParams.set("license_type", "commercial");
+    url.searchParams.set("mature", "false");
+    url.searchParams.set("filter_dead", "true");
+    url.searchParams.set("page_size", "20");
+    const response = await fetch(url, { headers: { "Accept": "application/json" }, signal: AbortSignal.timeout(15000) });
+    if (!response.ok) return res.status(response.status === 429 ? 429 : 502).json({ error: response.status === 429 ? "The free music catalogue is busy. Please try again shortly." : "The online music catalogue is temporarily unavailable." });
+    const data = await response.json();
+    const results = (Array.isArray(data.results) ? data.results : []).map(safeOpenverseTrack).filter(x => x && x.id);
+    res.set("Cache-Control", "private, max-age=60");
+    res.json({ provider: "Openverse", query: q, resultCount: results.length, results });
+  } catch (error) {
+    res.status(502).json({ error: "Could not reach the online music catalogue. Please try again." });
+  }
+});
+app.post("/api/music/online/import", requireAdmin, async (req, res) => {
+  const id = String(req.body?.id || "");
+  if (!/^[0-9a-f-]{20,64}$/i.test(id)) return res.status(400).json({ error: "Choose a valid catalogue result." });
+  const tracks = readTracks();
+  if (tracks.some(track => track.openverseId === id)) return res.status(409).json({ error: "This song is already in your HI5TZ library." });
+  try {
+    const response = await fetch(OPENVERSE_API + "/audio/" + encodeURIComponent(id) + "/", {
+      headers: { "Accept": "application/json" }, signal: AbortSignal.timeout(15000)
+    });
+    if (!response.ok) return res.status(502).json({ error: "Could not verify this song's current licence. Search again and retry." });
+    const verified = safeOpenverseTrack(await response.json());
+    if (!verified || verified.id !== id) return res.status(403).json({ error: "This track is not currently verified for commercial use, or its source is unavailable." });
+    const trackId = "ov-" + id;
+    const track = {
+      id: trackId, openverseId: id, name: verified.title,
+      filename: "", storageKey: "", size: verified.filesize,
+      url: "/music/" + encodeURIComponent(trackId),
+      onlineSourceUrl: verified.url, source: "Openverse",
+      creator: verified.creator, provider: verified.provider,
+      license: verified.license, licenseVersion: verified.licenseVersion,
+      licenseUrl: verified.licenseUrl, attribution: verified.attribution,
+      sourceLandingUrl: verified.landingUrl, importedAt: new Date().toISOString(),
+      onAir: false
+    };
+    tracks.push(track);
+    saveTracks(tracks);
+    res.status(201).json({ ok: true, track: { id: track.id, name: track.name, creator: track.creator, license: track.license, onAir: false }, message: "Added to your library OFF AIR. Check the licence and attribution, then choose Put on air when ready." });
+  } catch (error) {
+    res.status(502).json({ error: "Could not verify or add this song. Please try again." });
+  }
+});
+
 app.get("/api/tracks", requireAdmin, (req, res) => res.json(readTracks().map(t => ({ id: t.id, name: t.name, size: t.size, url: t.url, onAir: t.onAir !== false }))));
 app.get("/api/audience", requireAdmin, (req, res) => {
   const stats = JSON.parse(fs.readFileSync(ANALYTICS_FILE, "utf8"));
@@ -470,6 +546,11 @@ app.delete("/api/tracks/:id", requireAdmin, async (req, res) => {
   } catch (error) { res.status(502).json({ error: "Could not delete audio from cloud storage." }); }
 });
 app.get("/music/:id", async (req, res) => {
+  const onlineTrack = readTracks().find(t => t.id === req.params.id && t.onlineSourceUrl);
+  if (onlineTrack) {
+    try { const source = new URL(onlineTrack.onlineSourceUrl); if (source.protocol !== "https:") return res.status(403).end(); return res.redirect(302, source.href); }
+    catch { return res.status(502).end(); }
+  }
   const track = readTracks().find(t => t.id === req.params.id || (!t.storageKey && t.filename === req.params.id));
   if (!track) return res.status(404).end();
   try {

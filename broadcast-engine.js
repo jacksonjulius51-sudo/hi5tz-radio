@@ -171,6 +171,15 @@ function radioJamboSlot(){
  if(mins<start||mins>=end)return null;
  return {url,key:p.year+"-"+p.month+"-"+p.day+"-radio-jambo",elapsed:mins-start,remaining:end-mins};
 }
+async function completeRadioJamboSchedule(){
+ config.autoDj=true;config.manualBroadcast=null;config.priorityTrackId="";config.priorityRequestId="";
+ try{
+  const r=await fetch(apiUrl("/internal/broadcast/radio-jambo-ended"),{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+TOKEN},body:"{}",signal:AbortSignal.timeout(8000)});
+  if(!r.ok)throw Error("HTTP "+r.status);
+  log("Radio Jambo schedule ended; Auto DJ enabled automatically without admin action.");
+ }catch(err){log("Radio Jambo ended; using in-memory Auto DJ fallback while settings sync retries:",err.message);}
+ slotKey=null;stopMain("Radio Jambo programme ended");setMode("Standby");setTimeout(reconcile,500);
+}
 function startRadioJambo(slot){
  if(!ACTIVE||!leader||!PASSWORD||!slot||slotKey||processOnAir||Date.now()<holdUntil)return;
  const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-reconnect","1","-reconnect_streamed","1","-reconnect_delay_max","5","-i",slot.url,"-vn","-c:a","libmp3lame","-b:a","128k","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
@@ -178,7 +187,7 @@ function startRadioJambo(slot){
  c.stderr.on("data",b=>handleStreamError(c,"Radio Jambo relay",b));
  c.on("exit",(code)=>{if(processOnAir!==c)return;processOnAir=null;radioJamboFailedKey=slot.key;slotKey=null;setMode("Standby");log("Radio Jambo relay ended unexpectedly; Auto DJ fallback enabled for this schedule window.",code);setTimeout(reconcile,1200);});
  c.on("error",err=>{if(processOnAir!==c)return;processOnAir=null;radioJamboFailedKey=slot.key;slotKey=null;log("Radio Jambo relay error:",err.message);setMode("Standby");setTimeout(reconcile,1200);});
- setTimeout(()=>{if(slotKey===slot.key&&processOnAir===c){slotKey=null;stopMain("Radio Jambo schedule complete");setMode("Standby");setTimeout(reconcile,1000);}},Math.max(1000,(slot.remaining)*60000-(Number(tz().second)*1000)));
+ setTimeout(()=>{if(slotKey===slot.key&&processOnAir===c){completeRadioJamboSchedule();}},Math.max(1000,(slot.remaining)*60000-(Number(tz().second)*1000)));
 }
 function startManualShow(show){
  if(!ACTIVE||!leader||!PASSWORD||!show?.streamUrl||!/^https:\/\//i.test(show.streamUrl)||processOnAir||Date.now()<holdUntil)return;

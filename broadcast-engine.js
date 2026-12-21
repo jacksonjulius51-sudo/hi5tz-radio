@@ -167,14 +167,27 @@ async function playPriorityTrack(){
  autoDjPreparing=true;
  try{
   log("Preparing admin-selected broadcast:",String(track.name||track.id));
-  const file=await normalizeTrack(track);
+  let prepTimer;
+  const file=await Promise.race([
+   normalizeTrack(track),
+   new Promise((_,reject)=>{prepTimer=setTimeout(()=>reject(new Error("Admin track preparation exceeded 30 seconds; falling back to Auto DJ.")),30000);})
+  ]).finally(()=>clearTimeout(prepTimer));
   if(String(config?.priorityRequestId||"")!==requestId||slotKey||Date.now()<holdUntil)return;
   const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re","-i",file,"-vn","-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
   processOnAir=c;handledPriorityRequestId=requestId;setMode("Admin track broadcast");
   c.stderr.on("data",b=>handleStreamError(c,"Admin track",b));
   c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;setMode("Standby");setTimeout(reconcile,0);});
   c.on("error",e=>{log("Admin track broadcast error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,0);});
- }catch(e){log("Admin track broadcast failed; request will be retried:",e.message);setTimeout(reconcile,5000);}
+ }catch(e){
+  if(/exceeded 30 seconds/.test(e.message)){
+   handledPriorityRequestId=requestId;
+   log("Admin-selected track took too long to prepare; skipping this request and resuming Auto DJ.");
+   setTimeout(reconcile,0);
+  }else{
+   log("Admin track broadcast failed; request will be retried:",e.message);
+   setTimeout(reconcile,5000);
+  }
+ }
  finally{autoDjPreparing=false;}
 }
 function radioJamboSlot(){

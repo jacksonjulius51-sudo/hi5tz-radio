@@ -258,9 +258,9 @@ audio.addEventListener("pause", () => {
 let reconnectAttempts = 0;
 let reconnectTimer = null;
 function reconnectLiveStream() {
-  if (!usingLiveStream || !audio.src || reconnectTimer || reconnectAttempts >= 8) return;
-  const delay = reconnectAttempts === 0 ? 300 : Math.min(8000, 500 * (2 ** reconnectAttempts));
-  reconnectAttempts += 1;
+  if (!usingLiveStream || !audio.src || reconnectTimer || !listenerWantsPlayback) return;
+  const delay = reconnectAttempts === 0 ? 300 : Math.min(30000, 1000 * (2 ** Math.min(reconnectAttempts, 5)));
+  reconnectAttempts = Math.min(reconnectAttempts + 1, 10);
   playerNote.textContent = "Live connection interrupted. Reconnecting to the station…";
   reconnectTimer = setTimeout(() => {
     reconnectTimer = null;
@@ -274,7 +274,7 @@ function reconnectLiveStream() {
       reconnectAttempts = 0;
       playerNote.textContent = "Reconnected to HI5TZ Radio. Playback continues.";
     }).catch(() => {
-      if (reconnectAttempts < 8) reconnectLiveStream();
+      if (listenerWantsPlayback) reconnectLiveStream();
       else playerNote.textContent = "Connection is unavailable. Tap Play Radio to resume.";
     });
   }, delay);

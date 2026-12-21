@@ -212,7 +212,10 @@ const seoSuggestions = [
   "live radio Tanzania","online radio Tanzania","radio ya Tanzania","radio za Tanzania",
   "habari za Kiswahili","muziki wa Tanzania","Bongo Flava","gospel music Tanzania",
   "East African music","Swahili music radio","listen to radio online","HI5TZ Radio live",
-  "Tanzanian music online","radio ya moja kwa moja","Kiswahili radio online"
+  "Tanzanian music online","radio ya moja kwa moja","Kiswahili radio online",
+  "Simba Sports Club","Simba SC","Yanga SC","Young Africans","Young Africans Sports Club",
+  "Azam TV","Azam Sports HD","Tanzania Premier League","NBC Premier League",
+  "Tanzanian football","Azam TV United States","Azam TV USA"
 ];
 let seoKeywords = [];
 function renderSeoKeywords(){

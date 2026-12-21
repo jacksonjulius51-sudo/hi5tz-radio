@@ -180,8 +180,19 @@ function startRadioJambo(slot){
  c.on("error",err=>{if(processOnAir!==c)return;processOnAir=null;radioJamboFailedKey=slot.key;slotKey=null;log("Radio Jambo relay error:",err.message);setMode("Standby");setTimeout(reconcile,1200);});
  setTimeout(()=>{if(slotKey===slot.key&&processOnAir===c){slotKey=null;stopMain("Radio Jambo schedule complete");setMode("Standby");setTimeout(reconcile,1000);}},Math.max(1000,(slot.remaining)*60000-(Number(tz().second)*1000)));
 }
+function startManualShow(show){
+ if(!ACTIVE||!leader||!PASSWORD||!show?.streamUrl||!/^https:\/\//i.test(show.streamUrl)||processOnAir||Date.now()<holdUntil)return;
+ const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-reconnect","1","-reconnect_streamed","1","-reconnect_delay_max","5","-i",show.streamUrl,"-vn","-c:a","libmp3lame","-b:a","128k","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
+ processOnAir=c;slotKey=null;setMode("Manual show: "+String(show.label||"Other show").slice(0,80));
+ c.stderr.on("data",b=>handleStreamError(c,"Manual show",b));
+ c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;setMode("Standby");setTimeout(reconcile,2500);});
+ c.on("error",err=>{log("Manual show relay error:",err.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,4000);});
+}
 function reconcile(){
  if(!ACTIVE||!leader||!config||Date.now()<holdUntil)return;
+ const manual=config.manualBroadcast||null;
+ if(manual?.mode==="autoDj"){slotKey=null;if(!processOnAir)startAutoDj();return;}
+ if(manual?.mode==="show"){slotKey=null;if(!processOnAir)startManualShow(manual);return;}
  if(slotKey)return;
  const jambo=radioJamboSlot();
  if(jambo&&radioJamboFailedKey!==jambo.key){startRadioJambo(jambo);if(slotKey)return;}
@@ -191,8 +202,9 @@ function reconcile(){
 }
 async function refresh(){
  if(refreshing)return;refreshing=true;
- try{const previous=config?.tracks?.map(t=>t.id).join("|")||"",oldAuto=!!config?.autoDj,oldPriority=config?.priorityRequestId||"";await getConfig();const next=config.tracks?.map(t=>t.id).join("|")||"",newPriority=config.priorityRequestId||"";
- if(ACTIVE&&processOnAir&&newPriority!==oldPriority&&mode!=="Scheduled DW relay"){stopMain("Admin selected a track for broadcast");setMode("Standby");}
+ try{const previous=config?.tracks?.map(t=>t.id).join("|")||"",oldAuto=!!config?.autoDj,oldPriority=config?.priorityRequestId||"",oldManual=config?.manualBroadcast?.requestId||"";await getConfig();const next=config.tracks?.map(t=>t.id).join("|")||"",newPriority=config.priorityRequestId||"",newManual=config?.manualBroadcast?.requestId||"";
+ if(ACTIVE&&processOnAir&&newManual!==oldManual){stopMain("Admin changed the broadcast source");slotKey=null;setMode("Standby");}
+ else if(ACTIVE&&processOnAir&&newPriority!==oldPriority&&mode!=="Scheduled DW relay"){stopMain("Admin selected a track for broadcast");setMode("Standby");}
  else if(ACTIVE&&processOnAir&&mode==="Auto DJ"&&(previous!==next||oldAuto!==!!config.autoDj)){stopMain("Playlist updated");setMode("Standby");}
  reconcile();
  }catch(e){log("Config refresh failed:",e.message);}

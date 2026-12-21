@@ -374,6 +374,40 @@ async function loadStationInfo(){
 loadStationInfo();
 
 
+
+const installRadioButton = document.querySelector("#install-radio");
+let pendingInstallPrompt = null;
+function isRadioInstalled() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+function updateInstallButton() {
+  if (!installRadioButton) return;
+  installRadioButton.hidden = isRadioInstalled();
+  installRadioButton.textContent = pendingInstallPrompt ? "INSTALL HI5TZ RADIO" : "HOW TO INSTALL RADIO";
+}
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  pendingInstallPrompt = event;
+  updateInstallButton();
+});
+window.addEventListener("appinstalled", () => {
+  pendingInstallPrompt = null;
+  if (installRadioButton) installRadioButton.hidden = true;
+  if (playerNote) playerNote.textContent = "HI5TZ Radio is installed on your device.";
+});
+installRadioButton?.addEventListener("click", async () => {
+  if (pendingInstallPrompt) {
+    pendingInstallPrompt.prompt();
+    const choice = await pendingInstallPrompt.userChoice;
+    pendingInstallPrompt = null;
+    if (choice?.outcome === "accepted" && playerNote) playerNote.textContent = "HI5TZ Radio installation started.";
+    updateInstallButton();
+    return;
+  }
+  if (playerNote) playerNote.textContent = "To install: open this page in Chrome, tap the ⋮ menu, then choose Install app or Add to Home screen.";
+});
+updateInstallButton();
+
 const lowDataToggle=document.querySelector("#low-data-toggle");
 function applyLowDataMode(enabled){
   document.body.classList.toggle("low-data-mode",enabled);

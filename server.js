@@ -147,6 +147,8 @@ const ANALYTICS_FILE = path.join(__dirname, "storage", "audience-stats.json");
 if (!fs.existsSync(ANALYTICS_FILE)) fs.writeFileSync(ANALYTICS_FILE, JSON.stringify({ days: {} }));
 const DW_TRAFFIC_FILE = path.join(__dirname, "storage", "dw-traffic.json");
 if (!fs.existsSync(DW_TRAFFIC_FILE)) fs.writeFileSync(DW_TRAFFIC_FILE, JSON.stringify({ sessions: [] }));
+const RADIO_JAMBO_HISTORY_FILE = path.join(__dirname, "storage", "radio-jambo-history.json");
+if (!fs.existsSync(RADIO_JAMBO_HISTORY_FILE)) fs.writeFileSync(RADIO_JAMBO_HISTORY_FILE, JSON.stringify({ sessions: [] }));
 const countryFromHeaders = req => {
   const raw = req.get("cf-ipcountry") || req.get("x-vercel-ip-country") || req.get("x-country-code") || "Unknown";
   const code = String(raw).trim().toUpperCase();
@@ -438,6 +440,25 @@ app.post("/api/upload", requireAdmin, (req, res) => {
       res.status(502).json({ error: "Cloud upload failed: " + error.message });
     } finally { removeTemps(); }
   });
+});
+app.get("/api/admin/radio-jambo", requireAdmin, (req,res) => {
+  const history=readJson(RADIO_JAMBO_HISTORY_FILE);
+  const active=externalBroadcastState.mode==="Scheduled Radio Jambo relay";
+  res.set("Cache-Control","no-store").json({active,mode:externalBroadcastState.mode||"Standby",sessions:history.sessions||[]});
+});
+app.post("/api/admin/radio-jambo/control", requireAdmin, (req,res) => {
+  const action=String(req.body?.action||"");
+  const settings=readJson(SETTINGS_FILE);
+  if(action==="autoDj"){
+    settings.autoDj=true;settings.manualBroadcast={mode:"autoDj",label:"Auto DJ",requestId:crypto.randomUUID()};
+  }else if(action==="show"){
+    const streamUrl=String(req.body?.streamUrl||"").trim(),label=String(req.body?.label||"").trim().slice(0,80)||"Other show";
+    try{const u=new URL(streamUrl);if(u.protocol!=="https:")throw new Error();}catch{return res.status(400).json({error:"Enter a valid HTTPS audio stream URL for the other show."});}
+    settings.manualBroadcast={mode:"show",label,streamUrl,requestId:crypto.randomUUID()};
+  }else if(action==="resumeSchedule"){settings.manualBroadcast=null;}
+  else return res.status(400).json({error:"Choose Auto DJ, another show, or resume the schedule."});
+  writeJson(SETTINGS_FILE,settings);
+  res.json({ok:true,message:action==="autoDj"?"Radio Jambo handover requested; Auto DJ will take over.":action==="show"?"The selected show has been queued for broadcast.":"Automatic broadcast scheduling has been resumed."});
 });
 app.get("/api/admin/broadcast/status", requireAdmin, (req,res) => { const settings=readJson(SETTINGS_FILE); const pending=!!settings.priorityRequestId && settings.priorityRequestId!==externalBroadcastState.priorityRequestId; res.set("Cache-Control","no-store").json({mode:externalBroadcastState.mode||"Standby",autoDjEnabled:!!settings.autoDj,autoDjRunning:!!externalBroadcastState.autoDjRunning,priorityTrackId:settings.priorityTrackId||"",priorityPending:pending,priorityRequestId:settings.priorityRequestId||""}); });
 app.post("/api/admin/broadcast/track", requireAdmin, (req, res) => {
@@ -1604,7 +1625,7 @@ app.get("/internal/broadcast/config", async (req,res) => {
   try {
     const settings=readJson(SETTINGS_FILE), base=(process.env.PUBLIC_SITE_URL || "https://hi5tz-radio-website-production.up.railway.app").replace(/\/$/,"");
     const tracks=await Promise.all(readTracks().filter(t=>t.onAir!==false).map(async t=>({id:t.id,name:t.name,url:t.storageKey?await musicObjectUrl(t):base+"/music/"+encodeURIComponent(t.id)})));
-    res.set("Cache-Control","no-store").json({autoDj:!!settings.autoDj,priorityTrackId:settings.priorityTrackId||"",priorityRequestId:settings.priorityRequestId||"",dwEnabled:settings.dwKiswahiliScheduleEnabled!==false,dwStreamUrl:settings.dwKiswahiliStreamUrl||process.env.DW_KISWAHILI_STREAM_URL||"",slots:DW_NEWS_SLOTS,tracks});
+    res.set("Cache-Control","no-store").json({autoDj:!!settings.autoDj,priorityTrackId:settings.priorityTrackId||"",priorityRequestId:settings.priorityRequestId||"",dwEnabled:settings.dwKiswahiliScheduleEnabled!==false,dwStreamUrl:settings.dwKiswahiliStreamUrl||process.env.DW_KISWAHILI_STREAM_URL||"",manualBroadcast:settings.manualBroadcast||null,slots:DW_NEWS_SLOTS,tracks});
   } catch(e) { res.status(503).json({error:"Broadcast configuration unavailable"}); }
 });
 app.post("/internal/broadcast/recordings", (req,res) => {
@@ -1618,7 +1639,18 @@ app.post("/internal/broadcast/recordings", (req,res) => {
 app.post("/internal/broadcast/status", (req,res) => {
   if (!process.env.BROADCAST_ENGINE_TOKEN || req.get("authorization") !== "Bearer " + process.env.BROADCAST_ENGINE_TOKEN) return res.status(401).json({error:"Unauthorized"});
   const b=req.body||{};
-  externalBroadcastState={mode:["Auto DJ","Admin track broadcast","Scheduled DW relay","Scheduled Radio Jambo relay","Standby","Paused for live presenter"].includes(b.mode)?b.mode:"Standby",autoDjRunning:!!b.autoDjRunning,dwRelayOnAir:!!b.dwRelayOnAir,recordingActive:!!b.recordingActive,priorityRequestId:String(b.priorityRequestId||"")};
+  const previousMode=externalBroadcastState.mode||"Standby";
+  const allowedMode=["Auto DJ","Admin track broadcast","Scheduled DW relay","Scheduled Radio Jambo relay","Standby","Paused for live presenter"];
+  const nextMode=allowedMode.includes(b.mode)?b.mode:(String(b.mode||"").startsWith("Manual show: ")?String(b.mode).slice(0,120):"Standby");
+  if(nextMode==="Scheduled Radio Jambo relay"&&previousMode!=="Scheduled Radio Jambo relay"){
+    const history=readJson(RADIO_JAMBO_HISTORY_FILE);
+    history.sessions.unshift({id:crypto.randomUUID(),show:"Radio Jambo",startedAt:new Date().toISOString(),endedAt:null,durationSeconds:null,endReason:null});
+    history.sessions=history.sessions.slice(0,100);writeJson(RADIO_JAMBO_HISTORY_FILE,history);
+  }else if(previousMode==="Scheduled Radio Jambo relay"&&nextMode!=="Scheduled Radio Jambo relay"){
+    const history=readJson(RADIO_JAMBO_HISTORY_FILE),session=history.sessions.find(x=>!x.endedAt);
+    if(session){session.endedAt=new Date().toISOString();session.durationSeconds=Math.max(0,Math.round((Date.parse(session.endedAt)-Date.parse(session.startedAt))/1000));session.endReason=String(b.endReason||"Broadcast ended").slice(0,120);writeJson(RADIO_JAMBO_HISTORY_FILE,history);}
+  }
+  externalBroadcastState={mode:nextMode,autoDjRunning:!!b.autoDjRunning,dwRelayOnAir:!!b.dwRelayOnAir,recordingActive:!!b.recordingActive,priorityRequestId:String(b.priorityRequestId||"")};
   res.json({ok:true});
 });
 async function holdBroadcastEngine() {

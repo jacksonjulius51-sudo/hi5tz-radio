@@ -395,7 +395,6 @@ function safeOpenverseTrack(item) {
   let parsedAudio, parsedLanding;
   try { parsedAudio = new URL(audioUrl); parsedLanding = new URL(landingUrl); } catch { return null; }
   if (parsedAudio.protocol !== "https:" || parsedLanding.protocol !== "https:") return null;
-  if (!OPENVERSE_COMMERCIAL_LICENSES.has(String(item.license || "").toLowerCase())) return null;
   if (item.mature === true || (Number(item.filesize) > 50 * 1024 * 1024)) return null;
   return {
     id: String(item.id || ""), title: String(item.title || "Untitled audio").slice(0, 180),
@@ -416,7 +415,6 @@ app.get("/api/music/online/search", requireAdmin, async (req, res) => {
     const url = new URL(OPENVERSE_API + "/audio/");
     url.searchParams.set("q", q);
     url.searchParams.set("category", "music");
-    url.searchParams.set("license_type", "commercial");
     url.searchParams.set("mature", "false");
     url.searchParams.set("filter_dead", "true");
     url.searchParams.set("page_size", "20");
@@ -441,7 +439,7 @@ app.post("/api/music/online/import", requireAdmin, async (req, res) => {
     });
     if (!response.ok) return res.status(502).json({ error: "Could not verify this song's current licence. Search again and retry." });
     const verified = safeOpenverseTrack(await response.json());
-    if (!verified || verified.id !== id) return res.status(403).json({ error: "This track is not currently verified for commercial use, or its source is unavailable." });
+    if (!verified || verified.id !== id) return res.status(403).json({ error: "This track is unavailable from its source. Search again and retry." });
     const trackId = "ov-" + id;
     const track = {
       id: trackId, openverseId: id, name: verified.title,
@@ -449,14 +447,14 @@ app.post("/api/music/online/import", requireAdmin, async (req, res) => {
       url: "/music/" + encodeURIComponent(trackId),
       onlineSourceUrl: verified.url, source: "Openverse",
       creator: verified.creator, provider: verified.provider,
-      license: verified.license, licenseVersion: verified.licenseVersion,
+      license: verified.license, licenseVersion: verified.licenseVersion, rightsStatus: "REVIEW_REQUIRED",
       licenseUrl: verified.licenseUrl, attribution: verified.attribution,
       sourceLandingUrl: verified.landingUrl, importedAt: new Date().toISOString(),
       onAir: false
     };
     tracks.push(track);
     saveTracks(tracks);
-    res.status(201).json({ ok: true, track: { id: track.id, name: track.name, creator: track.creator, license: track.license, onAir: false }, message: "Added to your library OFF AIR. Check the licence and attribution, then choose Put on air when ready." });
+    res.status(201).json({ ok: true, track: { id: track.id, name: track.name, creator: track.creator, license: track.license, onAir: false }, message: "Added OFF AIR. Check the licence and obtain any required permission before broadcasting." });
   } catch (error) {
     res.status(502).json({ error: "Could not verify or add this song. Please try again." });
   }

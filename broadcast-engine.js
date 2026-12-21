@@ -242,7 +242,7 @@ async function completeRadioJamboSchedule(){
 }
 function startRadioJambo(slot){
  if(!ACTIVE||!leader||!PASSWORD||!slot||slotKey||processOnAir||Date.now()<holdUntil)return;
- const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-reconnect","1","-reconnect_streamed","1","-reconnect_delay_max","5","-i",slot.url,"-vn","-c:a","libmp3lame","-b:a","128k","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
+ const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-rw_timeout","15000000","-reconnect","1","-reconnect_streamed","1","-reconnect_delay_max","5","-reconnect_on_network_error","1","-reconnect_on_http_error","4xx,5xx","-reconnect_max_retries","3","-reconnect_delay_total_max","20","-i",slot.url,"-vn","-c:a","libmp3lame","-b:a","128k","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
  slotKey=slot.key;activeRadioJamboKey=slot.key;processOnAir=c;setMode("Scheduled Radio Jambo relay");warmAutoDjFirstTrack();
  c.stderr.on("data",b=>handleStreamError(c,"Radio Jambo relay",b));
  c.on("exit",(code)=>{if(processOnAir!==c)return;processOnAir=null;radioJamboFailedKey=slot.key;slotKey=null;setMode("Standby");log("Radio Jambo relay ended unexpectedly; Auto DJ fallback enabled for this schedule window.",code);setTimeout(reconcile,0);});

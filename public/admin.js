@@ -22,8 +22,14 @@ async function refreshDwRecordings(){
  if(!status||!box||$("#studio").hidden)return;
  try{
   const d=await api("/api/admin/dw-recordings");
+  let broadcast={};
+  try{broadcast=await api("/api/admin/broadcast/status");}catch(e){}
   status.textContent=d.recordingActive?"DW programme recording is in progress. The archive will appear after the scheduled programme ends.":(d.storageReady?"Cloud recording storage is ready.":"Recording storage is not configured; no recording can be saved.");
-  box.innerHTML=(d.recordings||[]).map(x=>'<div class="track-row"><span><b>'+esc(x.name)+'</b><small>'+(x.size/1048576).toFixed(1)+' MB · Recorded '+esc(new Date(x.recordedAt).toLocaleString())+' · Expires '+esc(new Date(x.expiresAt).toLocaleTimeString())+'</small><audio controls preload="none" src="'+esc(x.playUrl)+'" style="display:block;max-width:100%;margin-top:8px"></audio></span><span><button type="button" data-dw-add="'+esc(x.id)+'">BROADCAST NOW · INTERRUPT MUSIC</button> <button type="button" data-dw-delete="'+esc(x.id)+'">Delete</button></span></div>').join("")||'<p class="hint">No saved DW recordings yet. A recording will appear here after a scheduled DW programme finishes.</p>';
+  box.innerHTML=(d.recordings||[]).map(x=>{
+   const trackId="dw-"+x.id;
+   const queuedOrPlaying=broadcast.priorityTrackId===trackId&&(broadcast.priorityPending||broadcast.mode==="Admin track broadcast");
+   return '<div class="track-row"><span><b>'+esc(x.name)+'</b><small>'+(x.size/1048576).toFixed(1)+' MB · Recorded '+esc(new Date(x.recordedAt).toLocaleString())+' · Expires '+esc(new Date(x.expiresAt).toLocaleTimeString())+'</small><audio controls preload="none" src="'+esc(x.playUrl)+'" style="display:block;max-width:100%;margin-top:8px"></audio></span><span><button type="button" data-dw-add="'+esc(x.id)+'" '+(queuedOrPlaying?'disabled':'')+'>'+(queuedOrPlaying?'DW RECORDING QUEUED / ON AIR':'BROADCAST NOW · INTERRUPT MUSIC')+'</button> <button type="button" data-dw-delete="'+esc(x.id)+'">Delete</button></span></div>';
+  }).join("")||'<p class="hint">No saved DW recordings yet. A recording will appear here after a scheduled DW programme finishes.</p>';
   box.querySelectorAll("[data-dw-add]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const result=await api("/api/admin/dw-recordings/"+encodeURIComponent(b.dataset.dwAdd)+"/add-to-autodj",{method:"POST"});status.textContent=result.message;await refresh();await refreshDwRecordings();}catch(e){status.textContent=e.message;b.disabled=false;}});
   box.querySelectorAll("[data-dw-delete]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api("/api/admin/dw-recordings/"+encodeURIComponent(b.dataset.dwDelete),{method:"DELETE"});status.textContent="Recording deleted.";await refreshDwRecordings();}catch(e){status.textContent=e.message;b.disabled=false;}});
  }catch(e){status.textContent=e.message;}

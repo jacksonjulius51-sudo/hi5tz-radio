@@ -10,7 +10,7 @@ const ICECAST_PORT=Number(process.env.ICECAST_PORT||8000),MOUNT=process.env.ICEC
 const PASSWORD=process.env.ICECAST_SOURCE_PASSWORD||"",ACTIVE=process.env.BROADCAST_ENGINE_ACTIVE==="true";
 const ready=()=>!!(process.env.S3_ENDPOINT&&process.env.S3_BUCKET&&process.env.AWS_ACCESS_KEY_ID&&process.env.AWS_SECRET_ACCESS_KEY);
 const s3=new S3Client({region:process.env.S3_REGION||"auto",endpoint:process.env.S3_ENDPOINT,credentials:ready()?{accessKeyId:process.env.AWS_ACCESS_KEY_ID,secretAccessKey:process.env.AWS_SECRET_ACCESS_KEY}:undefined});
-let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="",playlistRefreshAt=0,autoDjPreparing=false,handledPriorityRequestId='';
+let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="",playlistRefreshAt=0,autoDjPreparing=false,playlistPreparing=false,handledPriorityRequestId='';
 const playlist="/tmp/hi5tz-autodj-playlist.txt",normalizedDir="/tmp/hi5tz-autodj-normalized",target=()=>"icecast://source:"+encodeURIComponent(PASSWORD)+"@"+HOST+":"+ICECAST_PORT+MOUNT;
 const log=(...x)=>console.log(new Date().toISOString(),...x),auth=req=>!!TOKEN&&req.headers.authorization==="Bearer "+TOKEN;
 const ffmpegCheck=spawnSync(FFMPEG,["-version"],{encoding:"utf8",timeout:5000});
@@ -50,35 +50,61 @@ async function normalizeTrack(track){
   fs.renameSync(temp,output);return output;
  }catch(error){try{fs.unlinkSync(temp);}catch{}throw error;}
 }
+function launchAutoDjPlaylist(){
+ const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re","-stream_loop","-1","-f","concat","-safe","0","-i",playlist,"-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
+ processOnAir=c;setMode("Auto DJ");c.stderr.on("data",b=>log("AutoDJ:",String(b).trim().slice(0,300)));
+ c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;setMode("Standby");setTimeout(reconcile,4000);});
+ c.on("error",e=>{log("AutoDJ error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,4000);});
+}
+async function prepareRemainingTracks(tracks,normalized,ids){
+ if(playlistPreparing)return;
+ playlistPreparing=true;
+ try{
+  for(let i=0;i<tracks.length;i++){
+   if(!ACTIVE||!config?.autoDj||slotKey||Date.now()<holdUntil||(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId)||config.tracks.map(t=>t.id).join("|")!==ids){
+    log("Background Auto DJ preparation paused; broadcast priority or playlist changed.");return;
+   }
+   const track=tracks[i];
+   try{const file=await normalizeTrack(track);log("Auto DJ track prepared:",String(track.name||track.id));normalized.push(file);}
+   catch(error){log("AutoDJ track skipped:",String(track.name||track.id),error.message);}
+  }
+  if(!normalized.length)return;
+  fs.writeFileSync(playlist,normalized.map(file=>"file '"+file.replace(/\\/g,"/").replace(/'/g,"'\\''")+"'").join("\n")+"\n");
+  lastIds=ids;playlistRefreshAt=Date.now()+45*60*1000;
+  log("Auto DJ playlist ready:",normalized.length,"playable tracks");
+  if(processOnAir&&mode==="Auto DJ"&&normalized.length>1){
+   stopMain("First track is on air; full Auto DJ playlist is ready");
+   setTimeout(()=>{if(!processOnAir&&config?.autoDj&&config.tracks.map(t=>t.id).join("|")===ids)startAutoDj();},300);
+  }
+ }catch(error){log("Background Auto DJ preparation failed:",error.message);}
+ finally{playlistPreparing=false;}
+}
 async function startAutoDj(){
- if(!ACTIVE||!PASSWORD||!config||!config.autoDj||!config.tracks?.length||Date.now()<holdUntil||slotKey||processOnAir||autoDjPreparing||(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId))return;
+ if(!ACTIVE||!PASSWORD||!config||!config.autoDj||!config.tracks?.length||Date.now()<holdUntil||slotKey||processOnAir||autoDjPreparing||playlistPreparing||(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId))return;
  autoDjPreparing=true;
  try{
   const ids=config.tracks.map(t=>t.id).join("|");
   if(ids!==lastIds||!fs.existsSync(playlist)||Date.now()>playlistRefreshAt){
-   log("Preparing Auto DJ audio:",config.tracks.length,"tracks");
-   const normalized=[];
+   log("Preparing Auto DJ audio in background:",config.tracks.length,"tracks");
+   const normalized=[];let firstIndex=-1;
    for(let i=0;i<config.tracks.length;i++){
-    if(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId){log("Admin broadcast requested; interrupting Auto DJ preparation.");setTimeout(reconcile,0);return;}
-    const batch=config.tracks.slice(i,i+1);
-    log("Auto DJ preparing track:",i+1,"of",config.tracks.length);
-    for(const track of batch){
-     try{const file=await normalizeTrack(track);log("Auto DJ track prepared:",String(track.name||track.id));normalized.push(file);}
-     catch(error){log("AutoDJ track skipped:",String(track.name||track.id),error.message);}
-    }
+    if(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId){log("Admin broadcast requested; Auto DJ preparation paused.");setTimeout(reconcile,0);return;}
+    const track=config.tracks[i];
+    log("Auto DJ preparing first playable track:",i+1,"of",config.tracks.length);
+    try{const file=await normalizeTrack(track);normalized.push(file);firstIndex=i;log("First Auto DJ track ready:",String(track.name||track.id));break;}
+    catch(error){log("AutoDJ first-track candidate skipped:",String(track.name||track.id),error.message);}
    }
-   if(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId){log("Admin broadcast has priority; Auto DJ playlist preparation paused.");setTimeout(reconcile,0);return;}
-  if(!normalized.length)throw Error("No playable tracks could be prepared; check the uploaded audio files and storage links.");
+   if(!normalized.length)throw Error("No playable tracks could be prepared; check uploaded audio files and storage links.");
    fs.writeFileSync(playlist,normalized.map(file=>"file '"+file.replace(/\\/g,"/").replace(/'/g,"'\\''")+"'").join("\n")+"\n");
-   lastIds=ids;playlistRefreshAt=Date.now()+45*60*1000;
-   log("Auto DJ playlist ready:",normalized.length,"playable tracks");
+   if(!config.autoDj||Date.now()<holdUntil||slotKey||processOnAir)return;
+   log("Starting HI5TZ Auto DJ immediately with its first playable track; preparing the remaining library in background.");
+   launchAutoDjPlaylist();
+   autoDjPreparing=false;
+   setTimeout(()=>prepareRemainingTracks(config.tracks.slice(firstIndex+1),normalized,ids),0);
+   return;
   }
-  if(!config.autoDj||Date.now()<holdUntil||slotKey||processOnAir)return;
   log("Starting Auto DJ:",config.tracks.length,"library tracks");
-  const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re","-stream_loop","-1","-f","concat","-safe","0","-i",playlist,"-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
-  processOnAir=c;setMode("Auto DJ");c.stderr.on("data",b=>log("AutoDJ:",String(b).trim().slice(0,300)));
-  c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;setMode("Standby");setTimeout(reconcile,4000);});
-  c.on("error",e=>{log("AutoDJ error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");});
+  launchAutoDjPlaylist();
  }catch(error){
   log("AutoDJ preparation failed:",error.message);
   if(!processOnAir&&config?.autoDj)setTimeout(reconcile,10000);

@@ -219,9 +219,17 @@ function radioJamboSlot(){
  if(process.env.RADIO_JAMBO_ENABLED!=="true")return null;
  const url=String(process.env.RADIO_JAMBO_STREAM_URL||"").trim();
  if(!/^https:\/\//i.test(url))return null;
- const p=tz(),mins=Number(p.hour)*60+Number(p.minute),start=15*60+20,end=17*60;
- if(mins<start||mins>=end)return null;
- return {url,key:p.year+"-"+p.month+"-"+p.day+"-radio-jambo",elapsed:mins-start,remaining:end-mins};
+ const p=tz(),mins=Number(p.hour)*60+Number(p.minute),start=23*60+15,end=5*60;
+ // Overnight slot: 23:15 through 05:00 in Africa/Dar_es_Salaam.
+ if(mins>=start){
+  return {url,key:p.year+"-"+p.month+"-"+p.day+"-radio-jambo",elapsed:mins-start,remaining:1440-mins+end};
+ }
+ if(mins<end){
+  const previousDay=new Date(Date.UTC(Number(p.year),Number(p.month)-1,Number(p.day))-86400000);
+  const dayKey=previousDay.toISOString().slice(0,10);
+  return {url,key:dayKey+"-radio-jambo",elapsed:1440-start+mins,remaining:end-mins};
+ }
+ return null;
 }
 async function completeRadioJamboSchedule(){
  config.autoDj=true;config.manualBroadcast=null;config.priorityTrackId="";config.priorityRequestId="";
@@ -260,11 +268,11 @@ function reconcile(){
   startDw(scheduledDw,sk);
   if(slotKey||processOnAir&&mode==="Scheduled DW relay")return;
  }
+ const jambo=radioJamboSlot();
+ if(jambo&&radioJamboFailedKey!==jambo.key){startRadioJambo(jambo);if(slotKey)return;}
  const manual=config.manualBroadcast||null;
  if(manual?.mode==="autoDj"){slotKey=null;if(!processOnAir)startAutoDj();return;}
  if(manual?.mode==="show"){slotKey=null;if(!processOnAir)startManualShow(manual);return;}
- const jambo=radioJamboSlot();
- if(jambo&&radioJamboFailedKey!==jambo.key){startRadioJambo(jambo);if(slotKey)return;}
  if(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId){const requestedTrack=config.tracks?.find(item=>item.id===config.priorityTrackId);if(!requestedTrack){handledPriorityRequestId=config.priorityRequestId;log("Ignoring stale admin broadcast request: selected track is missing from the ON AIR library; Auto DJ may continue.");postStatus();}else{if(!processOnAir)playPriorityTrack();return;}}
  if(!processOnAir&&config.autoDj)startAutoDj();else if(!processOnAir)setMode("Standby");
 }

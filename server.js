@@ -1618,7 +1618,7 @@ app.post("/internal/broadcast/recordings", (req,res) => {
 app.post("/internal/broadcast/status", (req,res) => {
   if (!process.env.BROADCAST_ENGINE_TOKEN || req.get("authorization") !== "Bearer " + process.env.BROADCAST_ENGINE_TOKEN) return res.status(401).json({error:"Unauthorized"});
   const b=req.body||{};
-  externalBroadcastState={mode:["Auto DJ","Admin track broadcast","Scheduled DW relay","Standby","Paused for live presenter"].includes(b.mode)?b.mode:"Standby",autoDjRunning:!!b.autoDjRunning,dwRelayOnAir:!!b.dwRelayOnAir,recordingActive:!!b.recordingActive,priorityRequestId:String(b.priorityRequestId||"")};
+  externalBroadcastState={mode:["Auto DJ","Admin track broadcast","Scheduled DW relay","Scheduled Radio Jambo relay","Standby","Paused for live presenter"].includes(b.mode)?b.mode:"Standby",autoDjRunning:!!b.autoDjRunning,dwRelayOnAir:!!b.dwRelayOnAir,recordingActive:!!b.recordingActive,priorityRequestId:String(b.priorityRequestId||"")};
   res.json({ok:true});
 });
 async function holdBroadcastEngine() {

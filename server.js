@@ -957,8 +957,17 @@ function normalizeExternalItem(raw, source, baseUrl) {
   // Keep only genuinely recent publisher items, but allow a little clock skew between feeds.
   if (Date.now() - time > 10 * 24 * 60 * 60 * 1000 || time > Date.now() + 2 * 60 * 60 * 1000) return null;
   const safeMediaUrl = value => {
-    try { const parsed = new URL(String(value || ""), baseUrl); return parsed.protocol === "https:" ? parsed.href : ""; }
-    catch { return ""; }
+    try {
+      const parsed = new URL(String(value || ""), baseUrl);
+      if (parsed.protocol !== "https:") return "";
+      const host = parsed.hostname.toLowerCase();
+      const pathName = decodeURIComponent(parsed.pathname).toLowerCase();
+      // Reject generic search-engine/publisher branding and station artwork as story photos.
+      if (/(^|\\.)gstatic\\.com$/.test(host) && /branding|googlelogo|favicon|icon/.test(pathName)) return "";
+      if (/(^|\\.)google\\.com$/.test(host) && /logo|branding|favicon|icon/.test(pathName)) return "";
+      if (/(^|[\\/_-])(logo|logotype|favicon|icon|avatar|sprite|placeholder|default-image)([\\/_-]|\\.)/.test(pathName)) return "";
+      return parsed.href;
+    } catch { return ""; }
   };
   const imageUrl = safeMediaUrl(imageCandidate(raw.imageUrl || raw.image || raw.thumbnail || raw.enclosure?.image || raw.enclosure?.url || ""));
   const videoCandidate = raw.videoUrl || raw.video || (raw.enclosure?.type && /^video\//i.test(raw.enclosure.type) ? raw.enclosure.url : "") || "";
@@ -1031,7 +1040,11 @@ function extractPublisherImage(html, pageUrl) {
       const image = new URL(candidate, pageUrl);
       if (image.protocol !== "https:" || seen.has(image.href)) continue;
       seen.add(image.href);
-      if (/\b(?:logo|icon|avatar|sprite|favicon)\b/i.test(image.pathname)) continue;
+      const host = image.hostname.toLowerCase();
+      const pathname = decodeURIComponent(image.pathname).toLowerCase();
+      if (/(^|\\.)gstatic\\.com$/.test(host) && /branding|googlelogo|favicon|icon/.test(pathname)) continue;
+      if (/(^|\\.)google\\.com$/.test(host) && /logo|branding|favicon|icon/.test(pathname)) continue;
+      if (/(^|[\\/_-])(logo|logotype|favicon|icon|avatar|sprite|placeholder|default-image)([\\/_-]|\\.)/.test(pathname)) continue;
       return image.href;
     } catch {}
   }

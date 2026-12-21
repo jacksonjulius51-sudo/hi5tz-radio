@@ -17,7 +17,7 @@ const ffmpegCheck=spawnSync(FFMPEG,["-version"],{encoding:"utf8",timeout:5000});
 log("FFmpeg runtime:",ffmpegCheck.status===0?(ffmpegCheck.stdout||"").split("\n")[0]:"unavailable",ffmpegCheck.error?.message||ffmpegCheck.stderr||"");
 function apiUrl(pathname){return CONFIG_URL.replace(/\/internal\/broadcast\/config\/?$/,"")+pathname;}
 function tz(){return Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Dar_es_Salaam",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).filter(x=>x.type!=="literal").map(x=>[x.type,x.value]));}
-async function postStatus(){if(!CONFIG_URL||!TOKEN)return;const body={mode,autoDjRunning:mode==="Auto DJ",dwRelayOnAir:mode==="Scheduled DW relay",recordingActive:!!recording};try{await fetch(apiUrl("/internal/broadcast/status"),{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+TOKEN},body:JSON.stringify(body),signal:AbortSignal.timeout(5000)});}catch(e){log("Status sync:",e.message);}}
+async function postStatus(){if(!CONFIG_URL||!TOKEN)return;const body={mode,autoDjRunning:mode==="Auto DJ",dwRelayOnAir:mode==="Scheduled DW relay",recordingActive:!!recording,priorityRequestId:handledPriorityRequestId};try{await fetch(apiUrl("/internal/broadcast/status"),{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+TOKEN},body:JSON.stringify(body),signal:AbortSignal.timeout(5000)});}catch(e){log("Status sync:",e.message);}}
 function setMode(v){if(mode!==v){mode=v;log("Mode:",v);}postStatus();}
 function stopMain(reason){if(!processOnAir)return;const c=processOnAir;processOnAir=null;log("Stopping",mode,reason);c.kill("SIGTERM");}
 function stopRecording(reason){if(!recording)return;const c=recording;recording=null;log("Stop recorder:",reason);c.kill("SIGTERM");}
@@ -119,19 +119,18 @@ async function playPriorityTrack(){
  const requestId=String(config?.priorityRequestId||"");
  if(!requestId||requestId===handledPriorityRequestId||!config?.priorityTrackId||!ACTIVE||!PASSWORD||slotKey||Date.now()<holdUntil||processOnAir||autoDjPreparing)return;
  const track=config.tracks?.find(item=>item.id===config.priorityTrackId);
- handledPriorityRequestId=requestId;
- if(!track){log("Admin broadcast request skipped: selected track is not ON AIR or unavailable.");return;}
+ if(!track){log("Admin broadcast request waiting: selected track is not yet available in the ON AIR library.");return;}
  autoDjPreparing=true;
  try{
   log("Preparing admin-selected broadcast:",String(track.name||track.id));
   const file=await normalizeTrack(track);
   if(String(config?.priorityRequestId||"")!==requestId||slotKey||Date.now()<holdUntil)return;
   const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re","-i",file,"-vn","-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
-  processOnAir=c;setMode("Admin track broadcast");
+  processOnAir=c;handledPriorityRequestId=requestId;setMode("Admin track broadcast");
   c.stderr.on("data",b=>log("Admin track:",String(b).trim().slice(0,300)));
   c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;setMode("Standby");setTimeout(reconcile,1200);});
   c.on("error",e=>{log("Admin track broadcast error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,2500);});
- }catch(e){log("Admin track broadcast failed:",e.message);setTimeout(reconcile,5000);}
+ }catch(e){log("Admin track broadcast failed; request will be retried:",e.message);setTimeout(reconcile,5000);}
  finally{autoDjPreparing=false;}
 }
 function reconcile(){

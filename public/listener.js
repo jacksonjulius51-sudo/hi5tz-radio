@@ -243,6 +243,11 @@ audio.addEventListener("pause", () => {
   play.textContent = "▶";
   stopStationIdLoop();
   updateMediaSession();
+  // Preserve playback intent if Android/Chrome pauses a background tab.
+  // Explicit page and Media Session pause actions clear this flag first.
+  if (listenerWantsPlayback && usingLiveStream && !manualResumeRequired) {
+    reconnectLiveStream();
+  }
 });
 let reconnectAttempts = 0;
 let reconnectTimer = null;

@@ -145,6 +145,17 @@ app.use(session({
 // Store aggregate daily audience counts, country codes and referrer categories only.
 const ANALYTICS_FILE = path.join(__dirname, "storage", "audience-stats.json");
 if (!fs.existsSync(ANALYTICS_FILE)) fs.writeFileSync(ANALYTICS_FILE, JSON.stringify({ days: {} }));
+const SEO_FILE = path.join(__dirname, "storage", "seo-settings.json");
+const DEFAULT_SEO = {
+  title: "HI5TZ Radio — Live Radio & Swahili Music from Tanzania",
+  description: "Listen to HI5TZ Radio live online from Tanzania. Enjoy Swahili music, Bongo Flava, gospel, East African sounds and Kiswahili updates.",
+  keywords: ["HI5TZ Radio","HI5TZ Radio Tanzania","HI5TZ live radio","live radio Tanzania","online radio Tanzania","radio ya Tanzania","habari za Kiswahili","muziki wa Tanzania","Bongo Flava","gospel music Tanzania","East African music","Swahili music radio"]
+};
+if (!fs.existsSync(SEO_FILE)) fs.writeFileSync(SEO_FILE, JSON.stringify(DEFAULT_SEO, null, 2));
+const readSeo = () => {
+  const saved = JSON.parse(fs.readFileSync(SEO_FILE, "utf8"));
+  return { ...DEFAULT_SEO, ...saved, keywords: Array.isArray(saved.keywords) ? saved.keywords : DEFAULT_SEO.keywords };
+};
 const DW_TRAFFIC_FILE = path.join(__dirname, "storage", "dw-traffic.json");
 if (!fs.existsSync(DW_TRAFFIC_FILE)) fs.writeFileSync(DW_TRAFFIC_FILE, JSON.stringify({ sessions: [] }));
 const RADIO_JAMBO_HISTORY_FILE = path.join(__dirname, "storage", "radio-jambo-history.json");
@@ -188,6 +199,24 @@ app.use((req, res, next) => {
     req.session.audienceCounted = true;
   }
   next();
+});
+// Render current admin-managed SEO metadata into the HTML response so search crawlers can read it.
+app.use((req, res, next) => {
+  if (req.method !== "GET" || (req.path !== "/" && req.path !== "/index.html")) return next();
+  try {
+    const seo = readSeo();
+    let html = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
+    const escAttr = value => String(value || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    html = html.replace(/<title>[^<]*<\\/title>/i, "<title>" + escAttr(seo.title) + "</title>");
+    html = html.replace(/<meta name="description" content="[^"]*">/i, '<meta name="description" content="' + escAttr(seo.description) + '">');
+    html = html.replace(/<meta name="keywords" content="[^"]*">/i, '<meta name="keywords" content="' + escAttr(seo.keywords.join(", ")) + '">');
+    res.type("html").send(html);
+  } catch (error) { console.error("SEO rendering:", error.message); next(); }
+});
+app.get("/sitemap.xml", (req, res) => {
+  const base = (process.env.PUBLIC_SITE_URL || "https://hi5tz-radio-website-production.up.railway.app").replace(/\\/$/, "");
+  const urls = ["/", "/#listen", "/#news", "/#shows"].map(route => "<url><loc>" + base + route + "</loc><changefreq>daily</changefreq><priority>" + (route === "/" ? "1.0" : "0.6") + "</priority></url>").join("");
+  res.type("application/xml").send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + "</urlset>");
 });
 app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "public", "admin.html")));
 app.use(express.static(path.join(__dirname, "public")));
@@ -233,6 +262,7 @@ function seedOriginalDemoTrack() {
   saveTracks(tracks);
 }
 seedOriginalDemoTrack();
+app.get("/api/seo", (req, res) => res.set("Cache-Control", "no-store").json(readSeo()));
 const requireAdmin = (req, res, next) =>
   (req.session.admin || req.session.staffRole) ? next() : res.status(401).json({ error: "Admin login required" });
 
@@ -297,6 +327,17 @@ const auditAdminAction = (req, res, next) => {
 };
 app.use(auditAdminAction);
 
+app.get("/api/admin/seo", requireAdmin, (req, res) => res.set("Cache-Control", "no-store").json(readSeo()));
+app.put("/api/admin/seo", requireAdmin, (req, res) => {
+  const title = String(req.body.title || "").trim().slice(0, 120);
+  const description = String(req.body.description || "").trim().slice(0, 300);
+  const keywords = [...new Set((Array.isArray(req.body.keywords) ? req.body.keywords : [])
+    .map(value => String(value).trim().replace(/\\s+/g, " ").slice(0, 80))
+    .filter(value => value.length >= 2))].slice(0, 100);
+  if (!title || !description || !keywords.length) return res.status(400).json({ error: "Enter an SEO title, description and at least one keyword." });
+  writeJson(SEO_FILE, { title, description, keywords, updatedAt: new Date().toISOString() });
+  res.json({ ok: true, seo: readSeo(), message: "SEO settings saved. Homepage metadata and sitemap are now updated." });
+});
 app.post("/api/login", (req, res) => {
   const username = String(req.body.username || "").trim().slice(0,80);
   if (username === ADMIN_USER && req.body.password === ADMIN_PASSWORD) {

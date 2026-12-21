@@ -42,14 +42,39 @@ async function normalizeTrack(track){
  if(fs.existsSync(output)&&fs.statSync(output).size>4096)return output;
  try{
   const trackUrl=String(track.url||"");if(!(trackUrl.startsWith("https://")||trackUrl.startsWith("http://")))throw Error("Track URL is missing or invalid");
-  const probe=await fetch(track.url,{headers:{range:"bytes=0-1023"},signal:AbortSignal.timeout(20000)});
+  let probe=null,lastProbeError=null;
+  for(let attempt=1;attempt<=4;attempt++){
+   try{
+    probe=await fetch(trackUrl,{headers:{range:"bytes=0-1023"},signal:AbortSignal.timeout(30000)});
+    if(!probe.ok)throw Error("Audio source returned HTTP "+probe.status);
+    break;
+   }catch(error){
+    lastProbeError=error;
+    if(probe?.body)try{await probe.body.cancel();}catch{}
+    if(attempt===4)throw lastProbeError;
+    const wait=attempt*2000;
+    log("Auto DJ source retry",attempt,"of 3:",String(track.name||track.id),error.message,"waiting",wait,"ms");
+    await new Promise(resolve=>setTimeout(resolve,wait));
+   }
+  }
   const range=probe.headers.get("content-range")||"";
   const totalMatch=range.match(/\/(\d+)$/),totalBytes=totalMatch?Number(totalMatch[1]):0;
   log("Auto DJ source check:",String(track.name||track.id),"HTTP",probe.status,"type",probe.headers.get("content-type")||"unknown","size",totalBytes||"unknown");
-  if(!probe.ok)throw Error("Audio source returned HTTP "+probe.status);
   const maxTrackBytes=Number(process.env.MAX_AUTODJ_TRACK_BYTES||512*1024*1024);if(totalBytes>maxTrackBytes)throw Error("Skipped oversized mix (>"+Math.round(maxTrackBytes/1024/1024)+" MB) to protect Auto DJ resources.");
   if(probe.body)await probe.body.cancel();
-  await runFfmpeg(["-y","-hide_banner","-loglevel","error","-rw_timeout","120000000","-i",track.url,"-vn","-threads","1","-ac","2","-ar","44100","-c:a","libmp3lame","-b:a","128k","-f","mp3",temp]);
+  let transcodeError=null;
+  for(let attempt=1;attempt<=3;attempt++){
+   try{
+    await runFfmpeg(["-y","-hide_banner","-loglevel","error","-rw_timeout","120000000","-reconnect","1","-reconnect_streamed","1","-reconnect_delay_max","5","-i",trackUrl,"-vn","-threads","1","-ac","2","-ar","44100","-c:a","libmp3lame","-b:a","128k","-f","mp3",temp]);
+    transcodeError=null;break;
+   }catch(error){
+    transcodeError=error;try{fs.unlinkSync(temp);}catch{}
+    if(attempt===3)throw transcodeError;
+    const wait=attempt*3000;
+    log("Auto DJ decode retry",attempt,"of 2:",String(track.name||track.id),error.message,"waiting",wait,"ms");
+    await new Promise(resolve=>setTimeout(resolve,wait));
+   }
+  }
   if(!fs.existsSync(temp)||fs.statSync(temp).size<4096)throw Error("Decoded audio file is empty or too small");
   fs.renameSync(temp,output);return output;
  }catch(error){try{fs.unlinkSync(temp);}catch{}throw error;}

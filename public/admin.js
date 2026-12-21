@@ -34,7 +34,18 @@ async function refreshDwRecordings(){
   box.querySelectorAll("[data-dw-delete]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{await api("/api/admin/dw-recordings/"+encodeURIComponent(b.dataset.dwDelete),{method:"DELETE"});status.textContent="Recording deleted.";await refreshDwRecordings();}catch(e){status.textContent=e.message;b.disabled=false;}});
  }catch(e){status.textContent=e.message;}
 }
-async function refresh(){const st=await api("/api/status");$("#login-panel").hidden=st.admin;$("#studio").hidden=!st.admin;if(!st.admin)return;
+async function refreshMusicRecordings(){
+ const status=$("#music-recording-status"),box=$("#music-recording-list");
+ if(!status||!box||$("#studio").hidden)return;
+ try{
+  const d=await api("/api/admin/music-recordings");
+  status.textContent=d.recordingActive?"Music recording is active. Completed 15-minute files appear here automatically.":(d.storageReady?"Cloud storage is ready; recording starts during Auto DJ/admin music broadcasts.":"Cloud storage is not configured; music recordings cannot be saved.");
+  box.innerHTML=(d.recordings||[]).map(x=>'<div class="track-row"><span><b>'+esc(x.name)+'</b><small>'+(x.size/1048576).toFixed(1)+' MB · Saved '+esc(new Date(x.recordedAt).toLocaleString())+'</small><audio controls preload="none" src="'+esc(x.playUrl)+'" style="display:block;max-width:100%;margin-top:8px"></audio><a href="'+esc(x.playUrl)+'" download>Download recording</a></span><span><button type="button" data-music-air="'+esc(x.id)+'">PLAY ON AIR</button> <button type="button" data-music-delete="'+esc(x.id)+'">Delete</button></span></div>').join("")||'<p class="hint">No saved music recordings yet. The first file appears after the recorder completes its first segment.</p>';
+  box.querySelectorAll("[data-music-air]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const r=await api("/api/admin/music-recordings/"+encodeURIComponent(b.dataset.musicAir)+"/broadcast",{method:"POST"});status.textContent=r.message;await refresh();}catch(e){status.textContent=e.message;b.disabled=false;}});
+  box.querySelectorAll("[data-music-delete]").forEach(b=>b.onclick=async()=>{if(!confirm("Permanently delete this saved music recording?"))return;b.disabled=true;try{await api("/api/admin/music-recordings/"+encodeURIComponent(b.dataset.musicDelete),{method:"DELETE"});await refreshMusicRecordings();}catch(e){status.textContent=e.message;b.disabled=false;}});
+ }catch(e){status.textContent=e.message;}
+}
+async function refresh(){const st=await api("/api/status");$("#login-panel").hidden=st.admin;$("#studio").hidden=!st.admin;if(!st.admin)return;refreshMusicRecordings().catch(()=>{});
 $("#used").textContent=(st.usedBytes/1048576).toFixed(1)+" MB used / "+(st.maxBytes/1048576).toFixed(0)+" MB total";$("#bar-fill").style.width=Math.min(100,st.usedBytes/st.maxBytes*100)+"%";
 const settings=await api("/api/settings");
 const dw=await api("/api/dw-schedule");
@@ -93,7 +104,7 @@ if(refreshFeedsButton)refreshFeedsButton.onclick=async()=>{
   finally{refreshFeedsButton.disabled=false;}
 };
 refresh().then(refreshNewsFeeds).catch(e=>console.error(e));
-setInterval(()=>{if(!$("#studio").hidden){refreshDwTraffic().catch(()=>{});refreshDwRecordings().catch(()=>{});}},15000);
+setInterval(()=>{if(!$("#studio").hidden){refreshDwTraffic().catch(()=>{});refreshDwRecordings().catch(()=>{});refreshMusicRecordings().catch(()=>{});}},15000);
 
 
 $("#dw-schedule-form").onsubmit=async e=>{

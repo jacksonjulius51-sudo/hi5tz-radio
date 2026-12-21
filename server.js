@@ -389,6 +389,9 @@ app.post("/api/live/stop", requireAdmin, (req, res) => {
 
 const OPENVERSE_API = "https://api.openverse.org/v1";
 const OPENVERSE_COMMERCIAL_LICENSES = new Set(["cc0", "pdm", "by", "by-sa"]);
+const openverseSearchCache = new Map();
+let openverseSearchInFlight = null;
+let openverseRateLimitedUntil = 0;
 function safeOpenverseTrack(item) {
   const audioUrl = String(item.url || "");
   const landingUrl = String(item.foreign_landing_url || "");
@@ -411,21 +414,48 @@ function safeOpenverseTrack(item) {
 app.get("/api/music/online/search", requireAdmin, async (req, res) => {
   const q = String(req.query.q || "").trim().slice(0, 180);
   if (!q) return res.status(400).json({ error: "Enter an artist, song title or Tanzanian music genre." });
+  const cacheKey = q.toLowerCase().replace(/\\s+/g, " ");
+  const cached = openverseSearchCache.get(cacheKey);
+  if (cached && Date.now() - cached.savedAt < 30 * 60 * 1000) {
+    res.set("X-Music-Search-Cache", "HIT");
+    res.set("Cache-Control", "private, max-age=300");
+    return res.json({ ...cached.payload, cached: true });
+  }
+  if (Date.now() < openverseRateLimitedUntil) {
+    return res.status(503).json({ error: "Openverse has temporarily limited catalogue searches. Your radio stream is unaffected. Use the Music Sources Hub links below, or retry this search after a short wait.", retryAfterSeconds: Math.ceil((openverseRateLimitedUntil - Date.now()) / 1000) });
+  }
   try {
-    const url = new URL(OPENVERSE_API + "/audio/");
-    url.searchParams.set("q", q);
-    url.searchParams.set("category", "music");
-    url.searchParams.set("mature", "false");
-    url.searchParams.set("filter_dead", "true");
-    url.searchParams.set("page_size", "20");
-    const response = await fetch(url, { headers: { "Accept": "application/json" }, signal: AbortSignal.timeout(15000) });
-    if (!response.ok) return res.status(response.status === 429 ? 429 : 502).json({ error: response.status === 429 ? "The free music catalogue is busy. Please try again shortly." : "The online music catalogue is temporarily unavailable." });
-    const data = await response.json();
-    const results = (Array.isArray(data.results) ? data.results : []).map(safeOpenverseTrack).filter(x => x && x.id);
-    res.set("Cache-Control", "private, max-age=60");
-    res.json({ provider: "Openverse", query: q, resultCount: results.length, results });
+    if (!openverseSearchInFlight) {
+      openverseSearchInFlight = (async () => {
+        const url = new URL(OPENVERSE_API + "/audio/");
+        url.searchParams.set("q", q);
+        url.searchParams.set("category", "music");
+        url.searchParams.set("mature", "false");
+        url.searchParams.set("filter_dead", "true");
+        url.searchParams.set("page_size", "20");
+        const response = await fetch(url, { headers: { "Accept": "application/json" }, signal: AbortSignal.timeout(15000) });
+        if (response.status === 429) {
+          const retryAfter = Number(response.headers.get("retry-after"));
+          openverseRateLimitedUntil = Date.now() + Math.max(60, Math.min(Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : 300, 900)) * 1000;
+          const error = new Error("OPENVERSE_RATE_LIMITED");
+          error.status = 429;
+          throw error;
+        }
+        if (!response.ok) throw new Error("OPENVERSE_UNAVAILABLE");
+        const data = await response.json();
+        const results = (Array.isArray(data.results) ? data.results : []).map(safeOpenverseTrack).filter(x => x && x.id);
+        return { provider: "Openverse", query: q, resultCount: results.length, results };
+      })();
+    }
+    const payload = await openverseSearchInFlight;
+    openverseSearchCache.set(cacheKey, { savedAt: Date.now(), payload });
+    res.set("Cache-Control", "private, max-age=300");
+    return res.json(payload);
   } catch (error) {
-    res.status(502).json({ error: "Could not reach the online music catalogue. Please try again." });
+    if (error.status === 429) return res.status(503).json({ error: "Openverse has temporarily limited catalogue searches. Your radio stream is unaffected. Use the Music Sources Hub links below, or retry this search after a short wait.", retryAfterSeconds: Math.ceil((openverseRateLimitedUntil - Date.now()) / 1000) });
+    return res.status(502).json({ error: "The online music catalogue is temporarily unavailable. Your radio stream is unaffected; use the Music Sources Hub links while it recovers." });
+  } finally {
+    openverseSearchInFlight = null;
   }
 });
 app.post("/api/music/online/import", requireAdmin, async (req, res) => {

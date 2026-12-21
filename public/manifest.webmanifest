@@ -1,18 +1,18 @@
 {
+  "id": "/",
   "name": "HI5TZ Radio",
-  "short_name": "HI5TZ Radio",
+  "short_name": "HI5TZ",
   "description": "Listen live to HI5TZ Radio and follow station updates.",
-  "start_url": "/",
+  "start_url": "/?source=installed",
   "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#061a39",
   "theme_color": "#061a39",
+  "categories": ["music", "entertainment", "news"],
+  "prefer_related_applications": false,
   "icons": [
-    {
-      "src": "/histz-logo.jpg",
-      "sizes": "any",
-      "type": "image/jpeg",
-      "purpose": "any"
-    }
+    { "src": "/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
   ]
 }

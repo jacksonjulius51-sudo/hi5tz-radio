@@ -388,7 +388,7 @@ app.post("/api/live/stop", requireAdmin, (req, res) => {
 
 
 // Online catalogue integrations are intentionally disabled. Use the station's own authorised music library.
-app.get("/api/tracks", requireAdmin, (req, res) => res.json(readTracks().map(t => ({ id: t.id, name: t.name, size: t.size, url: t.url, onAir: t.onAir !== false }))));
+app.get("/api/tracks", requireAdmin, (req, res) => res.set("Cache-Control", "no-store").json(readTracks().map(t => ({ id: t.id, name: t.name, artist: t.artist || t.metadata?.artist || "", album: t.album || t.metadata?.album || "", size: t.size, url: t.url, onAir: t.onAir !== false }))));
 app.get("/api/audience", requireAdmin, (req, res) => {
   const stats = JSON.parse(fs.readFileSync(ANALYTICS_FILE, "utf8"));
   const today = new Date().toISOString().slice(0, 10);
@@ -439,7 +439,7 @@ app.post("/api/upload", requireAdmin, (req, res) => {
     } finally { removeTemps(); }
   });
 });
-app.get("/api/admin/broadcast/status", requireAdmin, (req,res) => { const settings=readJson(SETTINGS_FILE); res.set("Cache-Control","no-store").json({mode:externalBroadcastState.mode||"Standby",autoDjEnabled:!!settings.autoDj,autoDjRunning:!!externalBroadcastState.autoDjRunning,priorityTrackId:settings.priorityTrackId||""}); });
+app.get("/api/admin/broadcast/status", requireAdmin, (req,res) => { const settings=readJson(SETTINGS_FILE); const pending=!!settings.priorityRequestId && settings.priorityRequestId!==externalBroadcastState.priorityRequestId; res.set("Cache-Control","no-store").json({mode:externalBroadcastState.mode||"Standby",autoDjEnabled:!!settings.autoDj,autoDjRunning:!!externalBroadcastState.autoDjRunning,priorityTrackId:settings.priorityTrackId||"",priorityPending:pending,priorityRequestId:settings.priorityRequestId||""}); });
 app.post("/api/admin/broadcast/track", requireAdmin, (req, res) => {
   const trackId = String(req.body?.trackId || "");
   const tracks = readTracks();
@@ -1595,7 +1595,7 @@ app.post("/internal/broadcast/recordings", (req,res) => {
 app.post("/internal/broadcast/status", (req,res) => {
   if (!process.env.BROADCAST_ENGINE_TOKEN || req.get("authorization") !== "Bearer " + process.env.BROADCAST_ENGINE_TOKEN) return res.status(401).json({error:"Unauthorized"});
   const b=req.body||{};
-  externalBroadcastState={mode:["Auto DJ","Scheduled DW relay","Standby","Paused for live presenter"].includes(b.mode)?b.mode:"Standby",autoDjRunning:!!b.autoDjRunning,dwRelayOnAir:!!b.dwRelayOnAir,recordingActive:!!b.recordingActive};
+  externalBroadcastState={mode:["Auto DJ","Admin track broadcast","Scheduled DW relay","Standby","Paused for live presenter"].includes(b.mode)?b.mode:"Standby",autoDjRunning:!!b.autoDjRunning,dwRelayOnAir:!!b.dwRelayOnAir,recordingActive:!!b.recordingActive,priorityRequestId:String(b.priorityRequestId||"")};
   res.json({ok:true});
 });
 async function holdBroadcastEngine() {

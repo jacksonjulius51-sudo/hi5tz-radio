@@ -186,7 +186,7 @@ function reconcile(){
  const jambo=radioJamboSlot();
  if(jambo&&radioJamboFailedKey!==jambo.key){startRadioJambo(jambo);if(slotKey)return;}
  const slot=currentSlot();if(slot){const p=tz(),sk=p.year+"-"+p.month+"-"+p.day+"-"+slot.hour;if(config.dwStreamUrl){startDw(slot,sk);if(slotKey)return;}}
- if(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId){if(!processOnAir)playPriorityTrack();return;}
+ if(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId){const requestedTrack=config.tracks?.find(item=>item.id===config.priorityTrackId);if(!requestedTrack){handledPriorityRequestId=config.priorityRequestId;log("Ignoring stale admin broadcast request: selected track is missing from the ON AIR library; Auto DJ may continue.");postStatus();}else{if(!processOnAir)playPriorityTrack();return;}}
  if(!processOnAir&&config.autoDj)startAutoDj();else if(!processOnAir)setMode("Standby");
 }
 async function refresh(){

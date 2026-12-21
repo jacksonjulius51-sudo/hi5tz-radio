@@ -15,6 +15,8 @@
     studio.append(section);
     return section;
   };
+  panel("RADIO JAMBO BROADCAST","Broadcast control & history",
+    '<div class="storage"><strong id="rj-current-status">Checking Radio Jambo…</strong><span id="rj-current-detail">Connection times are recorded in Tanzania time (EAT).</span></div><div class="broadcast-manual-control"><button type="button" class="gold-button" id="rj-to-autodj">STOP RADIO JAMBO · START AUTO DJ</button> <button type="button" class="outline" id="rj-resume-schedule">RESUME AUTOMATIC SCHEDULE</button><label>Other show name<input id="rj-show-label" maxlength="80" value="Other show"></label><label>Other show HTTPS audio stream URL<input id="rj-show-url" type="url" placeholder="https://your-authorized-show-stream"></label><button type="button" class="outline" id="rj-switch-show">SWITCH TO OTHER SHOW</button><p class="hint" id="rj-control-message" role="status"></p><h3>Radio Jambo broadcast history</h3><div id="rj-history" class="track-list"><p class="hint">Loading broadcast history…</p></div></div>'),
   panel("STATION COMMAND CENTRE","Live operations",
     '<div class="storage"><strong id="ops-mode">Checking broadcast…</strong><span id="ops-uptime">Server uptime</span></div><div class="track-list" id="ops-checks"></div><p class="hint" id="ops-listeners"></p><p><a href="https://hi5tz-radio-icecast-stream-production.up.railway.app/stream" target="_blank" rel="noopener">Open the radio stream</a></p><button type="button" class="outline" id="ops-refresh">Refresh station status</button><p class="hint" id="ops-message"></p>');
   panel("CONTENT PLANNING","Programme & content calendar",
@@ -27,6 +29,24 @@
     '<p class="hint">Song requests submitted by listeners appear here. Review them before playing or announcing. For now, this inbox handles song requests; a separate general-message form is not connected.</p><div id="ops-support-list" class="track-list"></div><button type="button" class="outline" id="ops-support-refresh">Refresh requests</button>');
   panel("SECURITY CENTRE","Login activity & access limits",
     '<div id="ops-security-note" class="storage">Loading security information…</div><div id="ops-security-list" class="track-list"></div><button type="button" class="outline" id="ops-security-refresh">Refresh login activity</button>');
+  async function refreshRadioJambo(){
+    const d=await api("/api/admin/radio-jambo");
+    const status=document.getElementById("rj-current-status"),detail=document.getElementById("rj-current-detail");
+    status.textContent=d.active?"RADIO JAMBO · CONNECTED":"RADIO JAMBO · NOT CONNECTED";
+    const current=(d.sessions||[]).find(x=>!x.endedAt);
+    detail.textContent=current?"Connected "+new Date(current.startedAt).toLocaleString("en-GB",{timeZone:"Africa/Dar_es_Salaam"})+" EAT · running "+Math.floor((Date.now()-Date.parse(current.startedAt))/60000)+" min":"Current source: "+d.mode+" · All times shown in Tanzania time (EAT).";
+    document.getElementById("rj-history").innerHTML=(d.sessions||[]).map(x=>'<div class="track-row"><span><b>'+escapeHtml(x.show||"Radio Jambo")+'</b><small>Started '+escapeHtml(new Date(x.startedAt).toLocaleString("en-GB",{timeZone:"Africa/Dar_es_Salaam"}))+' EAT · '+(x.endedAt?'Ended '+escapeHtml(new Date(x.endedAt).toLocaleString("en-GB",{timeZone:"Africa/Dar_es_Salaam"}))+' EAT':'LIVE')+' · '+(x.durationSeconds===null?'In progress':Math.floor(x.durationSeconds/60)+' min '+(x.durationSeconds%60)+' sec')+(x.endReason?' · '+escapeHtml(x.endReason):'')+'</small></span></div>').join("")||'<p class="hint">No Radio Jambo broadcast sessions have been recorded yet.</p>';
+  }
+  async function rjControl(action){
+    const message=document.getElementById("rj-control-message");message.textContent="Sending broadcast command…";
+    try{const body={action};if(action==="show"){body.label=document.getElementById("rj-show-label").value;body.streamUrl=document.getElementById("rj-show-url").value;}
+      const result=await api("/api/admin/radio-jambo/control",{method:"POST",body:JSON.stringify(body)});
+      message.textContent=result.message;await refreshRadioJambo();await refreshOverview();
+    }catch(error){message.textContent=error.message;}
+  }
+  document.getElementById("rj-to-autodj").onclick=()=>rjControl("autoDj");
+  document.getElementById("rj-resume-schedule").onclick=()=>rjControl("resumeSchedule");
+  document.getElementById("rj-switch-show").onclick=()=>rjControl("show");
   async function refreshOverview(){
     const data=await api("/api/admin/operations/overview");
     document.getElementById("ops-mode").textContent=data.mode+" · "+(data.autoDjEnabled?"Auto DJ enabled":"Auto DJ paused");
@@ -64,7 +84,7 @@
   }
   async function refreshAll(){
     if(studio.hidden)return;
-    const jobs=[refreshOverview(),refreshCalendar(),refreshMedia(),refreshReports(),refreshSupport(),refreshSecurity()];
+    const jobs=[refreshOverview(),refreshRadioJambo(),refreshCalendar(),refreshMedia(),refreshReports(),refreshSupport(),refreshSecurity()];
     const results=await Promise.allSettled(jobs),failed=results.filter(x=>x.status==="rejected");
     if(failed.length)document.getElementById("ops-message").textContent="Some modules could not load: "+failed.map(x=>x.reason?.message||"Unknown error").join("; ");
   }
@@ -81,4 +101,5 @@
   const observer=new MutationObserver(()=>{if(!studio.hidden)refreshAll().catch(()=>{});});
   observer.observe(studio,{attributes:true,attributeFilter:["hidden"]});
   if(!studio.hidden)refreshAll().catch(()=>{});
+  setInterval(()=>{if(!studio.hidden)refreshRadioJambo().catch(()=>{});},15000);
 })();

@@ -215,7 +215,7 @@ app.use((req, res, next) => {
 });
 app.get("/sitemap.xml", (req, res) => {
   const base = (process.env.PUBLIC_SITE_URL || "https://hi5tz-radio-website-production.up.railway.app").replace(/\/$/, "");
-  const urls = ["/", "/about.html", "/contact.html", "/privacy.html"].map(route => "<url><loc>" + base + route + "</loc><changefreq>weekly</changefreq><priority>" + (route === "/" ? "1.0" : "0.5") + "</priority></url>").join("");
+  const urls = ["/", "/about.html", "/contact.html", "/privacy.html", "/stories.html", "/how-to-listen.html", "/swahili-music-guide.html", "/listener-guide.html"].map(route => "<url><loc>" + base + route + "</loc><changefreq>weekly</changefreq><priority>" + (route === "/" ? "1.0" : "0.5") + "</priority></url>").join("");
   res.type("application/xml").send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + "</urlset>");
 });
 app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "public", "admin.html")));

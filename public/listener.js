@@ -243,10 +243,21 @@ audio.addEventListener("pause", () => {
   play.textContent = "▶";
   stopStationIdLoop();
   updateMediaSession();
-  // Preserve playback intent if Android/Chrome pauses a background tab.
-  // Explicit page and Media Session pause actions clear this flag first.
+  // Do not replace audio.src or call load() just because Android/Chrome
+  // emitted a pause while the listener was backgrounded. Re-loading an
+  // Icecast stream here can tear down the existing connection and trigger
+  // autoplay restrictions. Preserve the stream and make one non-destructive
+  // resume attempt while playback is still the listener's intent.
   if (listenerWantsPlayback && usingLiveStream && !manualResumeRequired) {
-    reconnectLiveStream();
+    Promise.resolve().then(() => {
+      if (!listenerWantsPlayback || !usingLiveStream || !audio.paused) return;
+      audio.play().catch(error => {
+        if (error && (error.name === "NotAllowedError" || error.name === "NotSupportedError")) {
+          manualResumeRequired = true;
+          playerNote.textContent = "Android paused background playback. Return to HI5TZ Radio and tap Play Radio to resume.";
+        }
+      });
+    });
   }
 });
 let reconnectAttempts = 0;

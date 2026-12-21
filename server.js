@@ -897,6 +897,12 @@ app.use("/media", express.static(MEDIA_DIR, { acceptRanges: true }));
 // External Kiswahili news feeds. The server discovers RSS/Atom links from each
 // publisher page and only stores headlines, short descriptions and source links.
 const NEWS_FEED_SOURCES = [
+  { id: "bbc", name: "BBC Swahili", page: "https://www.bbc.com/swahili", feedUrls: ["https://feeds.bbci.co.uk/swahili/rss.xml", "https://news.google.com/rss/search?q=site%3Abbc.com%2Fswahili+OR+site%3Abbc.co.uk%2Fswahili&hl=sw&gl=TZ&ceid=TZ%3Asw"], feedPages: ["https://www.bbc.com/swahili"] },
+  { id: "voa", name: "VOA Swahili", page: "https://www.voaswahili.com/", feedUrls: ["https://www.voaswahili.com/api/z-_ktl-vomx-tperr-r", "https://www.voaswahili.com/api/zrykql-vomx-tpeor-o", "https://news.google.com/rss/search?q=site%3Avoaswahili.com&hl=sw&gl=TZ&ceid=TZ%3Asw"], feedPages: ["https://www.voaswahili.com/rssfeeds", "https://www.voaswahili.com/"] },
+  { id: "dw", name: "DW Kiswahili", page: "https://www.dw.com/sw/", feedUrls: ["https://news.google.com/rss/search?q=site%3Adw.com%2Fsw&hl=sw&gl=TZ&ceid=TZ%3Asw", "https://rsshub.app/dw/rss/rss-sw-all"], feedPages: ["https://www.dw.com/sw/"] },
+  { id: "trt", name: "TRT Kiswahili", page: "https://www.trt.net.tr/kiswahili", feedUrls: ["https://news.google.com/rss/search?q=site%3Atrt.net.tr%2Fkiswahili+OR+site%3Atrt.global%2Fswahili&hl=sw&gl=TZ&ceid=TZ%3Asw"], feedPages: ["https://www.trt.net.tr/kiswahili"] },
+  { id: "nhk", name: "NHK WORLD-JAPAN Kiswahili", page: "https://www3.nhk.or.jp/nhkworld/sw/", feedUrls: ["https://www3.nhk.or.jp/rj/podcast/rss/swahili.xml", "https://news.google.com/rss/search?q=site%3Anhk.or.jp%2Fnhkworld%2Fsw&hl=sw&gl=TZ&ceid=TZ%3Asw"], feedPages: ["https://www3.nhk.or.jp/nhkworld/sw/"] },
+  { id: "bbc-culture", name: "BBC Culture & Entertainment", page: "https://www.bbc.com/culture", feedUrls: ["https://www.bbc.com/culture/feed.rss"], feedPages: ["https://www.bbc.com/culture"] },
   { id: "tz-football", name: "Ligi Kuu Tanzania — Habari za Michezo", page: "https://news.google.com/", feedUrls: ["https://news.google.com/rss/search?q=(%22Ligi+Kuu+Tanzania%22+OR+Simba+OR+Yanga+OR+%22Azam+FC%22)+football&hl=sw&gl=TZ&ceid=TZ%3Asw"], feedPages: [] },
   { id: "uk-football", name: "Soka la Uingereza — Habari za Michezo", page: "https://news.google.com/", feedUrls: ["https://news.google.com/rss/search?q=(%22Premier+League%22+OR+%22FA+Cup%22+OR+Championship)+football&hl=sw&gl=TZ&ceid=TZ%3Asw"], feedPages: [] }
 ];
@@ -1033,9 +1039,8 @@ function extractPublisherImage(html, pageUrl) {
   return "";
 }
 async function enrichPublisherImages(items, source) {
-  if (!["tz-football", "uk-football"].includes(source.id)) return items;
-  // Publisher pages often expose the article photo in OG/Twitter metadata,
-  // even when the RSS item has only a generic thumbnail or no image.
+  // Check publisher metadata for every feed, not just football: BBC/DW and
+  // Google News items can omit the article photo from their RSS payload.
   const targets = items.slice(0, 8);
   await Promise.allSettled(targets.map(async item => {
     try {
@@ -1215,7 +1220,7 @@ app.get("/news", async (req, res) => {
   const cards = items.map(item => {
     const published = new Date(item.createdAt).toISOString();
     let source = ""; try { if (new URL(item.sourceUrl).protocol === "https:") source = item.sourceUrl; } catch {}
-    const image = /^https:\/\//i.test(item.imageUrl || "") ? '<img class="news-image" src="' + escapeHtml(item.imageUrl) + '" alt="' + escapeHtml(item.title) + '" loading="lazy" referrerpolicy="no-referrer">' : "";
+    const image = /^https:\/\//i.test(item.imageUrl || "") ? '<img class="news-image" src="' + escapeHtml(item.imageUrl) + '" alt="' + escapeHtml(item.title) + '" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest(\'article\')?.remove()">' : "";
     const video = /^https:\/\//i.test(item.videoUrl || "") && /\.(mp4|webm|mov)(\?|$)/i.test(item.videoUrl) ? '<video class="news-video" controls preload="metadata" src="' + escapeHtml(item.videoUrl) + '"></video>' : "";
     return '<article>' + image + '<h2>' + escapeHtml(item.title) + '</h2><p>' + escapeHtml(item.body) + '</p>' + video + '<p><small>' + escapeHtml(item.sourceName || "HI5TZ Radio") + ' · <time datetime="' + published + '">' + published.slice(0,10) + '</time></small></p>' +
       (source ? '<p><a href="' + escapeHtml(source) + '" rel="nofollow noopener noreferrer">Read the full report at the original publisher</a></p>' : '') + '</article>';

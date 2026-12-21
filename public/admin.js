@@ -228,7 +228,7 @@ function renderSeoSuggestions(){
   box.querySelectorAll("[data-seo-suggest]").forEach(button=>button.onclick=()=>addSeoKeyword(button.dataset.seoSuggest));
 }
 function addSeoKeyword(value){
-  const word=String(value||"").trim().replace(/\\s+/g," ").slice(0,80);
+  const word=String(value||"").trim().replace(/\s+/g," ").slice(0,80);
   if(word && !seoKeywords.some(item=>item.toLowerCase()===word.toLowerCase()) && seoKeywords.length<100)seoKeywords.push(word);
   renderSeoKeywords();renderSeoSuggestions();
 }

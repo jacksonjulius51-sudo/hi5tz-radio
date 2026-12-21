@@ -12,7 +12,7 @@ const REDIS_HOST=process.env.REDIS_HOST||"",REDIS_PORT=Number(process.env.REDIS_
 let leader=false,leaseBusy=false,radioJamboFailedKey="",activeRadioJamboKey="";
 const ready=()=>!!(process.env.S3_ENDPOINT&&process.env.S3_BUCKET&&process.env.AWS_ACCESS_KEY_ID&&process.env.AWS_SECRET_ACCESS_KEY);
 const s3=new S3Client({region:process.env.S3_REGION||"auto",endpoint:process.env.S3_ENDPOINT,credentials:ready()?{accessKeyId:process.env.AWS_ACCESS_KEY_ID,secretAccessKey:process.env.AWS_SECRET_ACCESS_KEY}:undefined});
-let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="",playlistRefreshAt=0,autoDjPreparing=false,playlistPreparing=false,handledPriorityRequestId='',refreshing=false;
+let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="",playlistRefreshAt=0,autoDjPreparing=false,playlistPreparing=false,handledPriorityRequestId='',refreshing=false,warmTrackPromise=null;
 const playlist="/tmp/hi5tz-autodj-playlist.txt",normalizedDir="/tmp/hi5tz-autodj-normalized",target=()=>"icecast://source:"+encodeURIComponent(PASSWORD)+"@"+HOST+":"+ICECAST_PORT+MOUNT;
 const log=(...x)=>console.log(new Date().toISOString(),...x),auth=req=>!!TOKEN&&req.headers.authorization==="Bearer "+TOKEN;
 function redisCommand(parts){return new Promise((resolve,reject)=>{if(!REDIS_HOST)return reject(new Error("REDIS_HOST is not configured"));const socket=net.createConnection({host:REDIS_HOST,port:REDIS_PORT});let data="",done=false;const finish=(err,value)=>{if(done)return;done=true;socket.destroy();err?reject(err):resolve(value);};const args=parts.map(v=>String(v));const payload="*"+args.length+"\r\n"+args.map(v=>"$"+Buffer.byteLength(v)+"\r\n"+v+"\r\n").join("");socket.setTimeout(2500,()=>finish(new Error("Redis command timed out")));socket.once("error",e=>finish(e));socket.once("connect",()=>socket.write(payload));socket.on("data",chunk=>{data+=chunk.toString();const end=data.indexOf("\r\n");if(end<0)return;const line=data.slice(0,end);if(line.startsWith("+"))finish(null,line.slice(1));else if(line.startsWith("-"))finish(new Error("Redis: "+line.slice(1)));else if(line.startsWith(":"))finish(null,Number(line.slice(1)));else if(line.startsWith("$")){const n=Number(line.slice(1));if(n===-1)finish(null,null);else if(data.length>=end+2+n+2)finish(null,data.slice(end+2,end+2+n));}});});}
@@ -54,6 +54,19 @@ async function normalizeTrack(track){
   fs.renameSync(temp,output);return output;
  }catch(error){try{fs.unlinkSync(temp);}catch{}throw error;}
 }
+function warmAutoDjFirstTrack(){
+ if(warmTrackPromise||!ACTIVE||!config?.autoDj||!config.tracks?.length)return warmTrackPromise;
+ const tracks=config.tracks.slice();
+ warmTrackPromise=(async()=>{
+  for(const track of tracks){
+   if(!ACTIVE||!config?.autoDj) return null;
+   try{const file=await normalizeTrack(track);log("Auto DJ handover track preloaded during relay:",String(track.name||track.id));return file;}
+   catch(error){log("Auto DJ handover preload skipped:",String(track.name||track.id),error.message);}
+  }
+  log("Auto DJ handover preload found no playable track.");return null;
+ })().finally(()=>{warmTrackPromise=null;});
+ return warmTrackPromise;
+}
 function launchAutoDjPlaylist(){
  const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re","-stream_loop","-1","-f","concat","-safe","0","-i",playlist,"-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
  processOnAir=c;setMode("Auto DJ");c.stderr.on("data",b=>handleStreamError(c,"AutoDJ",b));
@@ -87,6 +100,7 @@ async function startAutoDj(){
  if(!ACTIVE||!leader||!PASSWORD||!config||!config.autoDj||!config.tracks?.length||Date.now()<holdUntil||slotKey||processOnAir||autoDjPreparing||playlistPreparing||(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId))return;
  autoDjPreparing=true;
  try{
+  if(warmTrackPromise) await warmTrackPromise;
   const ids=config.tracks.map(t=>t.id).join("|");
   if(ids!==lastIds||!fs.existsSync(playlist)||Date.now()>playlistRefreshAt){
    log("Preparing Auto DJ audio in background:",config.tracks.length,"tracks");
@@ -138,12 +152,12 @@ function startDw(slot,sk){
  if(processOnAir&&mode==="Auto DJ")stopMain("DW schedule handover");
  if(processOnAir)return;
  slotKey=sk;const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-reconnect","1","-reconnect_streamed","1","-reconnect_delay_max","5","-i",config.dwStreamUrl,"-vn","-af","highpass=f=35,lowpass=f=16000,afftdn=nf=-35:tn=1,loudnorm=I=-18:TP=-2:LRA=11","-c:a","libmp3lame","-b:a","128k","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
- processOnAir=c;setMode("Scheduled DW relay");startRecorder(config.dwStreamUrl,slot,sk);
+ processOnAir=c;setMode("Scheduled DW relay");warmAutoDjFirstTrack();startRecorder(config.dwStreamUrl,slot,sk);
  c.stderr.on("data",b=>handleStreamError(c,"DW relay",b));
- c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;slotKey=null;stopRecording("Relay ended");setMode("Standby");setTimeout(reconcile,1500);});
- c.on("error",e=>{log("DW relay error:",e.message);if(processOnAir===c)processOnAir=null;slotKey=null;stopRecording("Relay error");setMode("Standby");setTimeout(reconcile,3000);});
+ c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;slotKey=null;stopRecording("Relay ended");setMode("Standby");setTimeout(reconcile,0);});
+ c.on("error",e=>{log("DW relay error:",e.message);if(processOnAir===c)processOnAir=null;slotKey=null;stopRecording("Relay error");setMode("Standby");setTimeout(reconcile,0);});
  const p=tz(),elapsed=Number(p.hour)*60+Number(p.minute)-slot.hour*60-slot.minute;
- setTimeout(()=>{if(slotKey===sk){slotKey=null;stopMain("DW slot complete");stopRecording("DW slot complete");setMode("Standby");setTimeout(reconcile,1500);}},Math.max(1000,(slot.durationMinutes-elapsed)*60000-Number(p.second)*1000));
+ setTimeout(()=>{if(slotKey===sk){slotKey=null;stopMain("DW slot complete");stopRecording("DW slot complete");setMode("Standby");setTimeout(reconcile,0);}},Math.max(1000,(slot.durationMinutes-elapsed)*60000-Number(p.second)*1000));
 }
 async function playPriorityTrack(){
  const requestId=String(config?.priorityRequestId||"");
@@ -158,7 +172,7 @@ async function playPriorityTrack(){
   const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re","-i",file,"-vn","-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
   processOnAir=c;handledPriorityRequestId=requestId;setMode("Admin track broadcast");
   c.stderr.on("data",b=>handleStreamError(c,"Admin track",b));
-  c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;setMode("Standby");setTimeout(reconcile,1200);});
+  c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;setMode("Standby");setTimeout(reconcile,0);});
   c.on("error",e=>{log("Admin track broadcast error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,2500);});
  }catch(e){log("Admin track broadcast failed; request will be retried:",e.message);setTimeout(reconcile,5000);}
  finally{autoDjPreparing=false;}
@@ -178,21 +192,21 @@ async function completeRadioJamboSchedule(){
   if(!r.ok)throw Error("HTTP "+r.status);
   log("Radio Jambo schedule ended; Auto DJ enabled automatically without admin action.");
  }catch(err){log("Radio Jambo ended; using in-memory Auto DJ fallback while settings sync retries:",err.message);}
- slotKey=null;stopMain("Radio Jambo programme ended");setMode("Standby");setTimeout(reconcile,500);
+ slotKey=null;stopMain("Radio Jambo programme ended");setMode("Standby");setTimeout(reconcile,0);
 }
 function startRadioJambo(slot){
  if(!ACTIVE||!leader||!PASSWORD||!slot||slotKey||processOnAir||Date.now()<holdUntil)return;
  const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-reconnect","1","-reconnect_streamed","1","-reconnect_delay_max","5","-i",slot.url,"-vn","-c:a","libmp3lame","-b:a","128k","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
- slotKey=slot.key;activeRadioJamboKey=slot.key;processOnAir=c;setMode("Scheduled Radio Jambo relay");
+ slotKey=slot.key;activeRadioJamboKey=slot.key;processOnAir=c;setMode("Scheduled Radio Jambo relay");warmAutoDjFirstTrack();
  c.stderr.on("data",b=>handleStreamError(c,"Radio Jambo relay",b));
- c.on("exit",(code)=>{if(processOnAir!==c)return;processOnAir=null;radioJamboFailedKey=slot.key;slotKey=null;setMode("Standby");log("Radio Jambo relay ended unexpectedly; Auto DJ fallback enabled for this schedule window.",code);setTimeout(reconcile,1200);});
+ c.on("exit",(code)=>{if(processOnAir!==c)return;processOnAir=null;radioJamboFailedKey=slot.key;slotKey=null;setMode("Standby");log("Radio Jambo relay ended unexpectedly; Auto DJ fallback enabled for this schedule window.",code);setTimeout(reconcile,0);});
  c.on("error",err=>{if(processOnAir!==c)return;processOnAir=null;radioJamboFailedKey=slot.key;slotKey=null;log("Radio Jambo relay error:",err.message);setMode("Standby");setTimeout(reconcile,1200);});
  setTimeout(()=>{if(slotKey===slot.key&&processOnAir===c){completeRadioJamboSchedule();}},Math.max(1000,(slot.remaining)*60000-(Number(tz().second)*1000)));
 }
 function startManualShow(show){
  if(!ACTIVE||!leader||!PASSWORD||!show?.streamUrl||!/^https:\/\//i.test(show.streamUrl)||processOnAir||Date.now()<holdUntil)return;
  const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-reconnect","1","-reconnect_streamed","1","-reconnect_delay_max","5","-i",show.streamUrl,"-vn","-c:a","libmp3lame","-b:a","128k","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
- processOnAir=c;slotKey=null;setMode("Manual show: "+String(show.label||"Other show").slice(0,80));
+ processOnAir=c;slotKey=null;setMode("Manual show: "+String(show.label||"Other show").slice(0,80));warmAutoDjFirstTrack();
  c.stderr.on("data",b=>handleStreamError(c,"Manual show",b));
  c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;setMode("Standby");setTimeout(reconcile,2500);});
  c.on("error",err=>{log("Manual show relay error:",err.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,4000);});

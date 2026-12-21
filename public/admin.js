@@ -204,3 +204,60 @@ if(backupLink) backupLink.addEventListener("click",async event=>{
     note.textContent="Backup downloaded. Store it securely; audio and image files are not included.";
   }catch(error){note.textContent=error.message;}
 });
+
+;
+
+// SEO & Google Search keyword manager.
+const seoSuggestions = [
+  "live radio Tanzania","online radio Tanzania","radio ya Tanzania","radio za Tanzania",
+  "habari za Kiswahili","muziki wa Tanzania","Bongo Flava","gospel music Tanzania",
+  "East African music","Swahili music radio","listen to radio online","HI5TZ Radio live",
+  "Tanzanian music online","radio ya moja kwa moja","Kiswahili radio online"
+];
+let seoKeywords = [];
+function renderSeoKeywords(){
+  const box=$("#seo-keyword-list");
+  if(!box)return;
+  box.innerHTML=seoKeywords.map((word,index)=>'<div class="track-row"><span>'+esc(word)+'</span><button type="button" data-seo-remove="'+index+'">Remove</button></div>').join("")||'<p class="hint">No keywords added yet.</p>';
+  box.querySelectorAll("[data-seo-remove]").forEach(button=>button.onclick=()=>{seoKeywords.splice(Number(button.dataset.seoRemove),1);renderSeoKeywords();});
+}
+function renderSeoSuggestions(){
+  const box=$("#seo-suggestions");
+  if(!box)return;
+  box.innerHTML=seoSuggestions.map(word=>'<div class="track-row"><span>'+esc(word)+'</span><button type="button" data-seo-suggest="'+esc(word)+'" '+(seoKeywords.includes(word)?'disabled':'')+'>ADD</button></div>').join("");
+  box.querySelectorAll("[data-seo-suggest]").forEach(button=>button.onclick=()=>addSeoKeyword(button.dataset.seoSuggest));
+}
+function addSeoKeyword(value){
+  const word=String(value||"").trim().replace(/\\s+/g," ").slice(0,80);
+  if(word && !seoKeywords.some(item=>item.toLowerCase()===word.toLowerCase()) && seoKeywords.length<100)seoKeywords.push(word);
+  renderSeoKeywords();renderSeoSuggestions();
+}
+async function refreshSeoManager(){
+  if($("#studio").hidden)return;
+  try{
+    const seo=await api("/api/admin/seo");
+    $("#seo-title").value=seo.title||"";
+    $("#seo-description").value=seo.description||"";
+    seoKeywords=Array.isArray(seo.keywords)?seo.keywords:[];
+    renderSeoKeywords();renderSeoSuggestions();
+    $("#seo-message").textContent="Loaded "+seoKeywords.length+" saved keywords.";
+  }catch(error){$("#seo-message").textContent=error.message;}
+}
+const seoAddButton=$("#seo-add-keyword");
+if(seoAddButton)seoAddButton.onclick=()=>{addSeoKeyword($("#seo-keyword-input").value);$("#seo-keyword-input").value="";};
+const seoInput=$("#seo-keyword-input");
+if(seoInput)seoInput.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();seoAddButton.click();}});
+const seoForm=$("#seo-form");
+if(seoForm)seoForm.onsubmit=async event=>{
+  event.preventDefault();
+  const message=$("#seo-message");
+  try{
+    message.textContent="Saving SEO settings…";
+    const result=await api("/api/admin/seo",{method:"PUT",body:JSON.stringify({title:$("#seo-title").value,description:$("#seo-description").value,keywords:seoKeywords})});
+    message.textContent=result.message+" "+result.seo.keywords.length+" keywords saved.";
+    renderSeoKeywords();renderSeoSuggestions();
+  }catch(error){message.textContent=error.message;}
+};
+const refreshSeoOriginal=refresh;
+refresh=async function(){await refreshSeoOriginal();if(!$("#studio").hidden)await refreshSeoManager();};
+refresh().catch(error=>console.error("SEO manager:",error));

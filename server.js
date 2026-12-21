@@ -701,6 +701,11 @@ function stopDwBroadcast(reason = "DW Kiswahili slot ended") {
 const DW_RECORDINGS_FILE = path.join(__dirname, "storage", "dw-recordings.json");
 if (!fs.existsSync(DW_RECORDINGS_FILE)) fs.writeFileSync(DW_RECORDINGS_FILE, JSON.stringify({ recordings: [] }));
 const readDwRecordings = () => readJson(DW_RECORDINGS_FILE).recordings || [];
+const MUSIC_RECORDINGS_FILE = path.join(__dirname, "storage", "music-recordings.json");
+if (!fs.existsSync(MUSIC_RECORDINGS_FILE)) fs.writeFileSync(MUSIC_RECORDINGS_FILE, JSON.stringify({ recordings: [] }));
+const readMusicRecordings = () => readJson(MUSIC_RECORDINGS_FILE).recordings || [];
+const requireFullAdmin = (req, res, next) => req.session?.admin ? next() : res.status(401).json({ error: "Station administrator login required." });
+
 function startDwRecording(sourceUrl, slot, slotKey) {
   if (!s3Ready() || dwRecordingProcess) {
     console.log("DW recording unavailable: cloud object storage is not configured or a recording is already active.");
@@ -1243,6 +1248,35 @@ app.get("/news", async (req, res) => {
 
 app.get("/api/shows", (req, res) => res.json(readJson(SHOWS_FILE)));
 app.get("/api/settings", (req, res) => res.json({ autoDj: !!readJson(SETTINGS_FILE).autoDj, liveStreamConfigured: !!process.env.ICECAST_SOURCE_PASSWORD }));
+app.get("/api/admin/music-recordings", requireFullAdmin, async (req,res) => {
+  const recordings=await Promise.all(readMusicRecordings().map(async item=>({
+    id:item.id,name:item.name,size:item.size,recordedAt:item.recordedAt,
+    playUrl:await getSignedUrl(s3,new GetObjectCommand({Bucket:process.env.S3_BUCKET,Key:item.storageKey}),{expiresIn:300})
+  })));
+  res.set("Cache-Control","no-store").json({recordingActive:!!externalBroadcastState.musicRecordingActive,storageReady:s3Ready(),recordings});
+});
+app.post("/api/admin/music-recordings/:id/broadcast", requireFullAdmin, (req,res) => {
+  const item=readMusicRecordings().find(row=>row.id===req.params.id);
+  if(!item)return res.status(404).json({error:"Saved music recording not found."});
+  const tracks=readTracks();
+  const trackId="music-rec-"+item.id;
+  let track=tracks.find(row=>row.id===trackId);
+  if(!track){track={id:trackId,musicRecordingId:item.id,name:item.name,filename:item.id+".mp3",storageKey:item.storageKey,size:item.size,url:"/music/"+encodeURIComponent(trackId),onAir:true};tracks.push(track);}
+  else track.onAir=true;
+  saveTracks(tracks);
+  const settings=readJson(SETTINGS_FILE);
+  settings.autoDj=true;settings.priorityTrackId=track.id;settings.priorityRequestId=crypto.randomUUID();
+  writeJson(SETTINGS_FILE,settings);
+  res.json({ok:true,message:item.name+" queued to play once. Auto DJ will resume afterwards."});
+});
+app.delete("/api/admin/music-recordings/:id", requireFullAdmin, async (req,res) => {
+  const rows=readMusicRecordings(),item=rows.find(row=>row.id===req.params.id);
+  if(!item)return res.status(404).json({error:"Saved music recording not found."});
+  await s3.send(new DeleteObjectCommand({Bucket:process.env.S3_BUCKET,Key:item.storageKey}));
+  writeJson(MUSIC_RECORDINGS_FILE,{recordings:rows.filter(row=>row.id!==item.id)});
+  const tracks=readTracks().filter(row=>row.musicRecordingId!==item.id);saveTracks(tracks);
+  res.json({ok:true});
+});
 app.get("/api/admin/dw-recordings", requireAdmin, async (req, res) => {
   const rows = readDwRecordings().filter(item => Date.parse(item.expiresAt) > Date.now());
   const recordings = await Promise.all(rows.map(async item => ({
@@ -1683,6 +1717,26 @@ app.get("/internal/broadcast/config", async (req,res) => {
     res.set("Cache-Control","no-store").json({autoDj:!!settings.autoDj,priorityTrackId:settings.priorityTrackId||"",priorityRequestId:settings.priorityRequestId||"",dwEnabled:settings.dwKiswahiliScheduleEnabled!==false,dwStreamUrl:settings.dwKiswahiliStreamUrl||process.env.DW_KISWAHILI_STREAM_URL||"",manualBroadcast:settings.manualBroadcast||null,slots:DW_NEWS_SLOTS,tracks});
   } catch(e) { res.status(503).json({error:"Broadcast configuration unavailable"}); }
 });
+app.post("/internal/broadcast/music-recordings", (req,res) => {
+  if (!process.env.BROADCAST_ENGINE_TOKEN || req.get("authorization") !== "Bearer " + process.env.BROADCAST_ENGINE_TOKEN) return res.status(401).json({error:"Unauthorized"});
+  const item=req.body||{};
+  if (!/^[a-f0-9-]{20,40}$/i.test(String(item.id||"")) || !String(item.storageKey||"").startsWith("music-recordings/") || !Number.isFinite(Number(item.size)) || Number(item.size)<4096) return res.status(400).json({error:"Invalid music recording metadata"});
+  const rows=readMusicRecordings();
+  if (!rows.some(x=>x.id===item.id)) { rows.unshift({id:item.id,name:String(item.name||"HI5TZ Music").slice(0,140),storageKey:item.storageKey,size:Number(item.size),recordedAt:new Date().toISOString(),status:"ready"}); writeJson(MUSIC_RECORDINGS_FILE,{recordings:rows.slice(0,1000)}); }
+  res.json({ok:true});
+});
+app.post("/internal/broadcast/music-recording-finished", (req,res) => {
+  if (!process.env.BROADCAST_ENGINE_TOKEN || req.get("authorization") !== "Bearer " + process.env.BROADCAST_ENGINE_TOKEN) return res.status(401).json({error:"Unauthorized"});
+  const requestId=String(req.body?.requestId||"");
+  const settings=readJson(SETTINGS_FILE), tracks=readTracks();
+  const track=tracks.find(t=>t.musicRecordingId && t.id===settings.priorityTrackId);
+  if(track && settings.priorityRequestId===requestId){
+    saveTracks(tracks.filter(t=>t.id!==track.id));
+    settings.priorityTrackId=""; settings.priorityRequestId="";
+    writeJson(SETTINGS_FILE,settings);
+  }
+  res.json({ok:true});
+});
 app.post("/internal/broadcast/recordings", (req,res) => {
   if (!process.env.BROADCAST_ENGINE_TOKEN || req.get("authorization") !== "Bearer " + process.env.BROADCAST_ENGINE_TOKEN) return res.status(401).json({error:"Unauthorized"});
   const item=req.body||{};
@@ -1715,7 +1769,7 @@ app.post("/internal/broadcast/status", (req,res) => {
     const history=readJson(RADIO_JAMBO_HISTORY_FILE),session=history.sessions.find(x=>!x.endedAt);
     if(session){session.endedAt=new Date().toISOString();session.durationSeconds=Math.max(0,Math.round((Date.parse(session.endedAt)-Date.parse(session.startedAt))/1000));session.endReason=String(b.endReason||"Broadcast ended").slice(0,120);writeJson(RADIO_JAMBO_HISTORY_FILE,history);}
   }
-  externalBroadcastState={mode:nextMode,autoDjRunning:!!b.autoDjRunning,dwRelayOnAir:!!b.dwRelayOnAir,recordingActive:!!b.recordingActive,priorityRequestId:String(b.priorityRequestId||"")};
+  externalBroadcastState={mode:nextMode,autoDjRunning:!!b.autoDjRunning,dwRelayOnAir:!!b.dwRelayOnAir,recordingActive:!!b.recordingActive,musicRecordingActive:!!b.musicRecordingActive,priorityRequestId:String(b.priorityRequestId||"")};
   res.json({ok:true});
 });
 async function holdBroadcastEngine() {

@@ -1040,7 +1040,7 @@ function extractPublisherImage(html, pageUrl) {
 async function enrichPublisherImages(items, source) {
   // Check publisher metadata for every feed, not just football: BBC/DW and
   // Google News items can omit the article photo from their RSS payload.
-  const targets = items.slice(0, 8);
+  const targets = items.slice(0, 4);
   await Promise.allSettled(targets.map(async item => {
     try {
       const page = await fetchText(item.sourceUrl);

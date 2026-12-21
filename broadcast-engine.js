@@ -59,6 +59,7 @@ async function startAutoDj(){
    log("Preparing Auto DJ audio:",config.tracks.length,"tracks");
    const normalized=[];
    for(let i=0;i<config.tracks.length;i++){
+    if(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId){log("Admin broadcast requested; interrupting Auto DJ preparation.");setTimeout(reconcile,0);return;}
     const batch=config.tracks.slice(i,i+1);
     log("Auto DJ preparing track:",i+1,"of",config.tracks.length);
     for(const track of batch){
@@ -66,7 +67,8 @@ async function startAutoDj(){
      catch(error){log("AutoDJ track skipped:",String(track.name||track.id),error.message);}
     }
    }
-   if(!normalized.length)throw Error("No playable tracks could be prepared; check the uploaded audio files and storage links.");
+   if(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId){log("Admin broadcast has priority; Auto DJ playlist preparation paused.");setTimeout(reconcile,0);return;}
+  if(!normalized.length)throw Error("No playable tracks could be prepared; check the uploaded audio files and storage links.");
    fs.writeFileSync(playlist,normalized.map(file=>"file '"+file.replace(/\\/g,"/").replace(/'/g,"'\\''")+"'").join("\n")+"\n");
    lastIds=ids;playlistRefreshAt=Date.now()+45*60*1000;
    log("Auto DJ playlist ready:",normalized.length,"playable tracks");

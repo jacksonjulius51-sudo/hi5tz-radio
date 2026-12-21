@@ -207,14 +207,14 @@ app.use((req, res, next) => {
     const seo = readSeo();
     let html = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
     const escAttr = value => String(value || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
-    html = html.replace(/<title>[^<]*<\\/title>/i, "<title>" + escAttr(seo.title) + "</title>");
+    html = html.replace(/<title>[^<]*<\/title>/i, "<title>" + escAttr(seo.title) + "</title>");
     html = html.replace(/<meta name="description" content="[^"]*">/i, '<meta name="description" content="' + escAttr(seo.description) + '">');
     html = html.replace(/<meta name="keywords" content="[^"]*">/i, '<meta name="keywords" content="' + escAttr(seo.keywords.join(", ")) + '">');
     res.type("html").send(html);
   } catch (error) { console.error("SEO rendering:", error.message); next(); }
 });
 app.get("/sitemap.xml", (req, res) => {
-  const base = (process.env.PUBLIC_SITE_URL || "https://hi5tz-radio-website-production.up.railway.app").replace(/\\/$/, "");
+  const base = (process.env.PUBLIC_SITE_URL || "https://hi5tz-radio-website-production.up.railway.app").replace(/\/$/, "");
   const urls = ["/", "/#listen", "/#news", "/#shows"].map(route => "<url><loc>" + base + route + "</loc><changefreq>daily</changefreq><priority>" + (route === "/" ? "1.0" : "0.6") + "</priority></url>").join("");
   res.type("application/xml").send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + "</urlset>");
 });
@@ -332,7 +332,7 @@ app.put("/api/admin/seo", requireAdmin, (req, res) => {
   const title = String(req.body.title || "").trim().slice(0, 120);
   const description = String(req.body.description || "").trim().slice(0, 300);
   const keywords = [...new Set((Array.isArray(req.body.keywords) ? req.body.keywords : [])
-    .map(value => String(value).trim().replace(/\\s+/g, " ").slice(0, 80))
+    .map(value => String(value).trim().replace(/\s+/g, " ").slice(0, 80))
     .filter(value => value.length >= 2))].slice(0, 100);
   if (!title || !description || !keywords.length) return res.status(400).json({ error: "Enter an SEO title, description and at least one keyword." });
   writeJson(SEO_FILE, { title, description, keywords, updatedAt: new Date().toISOString() });

@@ -20,7 +20,7 @@ async function postStatus(){if(!CONFIG_URL||!TOKEN)return;const body={mode,autoD
 function setMode(v){if(mode!==v){mode=v;log("Mode:",v);}postStatus();}
 function stopMain(reason){if(!processOnAir)return;const c=processOnAir;processOnAir=null;log("Stopping",mode,reason);c.kill("SIGTERM");}
 function stopRecording(reason){if(!recording)return;const c=recording;recording=null;log("Stop recorder:",reason);c.kill("SIGTERM");}
-function handleStreamError(child,label,chunk){const message=String(chunk).trim();log(label+":",message.slice(0,300));if(/broken pipe|connection refused|connection reset|i\/o error|error writing header|server returned 5\\d\\d/i.test(message)&&processOnAir===child){processOnAir=null;child.kill("SIGTERM");slotKey=null;setMode("Standby");stopRecording("Broadcast output connection lost");log(label+" output lost; restarting broadcast automatically.");setTimeout(reconcile,1500);}}
+function handleStreamError(child,label,chunk){const message=String(chunk).trim();log(label+":",message.slice(0,300));if(/broken pipe|connection refused|connection reset|i\/o error|error writing header|http error 403|403 forbidden|access denied|server returned 5\d\d/i.test(message)&&processOnAir===child){processOnAir=null;child.kill("SIGTERM");slotKey=null;setMode("Standby");stopRecording("Broadcast output connection lost");log(label+" output lost; restarting broadcast automatically.");setTimeout(reconcile,1500);}}
 async function getConfig(){const r=await fetch(CONFIG_URL,{headers:{authorization:"Bearer "+TOKEN,"cache-control":"no-cache"},signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error("Config HTTP "+r.status);config=await r.json();const base=new URL(CONFIG_URL).origin;config.tracks=(config.tracks||[]).map(track=>({...track,url:track.url?new URL(track.url,base).href:""}));}
 function runFfmpeg(args){
  return new Promise((resolve,reject)=>{
@@ -77,7 +77,7 @@ async function prepareRemainingTracks(tracks,normalized,ids){
    setTimeout(()=>{if(!processOnAir&&config?.autoDj&&config.tracks.map(t=>t.id).join("|")===ids)startAutoDj();},300);
   }
  }catch(error){log("Background Auto DJ preparation failed:",error.message);}
- finally{playlistPreparing=false;if(config?.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId)setTimeout(reconcile,0);}
+ finally{playlistPreparing=false;if(!processOnAir&&(config?.autoDj||(config?.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId))){log("Playlist preparation finished while broadcast is idle; restarting the on-air scheduler.");setTimeout(reconcile,1500);}}
 }
 async function startAutoDj(){
  if(!ACTIVE||!PASSWORD||!config||!config.autoDj||!config.tracks?.length||Date.now()<holdUntil||slotKey||processOnAir||autoDjPreparing||playlistPreparing||(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId))return;

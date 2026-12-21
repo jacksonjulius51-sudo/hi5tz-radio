@@ -202,6 +202,7 @@ async function tuneIntoRadio() {
   }
   stopStationIdLoop();
   listenerWantsPlayback = true;
+  manualResumeRequired = false;
   try {
     // Call play() directly inside the listener's click gesture before running
     // speech synthesis or any other asynchronous browser API.
@@ -245,8 +246,9 @@ audio.addEventListener("pause", () => {
 });
 let reconnectAttempts = 0;
 let reconnectTimer = null;
+let manualResumeRequired = false;
 function reconnectLiveStream() {
-  if (!usingLiveStream || !audio.src || reconnectTimer || !listenerWantsPlayback) return;
+  if (!usingLiveStream || !audio.src || reconnectTimer || !listenerWantsPlayback || manualResumeRequired) return;
   const delay = reconnectAttempts === 0 ? 300 : Math.min(30000, 1000 * (2 ** Math.min(reconnectAttempts, 5)));
   reconnectAttempts = Math.min(reconnectAttempts + 1, 10);
   playerNote.textContent = "Live connection interrupted. Reconnecting to the station…";
@@ -260,8 +262,14 @@ function reconnectLiveStream() {
     if (!shouldResume) return;
     audio.play().then(() => {
       reconnectAttempts = 0;
+      manualResumeRequired = false;
       playerNote.textContent = "Reconnected to HI5TZ Radio. Playback continues.";
-    }).catch(() => {
+    }).catch((error) => {
+      if (error && error.name === "NotAllowedError") {
+        manualResumeRequired = true;
+        playerNote.textContent = "Your browser requires one tap to resume audio. Tap Play Radio; the station itself is still running.";
+        return;
+      }
       if (listenerWantsPlayback) reconnectLiveStream();
       else playerNote.textContent = "Connection is unavailable. Tap Play Radio to resume.";
     });

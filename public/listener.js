@@ -206,36 +206,29 @@ async function tuneIntoRadio() {
     return;
   }
   stopStationIdLoop();
-  startStationIdLoop();
   listenerWantsPlayback = true;
   try {
+    // Call play() directly inside the listener's click gesture before running
+    // speech synthesis or any other asynchronous browser API.
     await audio.play();
+    startStationIdLoop();
     trackSub.textContent = "Live broadcast — playing now";
     playerNote.textContent = "You are listening to HI5TZ Radio live.";
   } catch (error) {
     stopStationIdLoop();
     trackSub.textContent = "Live broadcast — ready to play";
-    playerNote.textContent = "Your browser blocked playback. Tap Listen again to start the radio.";
+    if (error && error.name === "NotAllowedError") {
+      playerNote.textContent = "Browser autoplay protection is active. Tap the Play button once, and allow sound for this site.";
+    } else if (error && error.name === "NotSupportedError") {
+      playerNote.textContent = "The radio stream format is not supported by this browser. Try Chrome or open the direct stream link.";
+    } else {
+      playerNote.textContent = "Radio connection failed (" + (error?.name || "playback error") + "). Check your connection and tap Play Radio again.";
+    }
   }
 }
 if (tuneInLink) tuneInLink.addEventListener("click", () => { tuneIntoRadio(); });
-// A first listener interaction anywhere on the page can satisfy browser autoplay policy.
-let firstGestureHandled = false;
-async function startAfterFirstGesture() {
-  if (firstGestureHandled || !usingLiveStream || !audio.paused) return;
-  firstGestureHandled = true;
-  listenerWantsPlayback = true;
-  try {
-    await audio.play();
-    trackSub.textContent = "Live broadcast — playing now";
-    playerNote.textContent = "You are listening to HI5TZ Radio live.";
-  } catch (error) {
-    firstGestureHandled = false;
-    playerNote.textContent = "Playback is still unavailable. Press Play Radio to try again.";
-  }
-}
-document.addEventListener("pointerdown", startAfterFirstGesture, { once: true, passive: true });
-document.addEventListener("keydown", startAfterFirstGesture, { once: true });
+// Playback starts only from the explicit Play Radio or Tune In control,
+// avoiding duplicate play() calls that can race on mobile browsers.
 
 play.addEventListener("click", () => {
   if (!audio.paused) {

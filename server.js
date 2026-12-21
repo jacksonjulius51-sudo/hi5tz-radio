@@ -955,6 +955,7 @@ function normalizeExternalItem(raw, source, baseUrl) {
     catch { return ""; }
   };
   const imageUrl = safeMediaUrl(imageCandidate(raw.imageUrl || raw.image || raw.thumbnail || raw.enclosure?.image || raw.enclosure?.url || ""));
+  if (!imageUrl) return null;
   const videoCandidate = raw.videoUrl || raw.video || (raw.enclosure?.type && /^video\//i.test(raw.enclosure.type) ? raw.enclosure.url : "") || "";
   const videoUrl = safeMediaUrl(videoCandidate);
   return { id: source.id + ":" + Buffer.from(link).toString("base64url").slice(0,48), title:title.slice(0,220),
@@ -1177,11 +1178,11 @@ app.get("/api/news", async (req, res) => {
   const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
   const manual = readJson(NEWS_FILE).filter(item => {
     const published = Date.parse(item.createdAt || "");
-    return Number.isFinite(published) && published >= cutoff && published <= Date.now() + 60 * 60 * 1000;
+    return Number.isFinite(published) && published >= cutoff && published <= Date.now() + 60 * 60 * 1000 && (String(item.imageUrl || "").startsWith("/media/") || /^https:\/\//i.test(item.imageUrl || ""));
   });
   res.set("Cache-Control", "no-store");
   res.json([...manual, ...syndicatedNews]
-    .filter(item => Number.isFinite(Date.parse(item.createdAt || "")))
+    .filter(item => Number.isFinite(Date.parse(item.createdAt || "")) && (String(item.imageUrl || "").startsWith("/media/") || /^https:\/\//i.test(item.imageUrl || "")))
     .sort((a,b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
     .slice(0,100));
 });
@@ -1208,9 +1209,9 @@ app.get("/news", async (req, res) => {
   const cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
   const manual = readJson(NEWS_FILE).filter(item => {
     const time = Date.parse(item.createdAt || "");
-    return Number.isFinite(time) && time >= cutoff && time <= Date.now() + 60 * 60 * 1000;
+    return Number.isFinite(time) && time >= cutoff && time <= Date.now() + 60 * 60 * 1000 && (String(item.imageUrl || "").startsWith("/media/") || /^https:\/\//i.test(item.imageUrl || ""));
   });
-  const items = [...manual, ...syndicatedNews].sort((a,b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0,50);
+  const items = [...manual, ...syndicatedNews].filter(item => String(item.imageUrl || "").startsWith("/media/") || /^https:\/\//i.test(item.imageUrl || "")).sort((a,b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).slice(0,50);
   const cards = items.map(item => {
     const published = new Date(item.createdAt).toISOString();
     let source = ""; try { if (new URL(item.sourceUrl).protocol === "https:") source = item.sourceUrl; } catch {}

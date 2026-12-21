@@ -9,7 +9,7 @@ const HOST=process.env.ICECAST_HOST||"hi5tz-radio-icecast-stream.railway.interna
 const ICECAST_PORT=Number(process.env.ICECAST_PORT||8000),MOUNT=process.env.ICECAST_MOUNT||"/stream";
 const PASSWORD=process.env.ICECAST_SOURCE_PASSWORD||"",ACTIVE=process.env.BROADCAST_ENGINE_ACTIVE==="true";
 const REDIS_HOST=process.env.REDIS_HOST||"",REDIS_PORT=Number(process.env.REDIS_PORT||6379),LEASE_KEY="hi5tz:broadcast:leader",LEASE_OWNER=crypto.randomUUID();
-let leader=false,leaseBusy=false;
+let leader=false,leaseBusy=false,radioJamboFailedKey="",activeRadioJamboKey="";
 const ready=()=>!!(process.env.S3_ENDPOINT&&process.env.S3_BUCKET&&process.env.AWS_ACCESS_KEY_ID&&process.env.AWS_SECRET_ACCESS_KEY);
 const s3=new S3Client({region:process.env.S3_REGION||"auto",endpoint:process.env.S3_ENDPOINT,credentials:ready()?{accessKeyId:process.env.AWS_ACCESS_KEY_ID,secretAccessKey:process.env.AWS_SECRET_ACCESS_KEY}:undefined});
 let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="",playlistRefreshAt=0,autoDjPreparing=false,playlistPreparing=false,handledPriorityRequestId='',refreshing=false;
@@ -163,9 +163,28 @@ async function playPriorityTrack(){
  }catch(e){log("Admin track broadcast failed; request will be retried:",e.message);setTimeout(reconcile,5000);}
  finally{autoDjPreparing=false;}
 }
+function radioJamboSlot(){
+ if(process.env.RADIO_JAMBO_ENABLED!=="true")return null;
+ const url=String(process.env.RADIO_JAMBO_STREAM_URL||"").trim();
+ if(!/^https:\/\//i.test(url))return null;
+ const p=tz(),mins=Number(p.hour)*60+Number(p.minute),start=15*60+20,end=17*60;
+ if(mins<start||mins>=end)return null;
+ return {url,key:p.year+"-"+p.month+"-"+p.day+"-radio-jambo",elapsed:mins-start,remaining:end-mins};
+}
+function startRadioJambo(slot){
+ if(!ACTIVE||!leader||!PASSWORD||!slot||slotKey||processOnAir||Date.now()<holdUntil)return;
+ const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-reconnect","1","-reconnect_streamed","1","-reconnect_delay_max","5","-i",slot.url,"-vn","-c:a","libmp3lame","-b:a","128k","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
+ slotKey=slot.key;activeRadioJamboKey=slot.key;processOnAir=c;setMode("Scheduled Radio Jambo relay");
+ c.stderr.on("data",b=>handleStreamError(c,"Radio Jambo relay",b));
+ c.on("exit",(code)=>{if(processOnAir!==c)return;processOnAir=null;radioJamboFailedKey=slot.key;slotKey=null;setMode("Standby");log("Radio Jambo relay ended unexpectedly; Auto DJ fallback enabled for this schedule window.",code);setTimeout(reconcile,1200);});
+ c.on("error",err=>{if(processOnAir!==c)return;processOnAir=null;radioJamboFailedKey=slot.key;slotKey=null;log("Radio Jambo relay error:",err.message);setMode("Standby");setTimeout(reconcile,1200);});
+ setTimeout(()=>{if(slotKey===slot.key&&processOnAir===c){slotKey=null;stopMain("Radio Jambo schedule complete");setMode("Standby");setTimeout(reconcile,1000);}},Math.max(1000,(slot.remaining)*60000-(Number(tz().second)*1000)));
+}
 function reconcile(){
  if(!ACTIVE||!leader||!config||Date.now()<holdUntil)return;
  if(slotKey)return;
+ const jambo=radioJamboSlot();
+ if(jambo&&radioJamboFailedKey!==jambo.key){startRadioJambo(jambo);if(slotKey)return;}
  const slot=currentSlot();if(slot){const p=tz(),sk=p.year+"-"+p.month+"-"+p.day+"-"+slot.hour;if(config.dwStreamUrl){startDw(slot,sk);if(slotKey)return;}}
  if(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId){if(!processOnAir)playPriorityTrack();return;}
  if(!processOnAir&&config.autoDj)startAutoDj();else if(!processOnAir)setMode("Standby");

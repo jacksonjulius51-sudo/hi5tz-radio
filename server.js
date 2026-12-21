@@ -1193,11 +1193,25 @@ app.post("/api/admin/dw-recordings/:id/add-to-autodj", requireAdmin, (req, res) 
   }
   saveTracks(tracks);
   const settings = readJson(SETTINGS_FILE);
+  const sameTrackRequest = settings.priorityTrackId === track.id && !!settings.priorityRequestId;
+  const sameTrackPending = sameTrackRequest && externalBroadcastState.priorityRequestId !== settings.priorityRequestId;
+  const sameTrackOnAir = sameTrackRequest &&
+    externalBroadcastState.priorityRequestId === settings.priorityRequestId &&
+    externalBroadcastState.mode === "Admin track broadcast";
+  if (sameTrackPending || sameTrackOnAir) {
+    return res.json({
+      ok: true,
+      alreadyQueuedOrOnAir: true,
+      message: item.name + (sameTrackOnAir
+        ? " is already broadcasting. It will finish once; Auto DJ will resume automatically. It was not restarted."
+        : " is already queued for broadcast. Please wait; it will take over the music and then Auto DJ will resume.")
+    });
+  }
   settings.autoDj = true;
   settings.priorityTrackId = track.id;
   settings.priorityRequestId = crypto.randomUUID();
   writeJson(SETTINGS_FILE, settings);
-  res.json({ ok: true, message: item.name + " is being sent to air now. Current music will stop, the DW recording will play, then Auto DJ will resume automatically." });
+  res.json({ ok: true, message: item.name + " is being sent to air now. Current music will stop, the DW recording will play once, then Auto DJ will resume automatically." });
 });
 app.delete("/api/admin/dw-recordings/:id", requireAdmin, async (req, res) => {
   const rows = readDwRecordings();

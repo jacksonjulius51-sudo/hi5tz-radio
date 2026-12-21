@@ -159,18 +159,13 @@ async function load() {
       if (audio.getAttribute("src") !== status.liveStreamUrl) audio.src = status.liveStreamUrl;
       trackSub.textContent = "Live broadcast — connecting…";
       playerNote.textContent = "Connecting to HI5TZ Radio…";
-      // The audio element's autoplay attribute runs before the stream URL is known.
-      // Retry once the live URL is assigned; browsers may still require a listener gesture.
-      audio.autoplay = true;
+      // Do not autoplay: playback begins only after the listener explicitly taps Play Radio.
+      // Loading the live source does not start audio, and switching tabs will not restart it.
+      audio.autoplay = false;
       audio.load();
-      listenerWantsPlayback = true;
-      audio.play().then(() => {
-        trackSub.textContent = "Live broadcast — playing now";
-        playerNote.textContent = "HI5TZ Radio is playing live.";
-      }).catch(() => {
-        trackSub.textContent = "Live broadcast — ready to play";
-        playerNote.textContent = "Your browser requires one tap to start audio. Tap anywhere on this page or press Play Radio.";
-      });
+      listenerWantsPlayback = false;
+      trackSub.textContent = "Live broadcast — ready to play";
+      playerNote.textContent = "Tap Play Radio to start listening. Playback can continue while you use another tab.";
     } else {
       usingLiveStream = false;
       trackSub.textContent = autoDjEnabled ? "Live stream is not configured" : "Auto DJ is currently paused";
@@ -259,7 +254,7 @@ function reconnectLiveStream() {
     reconnectTimer = null;
     if (!usingLiveStream || !audio.src) return;
     const streamUrl = audio.src;
-    const shouldResume = listenerWantsPlayback || audio.autoplay;
+    const shouldResume = listenerWantsPlayback;
     audio.src = streamUrl;
     audio.load();
     if (!shouldResume) return;

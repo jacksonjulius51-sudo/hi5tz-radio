@@ -961,7 +961,6 @@ function normalizeExternalItem(raw, source, baseUrl) {
     catch { return ""; }
   };
   const imageUrl = safeMediaUrl(imageCandidate(raw.imageUrl || raw.image || raw.thumbnail || raw.enclosure?.image || raw.enclosure?.url || ""));
-  if (!imageUrl) return null;
   const videoCandidate = raw.videoUrl || raw.video || (raw.enclosure?.type && /^video\//i.test(raw.enclosure.type) ? raw.enclosure.url : "") || "";
   const videoUrl = safeMediaUrl(videoCandidate);
   return { id: source.id + ":" + Buffer.from(link).toString("base64url").slice(0,48), title:title.slice(0,220),

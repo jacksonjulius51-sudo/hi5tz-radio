@@ -5,7 +5,7 @@ const trackSub = document.querySelector("#track-sub");
 const playerNote = document.querySelector("#player-note");
 const volume = document.querySelector("#volume");
 const shareRadio = document.querySelector("#share-radio");
-let usingLiveStream = false, stationIdSpoken = false, autoDjEnabled = true;
+let usingLiveStream = false, stationIdSpoken = false, autoDjEnabled = true, listenerWantsPlayback = false;
 let mediaSessionReady = false;
 function updateMediaSession() {
   if (!("mediaSession" in navigator)) return;
@@ -30,11 +30,11 @@ function setupMediaSession() {
   mediaSessionReady = true;
   updateMediaSession();
   const actions = {
-    play: () => audio.play().catch(() => {
+    play: () => { listenerWantsPlayback = true; audio.play().catch(() => {
       playerNote.textContent = "Tap Play Radio on the page to resume listening.";
-    }),
-    pause: () => { if (!audio.paused) audio.pause(); },
-    stop: () => { audio.pause(); },
+    }); },
+    pause: () => { listenerWantsPlayback = false; if (!audio.paused) audio.pause(); },
+    stop: () => { listenerWantsPlayback = false; audio.pause(); },
     nexttrack: () => {},
     previoustrack: () => {}
   };
@@ -163,6 +163,7 @@ async function load() {
       // Retry once the live URL is assigned; browsers may still require a listener gesture.
       audio.autoplay = true;
       audio.load();
+      listenerWantsPlayback = true;
       audio.play().then(() => {
         trackSub.textContent = "Live broadcast — playing now";
         playerNote.textContent = "HI5TZ Radio is playing live.";
@@ -206,6 +207,7 @@ async function tuneIntoRadio() {
   }
   stopStationIdLoop();
   startStationIdLoop();
+  listenerWantsPlayback = true;
   try {
     await audio.play();
     trackSub.textContent = "Live broadcast — playing now";
@@ -222,6 +224,7 @@ let firstGestureHandled = false;
 async function startAfterFirstGesture() {
   if (firstGestureHandled || !usingLiveStream || !audio.paused) return;
   firstGestureHandled = true;
+  listenerWantsPlayback = true;
   try {
     await audio.play();
     trackSub.textContent = "Live broadcast — playing now";
@@ -236,6 +239,7 @@ document.addEventListener("keydown", startAfterFirstGesture, { once: true });
 
 play.addEventListener("click", () => {
   if (!audio.paused) {
+    listenerWantsPlayback = false;
     audio.pause();
     stopStationIdLoop();
     return;
@@ -254,22 +258,24 @@ audio.addEventListener("pause", () => {
 let reconnectAttempts = 0;
 let reconnectTimer = null;
 function reconnectLiveStream() {
-  if (!usingLiveStream || !audio.src || !audio.paused || reconnectAttempts >= 5) return;
-  clearTimeout(reconnectTimer);
-  const delay = Math.min(30000, 2000 * (2 ** reconnectAttempts));
+  if (!usingLiveStream || !audio.src || reconnectTimer || reconnectAttempts >= 8) return;
+  const delay = reconnectAttempts === 0 ? 300 : Math.min(8000, 500 * (2 ** reconnectAttempts));
   reconnectAttempts += 1;
-  playerNote.textContent = "Live connection interrupted. Reconnecting…";
+  playerNote.textContent = "Live connection interrupted. Reconnecting to the station…";
   reconnectTimer = setTimeout(() => {
-    if (!usingLiveStream || !audio.paused) return;
+    reconnectTimer = null;
+    if (!usingLiveStream || !audio.src) return;
     const streamUrl = audio.src;
+    const shouldResume = listenerWantsPlayback || audio.autoplay;
     audio.src = streamUrl;
     audio.load();
+    if (!shouldResume) return;
     audio.play().then(() => {
       reconnectAttempts = 0;
-      playerNote.textContent = "Reconnected to HI5TZ Radio.";
+      playerNote.textContent = "Reconnected to HI5TZ Radio. Playback continues.";
     }).catch(() => {
-      if (reconnectAttempts < 5) reconnectLiveStream();
-      else playerNote.textContent = "Connection is unavailable. Tap Play Radio to try again.";
+      if (reconnectAttempts < 8) reconnectLiveStream();
+      else playerNote.textContent = "Connection is unavailable. Tap Play Radio to resume.";
     });
   }, delay);
 }

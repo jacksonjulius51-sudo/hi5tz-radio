@@ -897,12 +897,8 @@ app.use("/media", express.static(MEDIA_DIR, { acceptRanges: true }));
 // External Kiswahili news feeds. The server discovers RSS/Atom links from each
 // publisher page and only stores headlines, short descriptions and source links.
 const NEWS_FEED_SOURCES = [
-  { id: "bbc", name: "BBC Swahili", page: "https://www.bbc.com/swahili", feedUrls: ["https://feeds.bbci.co.uk/swahili/rss.xml", "https://news.google.com/rss/search?q=site%3Abbc.com%2Fswahili+OR+site%3Abbc.co.uk%2Fswahili&hl=sw&gl=TZ&ceid=TZ%3Asw"], feedPages: ["https://www.bbc.com/swahili"] },
-  { id: "voa", name: "VOA Swahili", page: "https://www.voaswahili.com/", feedUrls: ["https://www.voaswahili.com/api/z-_ktl-vomx-tperr-r", "https://www.voaswahili.com/api/zrykql-vomx-tpeor-o", "https://news.google.com/rss/search?q=site%3Avoaswahili.com&hl=sw&gl=TZ&ceid=TZ%3Asw"], feedPages: ["https://www.voaswahili.com/rssfeeds", "https://www.voaswahili.com/"] },
-  { id: "dw", name: "DW Kiswahili", page: "https://www.dw.com/sw/", feedUrls: ["https://news.google.com/rss/search?q=site%3Adw.com%2Fsw&hl=sw&gl=TZ&ceid=TZ%3Asw", "https://rsshub.app/dw/rss/rss-sw-all"], feedPages: ["https://www.dw.com/sw/"] },
-  { id: "trt", name: "TRT Kiswahili", page: "https://www.trt.net.tr/kiswahili", feedUrls: ["https://news.google.com/rss/search?q=site%3Atrt.net.tr%2Fkiswahili+OR+site%3Atrt.global%2Fswahili&hl=sw&gl=TZ&ceid=TZ%3Asw"], feedPages: ["https://www.trt.net.tr/kiswahili"] },
-  { id: "nhk", name: "NHK WORLD-JAPAN Kiswahili", page: "https://www3.nhk.or.jp/nhkworld/sw/", feedUrls: ["https://www3.nhk.or.jp/rj/podcast/rss/swahili.xml", "https://news.google.com/rss/search?q=site%3Anhk.or.jp%2Fnhkworld%2Fsw&hl=sw&gl=TZ&ceid=TZ%3Asw"], feedPages: ["https://www3.nhk.or.jp/nhkworld/sw/"] },
-  { id: "bbc-culture", name: "BBC Culture & Entertainment", page: "https://www.bbc.com/culture", feedUrls: ["https://www.bbc.com/culture/feed.rss"], feedPages: ["https://www.bbc.com/culture"] }
+  { id: "tz-football", name: "Ligi Kuu Tanzania — Habari za Michezo", page: "https://news.google.com/", feedUrls: ["https://news.google.com/rss/search?q=(%22Ligi+Kuu+Tanzania%22+OR+Simba+OR+Yanga+OR+%22Azam+FC%22)+football&hl=sw&gl=TZ&ceid=TZ%3Asw"], feedPages: [] },
+  { id: "uk-football", name: "Soka la Uingereza — Habari za Michezo", page: "https://news.google.com/", feedUrls: ["https://news.google.com/rss/search?q=(%22Premier+League%22+OR+%22FA+Cup%22+OR+Championship)+football&hl=sw&gl=TZ&ceid=TZ%3Asw"], feedPages: [] }
 ];
 let syndicatedNews = [];
 let newsFeedStatus = NEWS_FEED_SOURCES.map(s => ({ id:s.id, name:s.name, status:"Waiting for first refresh", count:0 }));
@@ -1036,7 +1032,7 @@ function extractPublisherImage(html, pageUrl) {
   return "";
 }
 async function enrichPublisherImages(items, source) {
-  if (!["dw", "nhk"].includes(source.id)) return items;
+  if (!["tz-football", "uk-football"].includes(source.id)) return items;
   // Publisher pages often expose the article photo in OG/Twitter metadata,
   // even when the RSS item has only a generic thumbnail or no image.
   const targets = items.slice(0, 8);
@@ -1049,7 +1045,7 @@ async function enrichPublisherImages(items, source) {
       console.log("Publisher image lookup skipped (" + source.name + "):", error.message);
     }
   }));
-  return items;
+  return items.filter(item => !!item.imageUrl);
 }
 function parsePublisherPage(html, source, pageUrl) {
   const found = new Map();

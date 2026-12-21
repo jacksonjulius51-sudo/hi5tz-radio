@@ -252,7 +252,7 @@ const staffRoleAllows = (role, method, route) => {
     Presenter: [/^POST \/api\/live\/(token|stop)$/,/^GET \/api\/admin\/operations\/overview$/],
     Producer: [/^(GET|POST|DELETE) \/api\/(shows|calendar|announcements|polls)(\/.*)?$/,/^(GET|PUT) \/api\/dw-schedule$/],
     "News editor": [/^(GET|POST|DELETE) \/api\/news(\/.*)?$/,/^POST \/api\/news\/media$/],
-    "Music coordinator": [/^(GET|POST|PUT|DELETE) \/api\/(tracks|upload|autodj|music)(\/.*)?$/,/^GET \/api\/settings$/,/^PUT \/api\/settings$/],
+    "Music coordinator": [/^(GET|POST|PUT|DELETE) \/api\/(tracks|upload|autodj|music)(\/.*)?$/,/^POST \/api\/admin\/broadcast\/track$/, /^GET \/api\/settings$/,/^PUT \/api\/settings$/],
     "Community moderator": [/^(GET|POST|PUT|DELETE) \/api\/(requests|polls|announcements)(\/.*)?$/]
   };
   return (rules[role] || []).some(rule => rule.test(method + " " + route));
@@ -438,6 +438,19 @@ app.post("/api/upload", requireAdmin, (req, res) => {
       res.status(502).json({ error: "Cloud upload failed: " + error.message });
     } finally { removeTemps(); }
   });
+});
+app.post("/api/admin/broadcast/track", requireAdmin, (req, res) => {
+  const trackId = String(req.body?.trackId || "");
+  const tracks = readTracks();
+  const track = tracks.find(item => item.id === trackId);
+  if (!track) return res.status(404).json({ error: "Track not found in the music library." });
+  track.onAir = true;
+  saveTracks(tracks);
+  const settings = readJson(SETTINGS_FILE);
+  settings.priorityTrackId = track.id;
+  settings.priorityRequestId = crypto.randomUUID();
+  writeJson(SETTINGS_FILE, settings);
+  res.json({ ok: true, message: track.name + " has been queued for broadcast. It will take over Auto DJ when the broadcast engine receives the request." });
 });
 app.put("/api/tracks/order", requireAdmin, (req, res) => {
   const ids = req.body && req.body.ids;
@@ -1567,7 +1580,7 @@ app.get("/internal/broadcast/config", async (req,res) => {
   try {
     const settings=readJson(SETTINGS_FILE), base=(process.env.PUBLIC_SITE_URL || "https://hi5tz-radio-website-production.up.railway.app").replace(/\/$/,"");
     const tracks=await Promise.all(readTracks().filter(t=>t.onAir!==false).map(async t=>({id:t.id,name:t.name,url:t.storageKey?await musicObjectUrl(t):base+"/music/"+encodeURIComponent(t.id)})));
-    res.set("Cache-Control","no-store").json({autoDj:!!settings.autoDj,dwEnabled:settings.dwKiswahiliScheduleEnabled!==false,dwStreamUrl:settings.dwKiswahiliStreamUrl||process.env.DW_KISWAHILI_STREAM_URL||"",slots:DW_NEWS_SLOTS,tracks});
+    res.set("Cache-Control","no-store").json({autoDj:!!settings.autoDj,priorityTrackId:settings.priorityTrackId||"",priorityRequestId:settings.priorityRequestId||",dwEnabled:settings.dwKiswahiliScheduleEnabled!==false,dwStreamUrl:settings.dwKiswahiliStreamUrl||process.env.DW_KISWAHILI_STREAM_URL||"",slots:DW_NEWS_SLOTS,tracks});
   } catch(e) { res.status(503).json({error:"Broadcast configuration unavailable"}); }
 });
 app.post("/internal/broadcast/recordings", (req,res) => {

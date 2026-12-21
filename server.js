@@ -439,6 +439,7 @@ app.post("/api/upload", requireAdmin, (req, res) => {
     } finally { removeTemps(); }
   });
 });
+app.get("/api/admin/broadcast/status", requireAdmin, (req,res) => { const settings=readJson(SETTINGS_FILE); res.set("Cache-Control","no-store").json({mode:externalBroadcastState.mode||"Standby",autoDjEnabled:!!settings.autoDj,autoDjRunning:!!externalBroadcastState.autoDjRunning,priorityTrackId:settings.priorityTrackId||""}); });
 app.post("/api/admin/broadcast/track", requireAdmin, (req, res) => {
   const trackId = String(req.body?.trackId || "");
   const tracks = readTracks();

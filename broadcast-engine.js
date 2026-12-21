@@ -77,7 +77,7 @@ async function prepareRemainingTracks(tracks,normalized,ids){
    setTimeout(()=>{if(!processOnAir&&config?.autoDj&&config.tracks.map(t=>t.id).join("|")===ids)startAutoDj();},300);
   }
  }catch(error){log("Background Auto DJ preparation failed:",error.message);}
- finally{playlistPreparing=false;}
+ finally{playlistPreparing=false;if(config?.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId)setTimeout(reconcile,0);}
 }
 async function startAutoDj(){
  if(!ACTIVE||!PASSWORD||!config||!config.autoDj||!config.tracks?.length||Date.now()<holdUntil||slotKey||processOnAir||autoDjPreparing||playlistPreparing||(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId))return;

@@ -1636,6 +1636,16 @@ app.post("/internal/broadcast/recordings", (req,res) => {
   if (!rows.some(x=>x.id===item.id)) { rows.unshift({id:item.id,name:String(item.name||"DW Kiswahili").slice(0,140),slot:String(item.slot||"").slice(0,80),slotKey:String(item.slotKey||"").slice(0,80),storageKey:item.storageKey,size:Number(item.size),recordedAt:new Date().toISOString(),expiresAt:new Date(Date.now()+12*60*60*1000).toISOString(),status:"ready"}); writeJson(DW_RECORDINGS_FILE,{recordings:rows.slice(0,100)}); }
   res.json({ok:true});
 });
+app.post("/internal/broadcast/radio-jambo-ended", (req,res) => {
+  if (!process.env.BROADCAST_ENGINE_TOKEN || req.get("authorization") !== "Bearer " + process.env.BROADCAST_ENGINE_TOKEN) return res.status(401).json({error:"Unauthorized"});
+  const settings=readJson(SETTINGS_FILE);
+  settings.autoDj=true;
+  settings.manualBroadcast=null;
+  settings.priorityTrackId="";
+  settings.priorityRequestId="";
+  writeJson(SETTINGS_FILE,settings);
+  res.json({ok:true,autoDj:true,message:"Radio Jambo schedule ended; Auto DJ enabled automatically."});
+});
 app.post("/internal/broadcast/status", (req,res) => {
   if (!process.env.BROADCAST_ENGINE_TOKEN || req.get("authorization") !== "Bearer " + process.env.BROADCAST_ENGINE_TOKEN) return res.status(401).json({error:"Unauthorized"});
   const b=req.body||{};

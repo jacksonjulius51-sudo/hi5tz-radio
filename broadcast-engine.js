@@ -149,7 +149,7 @@ function currentSlot(){
 }
 function startDw(slot,sk){
  if(!ACTIVE||!leader||!PASSWORD||!config?.dwStreamUrl||!/^https:\/\//i.test(config.dwStreamUrl)||Date.now()<holdUntil)return;
- if(processOnAir&&mode==="Auto DJ")stopMain("DW schedule handover");
+ if(processOnAir&&mode!=="Scheduled DW relay")stopMain("DW schedule handover");
  if(processOnAir)return;
  slotKey=sk;const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-reconnect","1","-reconnect_streamed","1","-reconnect_delay_max","5","-i",config.dwStreamUrl,"-vn","-af","highpass=f=35,lowpass=f=16000,afftdn=nf=-35:tn=1,loudnorm=I=-18:TP=-2:LRA=11","-c:a","libmp3lame","-b:a","128k","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
  processOnAir=c;setMode("Scheduled DW relay");warmAutoDjFirstTrack();startRecorder(config.dwStreamUrl,slot,sk);
@@ -213,13 +213,20 @@ function startManualShow(show){
 }
 function reconcile(){
  if(!ACTIVE||!leader||!config||Date.now()<holdUntil)return;
+ // Scheduled DW has broadcast priority over manual Auto DJ, manual shows and track requests.
+ // This prevents a previously selected Admin Auto DJ mode from masking a scheduled DW slot.
+ if(slotKey)return;
+ const scheduledDw=currentSlot();
+ if(scheduledDw&&config.dwStreamUrl){
+  const p=tz(),sk=p.year+"-"+p.month+"-"+p.day+"-"+scheduledDw.hour;
+  startDw(scheduledDw,sk);
+  if(slotKey||processOnAir&&mode==="Scheduled DW relay")return;
+ }
  const manual=config.manualBroadcast||null;
  if(manual?.mode==="autoDj"){slotKey=null;if(!processOnAir)startAutoDj();return;}
  if(manual?.mode==="show"){slotKey=null;if(!processOnAir)startManualShow(manual);return;}
- if(slotKey)return;
  const jambo=radioJamboSlot();
  if(jambo&&radioJamboFailedKey!==jambo.key){startRadioJambo(jambo);if(slotKey)return;}
- const slot=currentSlot();if(slot){const p=tz(),sk=p.year+"-"+p.month+"-"+p.day+"-"+slot.hour;if(config.dwStreamUrl){startDw(slot,sk);if(slotKey)return;}}
  if(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId){const requestedTrack=config.tracks?.find(item=>item.id===config.priorityTrackId);if(!requestedTrack){handledPriorityRequestId=config.priorityRequestId;log("Ignoring stale admin broadcast request: selected track is missing from the ON AIR library; Auto DJ may continue.");postStatus();}else{if(!processOnAir)playPriorityTrack();return;}}
  if(!processOnAir&&config.autoDj)startAutoDj();else if(!processOnAir)setMode("Standby");
 }

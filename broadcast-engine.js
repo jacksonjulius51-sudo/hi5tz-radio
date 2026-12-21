@@ -37,7 +37,7 @@ async function uploadMusicSegment(file){
   const r=await fetch(apiUrl("/internal/broadcast/music-recordings"),{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+TOKEN},body:JSON.stringify({id,name:"HI5TZ Music · "+new Date().toLocaleString("en-GB",{timeZone:"Africa/Dar_es_Salaam"}),storageKey:key,size}),signal:AbortSignal.timeout(15000)});
   if(!r.ok)throw Error("Music archive metadata HTTP "+r.status);
   log("Saved Auto DJ/admin music segment:",id,size,"bytes");
- }catch(e){log("Music archive upload failed:",e.message);try{await s3.send({});}catch{}}
+ }catch(e){log("Music archive upload failed:",e.message);}
  finally{try{fs.unlinkSync(file);}catch{}}
 }
 async function scanMusicSegments(){

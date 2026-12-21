@@ -281,7 +281,8 @@ function reconnectLiveStream() {
 }
 audio.addEventListener("playing", () => {
   reconnectAttempts = 0;
-  clearTimeout(reconnectTimer);
+  if (reconnectTimer) clearTimeout(reconnectTimer);
+  reconnectTimer = null;
 });
 audio.addEventListener("error", () => {
   if (usingLiveStream) {

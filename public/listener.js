@@ -49,7 +49,7 @@ function safeText(value) {
 }
 function latestTwoPerNewsSource(items) {
   const bySource = new Map();
-  (items || []).forEach(item => {
+  (items || []).filter(item => safeNewsMediaUrl(item.imageUrl)).forEach(item => {
     const source = String(item.sourceName || "HI5TZ Radio").trim().toLocaleLowerCase();
     if (!bySource.has(source)) bySource.set(source, []);
     bySource.get(source).push(item);
@@ -134,8 +134,8 @@ function renderNewsItems(news) {
     const imageUrl = safeNewsMediaUrl(n.imageUrl);
     if (!imageUrl) return "";
     const videoUrl = safeNewsMediaUrl(n.videoUrl);
-    return `<article><span>${safeText(n.sourceName || "HI5TZ Radio")} · ${safeText(newsPublishedLabel(n))}</span><h3>${safeText(n.title)}</h3><p>${safeText(n.body)}</p>${imageUrl ? `<img class="news-image" src="${safeText(imageUrl)}" alt="${safeText(n.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/histz-logo.jpg';this.classList.add('news-image-fallback')">` : `<div class="news-image news-image-placeholder" role="img" aria-label="HI5TZ Radio news image unavailable"><span>HI5TZ RADIO</span><strong>NEWS UPDATE</strong><small>${safeText(n.sourceName || "HI5TZ Radio")}</small></div>`}${videoUrl && /\.(mp4|webm|mov)(\?|$)/i.test(videoUrl) ? `<video class="news-video" src="${safeText(videoUrl)}" controls preload="metadata"></video>` : ""}${n.external && n.sourceUrl ? `<p><a class="news-source-link" href="${safeText(n.sourceUrl)}" target="_blank" rel="noopener noreferrer">Soma habari kamili kwa chanzo ↗</a></p>` : ""}</article>`;
-  }).join("") || '<p class="hint">No news posted yet.</p>';
+    return `<article><span>${safeText(n.sourceName || "HI5TZ Radio")} · ${safeText(newsPublishedLabel(n))}</span><h3>${safeText(n.title)}</h3><p>${safeText(n.body)}</p><img class="news-image" src="${safeText(imageUrl)}" alt="${safeText(n.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('article')?.remove()">${videoUrl && /\.(mp4|webm|mov)(\?|$)/i.test(videoUrl) ? `<video class="news-video" src="${safeText(videoUrl)}" controls preload="metadata"></video>` : ""}${n.external && n.sourceUrl ? `<p><a class="news-source-link" href="${safeText(n.sourceUrl)}" target="_blank" rel="noopener noreferrer">Soma habari kamili kwa chanzo ↗</a></p>` : ""}</article>`;
+  }).join("") || '<p class="hint">Hakuna habari zenye picha kwa sasa.</p>';
 }
 function renderContent(news, shows) {
   renderNewsItems(news);

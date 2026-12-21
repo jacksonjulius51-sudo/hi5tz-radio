@@ -70,7 +70,7 @@ function warmAutoDjFirstTrack(){
 function launchAutoDjPlaylist(){
  const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re","-stream_loop","-1","-f","concat","-safe","0","-i",playlist,"-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
  processOnAir=c;setMode("Auto DJ");c.stderr.on("data",b=>handleStreamError(c,"AutoDJ",b));
- c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;setMode("Standby");setTimeout(reconcile,4000);});
+ c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;setMode("Standby");setTimeout(reconcile,0);});
  c.on("error",e=>{log("AutoDJ error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,4000);});
 }
 async function prepareRemainingTracks(tracks,normalized,ids){
@@ -173,7 +173,7 @@ async function playPriorityTrack(){
   processOnAir=c;handledPriorityRequestId=requestId;setMode("Admin track broadcast");
   c.stderr.on("data",b=>handleStreamError(c,"Admin track",b));
   c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;setMode("Standby");setTimeout(reconcile,0);});
-  c.on("error",e=>{log("Admin track broadcast error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,2500);});
+  c.on("error",e=>{log("Admin track broadcast error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,0);});
  }catch(e){log("Admin track broadcast failed; request will be retried:",e.message);setTimeout(reconcile,5000);}
  finally{autoDjPreparing=false;}
 }
@@ -200,7 +200,7 @@ function startRadioJambo(slot){
  slotKey=slot.key;activeRadioJamboKey=slot.key;processOnAir=c;setMode("Scheduled Radio Jambo relay");warmAutoDjFirstTrack();
  c.stderr.on("data",b=>handleStreamError(c,"Radio Jambo relay",b));
  c.on("exit",(code)=>{if(processOnAir!==c)return;processOnAir=null;radioJamboFailedKey=slot.key;slotKey=null;setMode("Standby");log("Radio Jambo relay ended unexpectedly; Auto DJ fallback enabled for this schedule window.",code);setTimeout(reconcile,0);});
- c.on("error",err=>{if(processOnAir!==c)return;processOnAir=null;radioJamboFailedKey=slot.key;slotKey=null;log("Radio Jambo relay error:",err.message);setMode("Standby");setTimeout(reconcile,1200);});
+ c.on("error",err=>{if(processOnAir!==c)return;processOnAir=null;radioJamboFailedKey=slot.key;slotKey=null;log("Radio Jambo relay error:",err.message);setMode("Standby");setTimeout(reconcile,0);});
  setTimeout(()=>{if(slotKey===slot.key&&processOnAir===c){completeRadioJamboSchedule();}},Math.max(1000,(slot.remaining)*60000-(Number(tz().second)*1000)));
 }
 function startManualShow(show){

@@ -10,7 +10,7 @@ const ICECAST_PORT=Number(process.env.ICECAST_PORT||8000),MOUNT=process.env.ICEC
 const PASSWORD=process.env.ICECAST_SOURCE_PASSWORD||"",ACTIVE=process.env.BROADCAST_ENGINE_ACTIVE==="true";
 const ready=()=>!!(process.env.S3_ENDPOINT&&process.env.S3_BUCKET&&process.env.AWS_ACCESS_KEY_ID&&process.env.AWS_SECRET_ACCESS_KEY);
 const s3=new S3Client({region:process.env.S3_REGION||"auto",endpoint:process.env.S3_ENDPOINT,credentials:ready()?{accessKeyId:process.env.AWS_ACCESS_KEY_ID,secretAccessKey:process.env.AWS_SECRET_ACCESS_KEY}:undefined});
-let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="",playlistRefreshAt=0,autoDjPreparing=false;
+let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="",playlistRefreshAt=0,autoDjPreparing=false,handledPriorityRequestId='';
 const playlist="/tmp/hi5tz-autodj-playlist.txt",normalizedDir="/tmp/hi5tz-autodj-normalized",target=()=>"icecast://source:"+encodeURIComponent(PASSWORD)+"@"+HOST+":"+ICECAST_PORT+MOUNT;
 const log=(...x)=>console.log(new Date().toISOString(),...x),auth=req=>!!TOKEN&&req.headers.authorization==="Bearer "+TOKEN;
 const ffmpegCheck=spawnSync(FFMPEG,["-version"],{encoding:"utf8",timeout:5000});
@@ -51,7 +51,7 @@ async function normalizeTrack(track){
  }catch(error){try{fs.unlinkSync(temp);}catch{}throw error;}
 }
 async function startAutoDj(){
- if(!ACTIVE||!PASSWORD||!config||!config.autoDj||!config.tracks?.length||Date.now()<holdUntil||slotKey||processOnAir||autoDjPreparing)return;
+ if(!ACTIVE||!PASSWORD||!config||!config.autoDj||!config.tracks?.length||Date.now()<holdUntil||slotKey||processOnAir||autoDjPreparing||(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId))return;
  autoDjPreparing=true;
  try{
   const ids=config.tracks.map(t=>t.id).join("|");
@@ -113,15 +113,36 @@ function startDw(slot,sk){
  const p=tz(),elapsed=Number(p.hour)*60+Number(p.minute)-slot.hour*60-slot.minute;
  setTimeout(()=>{if(slotKey===sk){slotKey=null;stopMain("DW slot complete");stopRecording("DW slot complete");setMode("Standby");setTimeout(reconcile,1500);}},Math.max(1000,(slot.durationMinutes-elapsed)*60000-Number(p.second)*1000));
 }
+async function playPriorityTrack(){
+ const requestId=String(config?.priorityRequestId||"");
+ if(!requestId||requestId===handledPriorityRequestId||!config?.priorityTrackId||!ACTIVE||!PASSWORD||slotKey||Date.now()<holdUntil||processOnAir||autoDjPreparing)return;
+ const track=config.tracks?.find(item=>item.id===config.priorityTrackId);
+ handledPriorityRequestId=requestId;
+ if(!track){log("Admin broadcast request skipped: selected track is not ON AIR or unavailable.");return;}
+ autoDjPreparing=true;
+ try{
+  log("Preparing admin-selected broadcast:",String(track.name||track.id));
+  const file=await normalizeTrack(track);
+  if(String(config?.priorityRequestId||"")!==requestId||slotKey||Date.now()<holdUntil)return;
+  const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re","-i",file,"-vn","-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
+  processOnAir=c;setMode("Admin track broadcast");
+  c.stderr.on("data",b=>log("Admin track:",String(b).trim().slice(0,300)));
+  c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;setMode("Standby");setTimeout(reconcile,1200);});
+  c.on("error",e=>{log("Admin track broadcast error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,2500);});
+ }catch(e){log("Admin track broadcast failed:",e.message);setTimeout(reconcile,5000);}
+ finally{autoDjPreparing=false;}
+}
 function reconcile(){
  if(!ACTIVE||!config||Date.now()<holdUntil)return;
  if(slotKey)return;
  const slot=currentSlot();if(slot){const p=tz(),sk=p.year+"-"+p.month+"-"+p.day+"-"+slot.hour;if(config.dwStreamUrl){startDw(slot,sk);if(slotKey)return;}}
+ if(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId){if(!processOnAir)playPriorityTrack();return;}
  if(!processOnAir&&config.autoDj)startAutoDj();else if(!processOnAir)setMode("Standby");
 }
 async function refresh(){
- try{const previous=config?.tracks?.map(t=>t.id).join("|")||"",oldAuto=!!config?.autoDj;await getConfig();const next=config.tracks?.map(t=>t.id).join("|")||"";
- if(ACTIVE&&processOnAir&&mode==="Auto DJ"&&(previous!==next||oldAuto!==!!config.autoDj)){stopMain("Playlist updated");setMode("Standby");}
+ try{const previous=config?.tracks?.map(t=>t.id).join("|")||"",oldAuto=!!config?.autoDj,oldPriority=config?.priorityRequestId||"";await getConfig();const next=config.tracks?.map(t=>t.id).join("|")||"",newPriority=config.priorityRequestId||"";
+ if(ACTIVE&&processOnAir&&newPriority!==oldPriority&&mode!=="Scheduled DW relay"){stopMain("Admin selected a track for broadcast");setMode("Standby");}
+ else if(ACTIVE&&processOnAir&&mode==="Auto DJ"&&(previous!==next||oldAuto!==!!config.autoDj)){stopMain("Playlist updated");setMode("Standby");}
  reconcile();
  }catch(e){log("Config refresh failed:",e.message);}
 }

@@ -1180,15 +1180,24 @@ app.post("/api/admin/dw-recordings/:id/add-to-autodj", requireAdmin, (req, res) 
   const item = readDwRecordings().find(row => row.id === req.params.id && Date.parse(row.expiresAt) > Date.now());
   if (!item) return res.status(404).json({ error: "Recording has expired or is unavailable." });
   const tracks = readTracks();
-  if (tracks.some(track => track.dwRecordingId === item.id)) return res.status(409).json({ error: "This recording is already in the Auto DJ playlist." });
-  tracks.push({
-    id: "dw-" + item.id, dwRecordingId: item.id, name: item.name,
-    filename: item.id + ".mp3", storageKey: item.storageKey, size: item.size,
-    url: "/music/" + encodeURIComponent("dw-" + item.id), onAir: true
-  });
+  let track = tracks.find(row => row.dwRecordingId === item.id);
+  if (!track) {
+    track = {
+      id: "dw-" + item.id, dwRecordingId: item.id, name: item.name,
+      filename: item.id + ".mp3", storageKey: item.storageKey, size: item.size,
+      url: "/music/" + encodeURIComponent("dw-" + item.id), onAir: true
+    };
+    tracks.push(track);
+  } else {
+    track.onAir = true;
+  }
   saveTracks(tracks);
-  scheduleAutoDjRestart();
-  res.json({ ok: true, message: "Recording added to the Auto DJ playlist. It will be removed automatically when its 12-hour retention expires." });
+  const settings = readJson(SETTINGS_FILE);
+  settings.autoDj = true;
+  settings.priorityTrackId = track.id;
+  settings.priorityRequestId = crypto.randomUUID();
+  writeJson(SETTINGS_FILE, settings);
+  res.json({ ok: true, message: item.name + " is being sent to air now. Current music will stop, the DW recording will play, then Auto DJ will resume automatically." });
 });
 app.delete("/api/admin/dw-recordings/:id", requireAdmin, async (req, res) => {
   const rows = readDwRecordings();

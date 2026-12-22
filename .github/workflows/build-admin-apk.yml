@@ -22,6 +22,8 @@ jobs:
           java-version: "21"
       - name: Prepare official HI5TZ app artwork
         run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
           mkdir -p assets
           # Decode the exact station artwork with FFmpeg; the source JPEG has
           # non-standard scan parameters that Sharp/libvips rejects.

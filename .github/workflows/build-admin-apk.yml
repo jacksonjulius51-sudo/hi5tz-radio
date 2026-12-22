@@ -105,17 +105,20 @@ jobs:
           ./gradlew assembleDebug
       - name: Verify HI5TZ launcher icon resources
         run: |
-          test -f android/app/src/main/res/mipmap-xxxhdpi-v4/ic_launcher.png
-          test -f android/app/src/main/res/mipmap-xxxhdpi-v4/ic_launcher_foreground.png
           python3 - <<'PY'
           from PIL import Image
           from pathlib import Path
+          root = Path("android/app/src/main/res")
           for name in ["ic_launcher.png", "ic_launcher_foreground.png"]:
-              p = Path("android/app/src/main/res/mipmap-xxxhdpi-v4") / name
+              matches = sorted(root.rglob(name))
+              if not matches:
+                  raise SystemExit(f"Missing generated Android launcher resource: {name}")
+              # Validate the highest-density resource when available; otherwise validate the first match.
+              p = next((x for x in matches if "xxxhdpi" in str(x)), matches[0])
               im = Image.open(p).convert("RGBA")
-              if im.getbbox() is None:
-                  raise SystemExit(f"Empty launcher icon: {name}")
-              print(name, im.size, im.getbbox())
+              if im.width < 100 or im.height < 100 or im.getbbox() is None:
+                  raise SystemExit(f"Invalid or empty launcher icon: {p}")
+              print(f"Verified {name}: {p} {im.size}")
           PY
       - uses: actions/upload-artifact@v4
         with:

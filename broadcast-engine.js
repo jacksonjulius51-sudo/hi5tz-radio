@@ -156,24 +156,25 @@ async function startAutoDj(){
   if(!processOnAir&&config?.autoDj)setTimeout(reconcile,10000);
  }finally{autoDjPreparing=false;}
 }
-async function finalizeRecording(slot,sk){
+async function finalizeRecording(slot,sk,sourceLabel="DW Kiswahili"){
  const file=recordingFile;recordingFile=null;if(!file||!fs.existsSync(file))return;
  try{
   const size=fs.statSync(file).size;if(size<4096||!ready())throw Error("Storage unavailable or recording too small");
   const id=crypto.randomUUID(),key="dw-recordings/"+id+".mp3";
   const task=new Upload({client:s3,params:{Bucket:process.env.S3_BUCKET,Key:key,Body:fs.createReadStream(file),ContentType:"audio/mpeg"},queueSize:2,partSize:10*1024*1024,leavePartsOnError:false});await task.done();
-  const r=await fetch(apiUrl("/internal/broadcast/recordings"),{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+TOKEN},body:JSON.stringify({id,name:"DW Kiswahili · "+slot.label,slot:slot.label,slotKey:sk,storageKey:key,size}),signal:AbortSignal.timeout(15000)});
-  if(!r.ok)throw Error("Archive metadata HTTP "+r.status);log("DW recording saved; website applies 12-hour expiry.");
- }catch(e){log("DW recording save failed:",e.message);}finally{try{fs.unlinkSync(file);}catch{}}
+  const displayName=sourceLabel==="DW Kiswahili"?"DW Kiswahili · "+slot.label:sourceLabel+" · "+slot.label;
+  const r=await fetch(apiUrl("/internal/broadcast/recordings"),{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+TOKEN},body:JSON.stringify({id,name:displayName,slot:slot.label,slotKey:sk,storageKey:key,size}),signal:AbortSignal.timeout(15000)});
+  if(!r.ok)throw Error("Archive metadata HTTP "+r.status);log(sourceLabel+" relay recording saved; website applies 12-hour expiry.");
+ }catch(e){log(sourceLabel+" recording save failed:",e.message);}finally{try{fs.unlinkSync(file);}catch{}}
 }
-function startRecorder(url,slot,sk){
+function startRecorder(url,slot,sk,sourceLabel="DW Kiswahili"){
  if(!ready()||recording)return;
- const file=path.join("/tmp","hi5tz-dw-"+Date.now()+".mp3");
+ const file=path.join("/tmp","hi5tz-relay-"+Date.now()+".mp3");
  const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-reconnect","1","-reconnect_streamed","1","-reconnect_delay_max","5","-i",url,"-vn","-c:a","libmp3lame","-b:a","128k","-f","mp3",file],{stdio:["ignore","ignore","pipe"]});
- recording=c;recordingFile=file;log("DW relay recording started:",slot.label);
- c.stderr.on("data",b=>log("DW recorder:",String(b).trim().slice(0,300)));
- c.on("exit",()=>{if(recording===c)recording=null;finalizeRecording(slot,sk);});
- c.on("error",e=>{log("DW recorder error:",e.message);if(recording===c)recording=null;finalizeRecording(slot,sk);});
+ recording=c;recordingFile=file;log(sourceLabel+" relay recording started:",slot.label);
+ c.stderr.on("data",b=>log(sourceLabel+" recorder:",String(b).trim().slice(0,300)));
+ c.on("exit",()=>{if(recording===c)recording=null;finalizeRecording(slot,sk,sourceLabel);});
+ c.on("error",e=>{log(sourceLabel+" recorder error:",e.message);if(recording===c)recording=null;finalizeRecording(slot,sk,sourceLabel);});
 }
 function currentSlot(){
  if(!config?.dwEnabled)return null;const p=tz(),mins=Number(p.hour)*60+Number(p.minute);
@@ -245,15 +246,15 @@ async function completeRadioJamboSchedule(){
   if(!r.ok)throw Error("HTTP "+r.status);
   log("Radio Jambo schedule ended; Auto DJ enabled automatically without admin action.");
  }catch(err){log("Radio Jambo ended; using in-memory Auto DJ fallback while settings sync retries:",err.message);}
- slotKey=null;stopMain("Radio Jambo programme ended");setMode("Standby");setTimeout(reconcile,0);
+ slotKey=null;stopMain("Radio Jambo programme ended");stopRecording("Radio Jambo programme ended");setMode("Standby");setTimeout(reconcile,0);
 }
 function startRadioJambo(slot){
  if(!ACTIVE||!leader||!PASSWORD||!slot||slotKey||processOnAir||Date.now()<holdUntil)return;
  const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-rw_timeout","15000000","-reconnect","1","-reconnect_streamed","1","-reconnect_delay_max","5","-i",slot.url,"-vn","-c:a","libmp3lame","-b:a","128k","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
- slotKey=slot.key;activeRadioJamboKey=slot.key;processOnAir=c;setMode("Scheduled Radio Jambo relay");warmAutoDjFirstTrack();
+ slotKey=slot.key;activeRadioJamboKey=slot.key;processOnAir=c;setMode("Scheduled Radio Jambo relay");warmAutoDjFirstTrack();startRecorder(slot.url,{label:"Radio Jambo"},slot.key,"Radio Jambo");
  c.stderr.on("data",b=>handleStreamError(c,"Radio Jambo relay",b));
- c.on("exit",(code)=>{if(processOnAir!==c)return;processOnAir=null;radioJamboFailedKey=slot.key;slotKey=null;setMode("Standby");log("Radio Jambo relay ended unexpectedly; Auto DJ fallback enabled for this schedule window.",code);setTimeout(reconcile,0);});
- c.on("error",err=>{if(processOnAir!==c)return;processOnAir=null;radioJamboFailedKey=slot.key;slotKey=null;log("Radio Jambo relay error:",err.message);setMode("Standby");setTimeout(reconcile,0);});
+ c.on("exit",(code)=>{if(processOnAir!==c)return;processOnAir=null;stopRecording("Radio Jambo relay ended");radioJamboFailedKey=slot.key;slotKey=null;setMode("Standby");log("Radio Jambo relay ended unexpectedly; Auto DJ fallback enabled for this schedule window.",code);setTimeout(reconcile,0);});
+ c.on("error",err=>{if(processOnAir!==c)return;processOnAir=null;stopRecording("Radio Jambo relay error");radioJamboFailedKey=slot.key;slotKey=null;log("Radio Jambo relay error:",err.message);setMode("Standby");setTimeout(reconcile,0);});
  setTimeout(()=>{if(slotKey===slot.key&&processOnAir===c){completeRadioJamboSchedule();}},Math.max(1000,(slot.remaining)*60000-(Number(tz().second)*1000)));
 }
 function startManualShow(show){

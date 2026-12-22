@@ -1396,11 +1396,32 @@ app.put("/api/dw-schedule", requireAdmin, (req, res) => {
     streamConfigured: !!(current.dwKiswahiliStreamUrl || process.env.DW_KISWAHILI_STREAM_URL) });
 });
 app.post("/api/autodj/restart", requireAdmin, (req, res) => { if (liveHostProcess) return res.status(409).json({ error: "Auto DJ cannot restart while another broadcast source is active." }); scheduleAutoDjRestart(); res.json({ ok: true, message: "Auto DJ restart requested." }); });
-app.put("/api/settings", requireAdmin, (req, res) => {
+app.put("/api/settings", requireAdmin, async (req, res) => {
   const current = readJson(SETTINGS_FILE);
+  const autoDjChanged = typeof req.body.autoDj === "boolean" && current.autoDj !== req.body.autoDj;
   if (typeof req.body.autoDj === "boolean") current.autoDj = req.body.autoDj;
   writeJson(SETTINGS_FILE, current);
   scheduleAutoDjRestart();
+
+  // Apply Admin Auto DJ changes immediately to the independent engine instead
+  // of waiting for its next 15-second configuration poll.
+  if (autoDjChanged && process.env.BROADCAST_ENGINE_ENABLED === "true" &&
+      process.env.BROADCAST_ENGINE_URL && process.env.BROADCAST_ENGINE_TOKEN) {
+    const action = current.autoDj ? "release" : "hold";
+    try {
+      const response = await fetch(process.env.BROADCAST_ENGINE_URL.replace(/\\/$/, "") + "/control/" + action, {
+        method: "POST",
+        headers: { authorization: "Bearer " + process.env.BROADCAST_ENGINE_TOKEN }
+      });
+      if (!response.ok && response.status !== 409) {
+        console.error("Admin Auto DJ " + action + " request failed:", response.status);
+        return res.status(502).json({ error: "The broadcast engine did not confirm the Auto DJ control change." });
+      }
+    } catch (error) {
+      console.error("Admin Auto DJ control request failed:", error.message);
+      return res.status(502).json({ error: "Could not reach the broadcast engine. Auto DJ setting was saved; check the engine connection." });
+    }
+  }
   res.json({ ok: true, ...current });
 });
 app.post("/api/news", requireAdmin, (req, res) => {

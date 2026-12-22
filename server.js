@@ -124,6 +124,15 @@ async function startAutoDj() {
 const app = express();
 // Railway terminates HTTPS at its proxy; trust it so secure session cookies persist.
 app.set("trust proxy", 1);
+// Admin assets and session endpoints must never be served from a stale browser or service-worker cache.
+app.use((req, res, next) => {
+  if (req.path.startsWith("/api/") || ["/admin-app.html", "/admin-app.js", "/admin-app.css", "/admin-app-sw.js"].includes(req.path)) {
+    res.set("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+    res.set("Pragma", "no-cache");
+    res.set("Expires", "0");
+  }
+  next();
+});
 const PORT = process.env.PORT || 3000;
 const ADMIN_USER = process.env.ADMIN_USER || "admin";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "change-this-password";

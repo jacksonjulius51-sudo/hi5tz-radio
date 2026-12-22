@@ -97,11 +97,25 @@ jobs:
           p.write_text(s)
           PY
           sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <application#' android/app/src/main/AndroidManifest.xml
-      - name: Build debug APK
+      - name: Optimize and build installable Admin APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          cat >> app/build.gradle <<'GRADLE'
+
+          // Smaller install package while retaining the Capacitor WebView app.
+          android {
+              buildTypes {
+                  release {
+                      minifyEnabled true
+                      shrinkResources true
+                      signingConfig signingConfigs.debug
+                      proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+                  }
+              }
+          }
+          GRADLE
+          ./gradlew --no-daemon clean assembleRelease
       - name: Verify HI5TZ launcher icon resources
         run: |
           python3 - <<'PY'
@@ -119,9 +133,13 @@ jobs:
                   raise SystemExit(f"Invalid or empty launcher icon: {p}")
               print(f"Verified {name}: {p} {im.size}")
           PY
+      - name: Verify optimized APK exists
+        run: |
+          test -s android/app/build/outputs/apk/release/app-release.apk
+          ls -lh android/app/build/outputs/apk/release/app-release.apk
       - uses: actions/upload-artifact@v4
         with:
           name: HI5TZ-Radio-Admin-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 30

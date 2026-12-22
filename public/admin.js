@@ -275,3 +275,50 @@ if(seoForm)seoForm.onsubmit=async event=>{
 const refreshSeoOriginal=refresh;
 refresh=async function(){await refreshSeoOriginal();if(!$("#studio").hidden)await refreshSeoManager();};
 refresh().catch(error=>console.error("SEO manager:",error));
+
+
+/* Read-only control-room telemetry. No station controls are exposed here. */
+async function refreshControlRoomMonitor(){
+  if(!$("#studio") || $("#studio").hidden)return;
+  const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+  try{
+    const [overview,settings]=await Promise.all([
+      api("/api/admin/operations/overview"),
+      api("/api/settings")
+    ]);
+    const live=!!(overview.livePresenterOnAir||overview.autoDjRunning||overview.dwRelayOnAir);
+    const mode=overview.mode||"Standby";
+    set("#monitor-mode",mode);
+    set("#monitor-mode-note",live?"A broadcast source is active.":"No active broadcast source reported.");
+    set("#monitor-autodj",overview.autoDjRunning?"ON AIR":(overview.autoDjEnabled?"ENABLED · IDLE":"OFF"));
+    set("#monitor-autodj-note",overview.autoDjRunning?"Server reports Auto DJ running.":(overview.autoDjEnabled?"Enabled, but no running process is reported.":"Auto DJ is disabled."));
+    set("#monitor-presenter",overview.livePresenterOnAir?"ON AIR":"OFF AIR");
+    set("#monitor-relay",overview.dwRelayOnAir?"ON AIR":"NOT ACTIVE");
+    set("#monitor-listeners",overview.listenerCount===null||overview.listenerCount===undefined?"Unavailable":Number(overview.listenerCount).toLocaleString());
+    set("#monitor-listener-note",overview.listenerCountNote||"Live listener count supplied by stream server.");
+    const seconds=Math.max(0,Number(overview.serverUptimeSeconds||0));
+    const hours=Math.floor(seconds/3600),minutes=Math.floor((seconds%3600)/60);
+    set("#monitor-uptime",hours+"h "+minutes+"m");
+    set("#monitor-stream-url",overview.streamUrl||"Stream URL not configured");
+    const pill=$("#monitor-health-pill");
+    const diag=$("#monitor-diagnostic");
+    if(pill){pill.className="monitor-pill "+(live?"is-live":(overview.autoDjEnabled?"is-warning":""));pill.textContent=live?"BROADCAST ACTIVE":(overview.autoDjEnabled?"CHECK REQUIRED":"STANDBY");}
+    if(diag){
+      if(overview.livePresenterOnAir)diag.textContent="A live presenter session is reported by the station server.";
+      else if(overview.dwRelayOnAir)diag.textContent="Scheduled external relay is reported on air.";
+      else if(overview.autoDjRunning)diag.textContent="Auto DJ process is running. The website monitor cannot independently verify what listeners hear.";
+      else if(overview.autoDjEnabled)diag.textContent="Auto DJ is enabled but its running process is not reported. Check the Android Admin app and broadcast engine.";
+      else diag.textContent="No broadcast source is currently reported on air. Check the Android Admin app if this is unexpected.";
+    }
+    set("#monitor-stream-health",live?"Broadcast process reports an active source; end-to-end listener playback is not independently verified here.":"No active source is currently reported by the station process.");
+    set("#monitor-updated","Last checked: "+new Date().toLocaleString());
+  }catch(error){
+    const pill=$("#monitor-health-pill");
+    if(pill){pill.className="monitor-pill is-warning";pill.textContent="STATUS UNAVAILABLE";}
+    set("#monitor-diagnostic","Could not retrieve station telemetry: "+error.message);
+    set("#monitor-stream-health","Monitoring API is temporarily unavailable.");
+    set("#monitor-updated","Last checked: "+new Date().toLocaleString());
+  }
+}
+refreshControlRoomMonitor().catch(()=>{});
+setInterval(()=>refreshControlRoomMonitor().catch(()=>{}),15000);

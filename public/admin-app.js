@@ -6,7 +6,32 @@ const bytes=n=>n>=1073741824?(n/1073741824).toFixed(2)+" GB":(n/1048576).toFixed
 async function load(){try{const [status,overview,settings,tracks,audience,dw,jambo]=await Promise.all([api("/api/status"),api("/api/admin/operations/overview"),api("/api/settings"),api("/api/tracks"),api("/api/audience"),api("/api/dw-schedule"),api("/api/admin/radio-jambo")]);$("#connection").innerHTML="<i></i> CONNECTED";$("#connection").classList.remove("offline");$("#mode").textContent=(overview.mode||"Standby").toUpperCase();$("#mode-pill").textContent=overview.mode||"STANDBY";$("#mode-pill").classList.toggle("live",overview.mode!=="Standby");$("#stream-detail").textContent=overview.streamUrl||"Station stream connected";$("#uptime").textContent=Math.floor((overview.serverUptimeSeconds||0)/3600)+"h "+Math.floor(((overview.serverUptimeSeconds||0)%3600)/60)+"m";$("#dj-state").textContent=overview.autoDjRunning?"RUNNING":(settings.autoDj?"ENABLED":"DISABLED");$("#host-state").textContent=overview.livePresenterOnAir?"ON AIR":"OFF AIR";$("#dw-state").textContent=dw.live?"ON AIR":"SCHEDULED";$("#dj-toggle").textContent=settings.autoDj?"TURN AUTO DJ OFF":"TURN AUTO DJ ON";setStatus("#dj-badge",!!overview.autoDjRunning,"RUNNING","STOPPED");$("#live-toggle").textContent=liveSocket?"END LIVE BROADCAST":"GO LIVE";setStatus("#live-badge",!!overview.livePresenterOnAir);setStatus("#dw-badge",!!dw.live,"ON AIR",dw.enabled?"SCHEDULED":"DISABLED");$("#dw-toggle").textContent=dw.enabled?"DISABLE DW SCHEDULE":"ENABLE DW SCHEDULE";setStatus("#jambo-badge",!!jambo.active,"ON AIR","NOT ON AIR");$("#library-total").textContent=tracks.length+" tracks";$("#tracks").innerHTML=tracks.map(t=>'<div class="track"><span><strong>'+esc(t.name)+'</strong><small>'+(t.artist?esc(t.artist)+" · ":"")+bytes(t.size||0)+" · "+(t.onAir?"ON AIR":"OFF AIR")+'</small></span><button class="secondary" data-play="'+esc(t.id)+'">PLAY NOW</button></div>').join("")||'<p class="muted">No music uploaded yet.</p>';$("#visits-today").textContent=Number(audience.today?.visits||0).toLocaleString();$("#visits-total").textContent=Number(audience.total?.visits||0).toLocaleString();$("#server-state").textContent="ONLINE";await loadRecordings();}catch(e){$("#connection").innerHTML="<i></i> OFFLINE";$("#connection").classList.add("offline");$("#stream-detail").textContent=e.message;}}
 const esc=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function loadRecordings(){try{const d=await api("/api/admin/dw-recordings");$("#recording-indicator").textContent=d.recordingActive?"RECORDING":"ARCHIVE READY";$("#recording-indicator").classList.toggle("on",!!d.recordingActive);$("#recording-list").innerHTML=(d.recordings||[]).map(x=>'<div class="track"><span><strong>'+esc(x.name)+'</strong><small>'+bytes(x.size)+' · expires '+new Date(x.expiresAt).toLocaleTimeString()+'</small></span><a class="secondary" style="text-decoration:none;padding:8px 10px;border-radius:8px;font-size:10px" href="'+esc(x.playUrl)+'" target="_blank" rel="noopener">PLAY / SAVE</a></div>').join("")||'<p class="muted">No DW recordings currently in the 12-hour archive.</p>';}catch(e){$("#recording-list").innerHTML='<p class="muted">'+esc(e.message)+'</p>';}}
-$("#login-form").addEventListener("submit",async e=>{e.preventDefault();$("#login-error").textContent="Signing in…";const f=new FormData(e.currentTarget);try{await api("/api/login",{method:"POST",body:JSON.stringify({username:f.get("username"),password:f.get("password")})});$("#login").hidden=true;$("#studio").hidden=false;$("#logout").hidden=false;await load();refreshTimer=setInterval(load,12000);}catch(err){$("#login-error").textContent=err.message;}});
+$("#login-form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const form=e.currentTarget,button=form.querySelector('button[type="submit"],button:not([type])');
+  const error=$("#login-error");
+  error.textContent="Signing in securely…";
+  if(button){button.disabled=true;button.textContent="CHECKING SESSION…";}
+  const fields=new FormData(form);
+  try{
+    await api("/api/login",{method:"POST",body:JSON.stringify({username:fields.get("username"),password:fields.get("password")})});
+    // Confirm the regenerated session cookie is actually usable before leaving the login screen.
+    const session=await api("/api/status",{cache:"no-store"});
+    if(!session.admin)throw Error("The server accepted the sign-in but this app did not retain the secure session. Please try again.");
+    form.reset();
+    $("#login").hidden=true;
+    $("#studio").hidden=false;
+    $("#logout").hidden=false;
+    error.textContent="";
+    if(refreshTimer)clearInterval(refreshTimer);
+    await load();
+    refreshTimer=setInterval(load,12000);
+  }catch(err){
+    error.textContent=err.message||"Sign-in failed. Please try again.";
+  }finally{
+    if(button){button.disabled=false;button.textContent="ENTER CONTROL ROOM ↗";}
+  }
+});
 $("#logout").onclick=async()=>{if(liveSocket)await stopLive();await api("/api/logout",{method:"POST",body:"{}"});clearInterval(refreshTimer);$("#studio").hidden=true;$("#login").hidden=false;$("#logout").hidden=true;};
 $("#refresh").onclick=load;
 $("#music-library-toggle").onclick=()=>{const content=$("#music-library-content"),button=$("#music-library-toggle"),opening=content.hidden;content.hidden=!opening;button.textContent=opening?"Close library":"Open library";button.setAttribute("aria-expanded",String(opening));};

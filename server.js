@@ -52,8 +52,30 @@ function stopAutoDj() {
   if (autoDjProcess) { const old = autoDjProcess; autoDjProcess = null; old.kill("SIGTERM"); }
 }
 function scheduleAutoDjRestart() {
-  if (process.env.BROADCAST_ENGINE_ENABLED === "true") return;
   if (autoDjRestartTimer) clearTimeout(autoDjRestartTimer);
+  if (process.env.BROADCAST_ENGINE_ENABLED === "true") {
+    // The independent engine owns the live Icecast source. Tell it explicitly
+    // whenever the Admin library, ON AIR flags, or playlist order changes.
+    if (!process.env.BROADCAST_ENGINE_URL || !process.env.BROADCAST_ENGINE_TOKEN) {
+      console.error("AutoDJ refresh skipped: independent broadcast engine connection is not configured.");
+      return;
+    }
+    autoDjRestartTimer = setTimeout(async () => {
+      autoDjRestartTimer = null;
+      try {
+        const response = await fetch(process.env.BROADCAST_ENGINE_URL.replace(/\\/$/, "") + "/control/refresh", {
+          method: "POST",
+          headers: { authorization: "Bearer " + process.env.BROADCAST_ENGINE_TOKEN },
+          signal: AbortSignal.timeout(10000)
+        });
+        if (!response.ok) throw new Error("Broadcast engine returned HTTP " + response.status);
+        console.log("Admin music/playlist change delivered to the independent broadcast engine.");
+      } catch (error) {
+        console.error("Could not notify broadcast engine about the Admin playlist change:", error.message);
+      }
+    }, 300);
+    return;
+  }
   autoDjRestartTimer = setTimeout(() => { stopAutoDj(); startAutoDj(); }, 1200);
 }
 async function startAutoDj() {
@@ -532,7 +554,8 @@ app.post("/api/admin/broadcast/track", requireAdmin, (req, res) => {
   settings.priorityRequestId = crypto.randomUUID();
   settings.priorityRequestAt = Date.now();
   writeJson(SETTINGS_FILE, settings);
-  res.json({ ok: true, message: track.name + " has been queued for broadcast. It will take over Auto DJ when the broadcast engine receives the request." });
+  scheduleAutoDjRestart();
+  res.json({ ok: true, message: track.name + " has been sent to the broadcast engine and queued to take over the current music." });
 });
 app.put("/api/tracks/order", requireAdmin, (req, res) => {
   const ids = req.body && req.body.ids;

@@ -151,6 +151,8 @@ async function load() {
       fetch("/api/shows").then(r => r.json())
     ]);
     autoDjEnabled = settings.autoDj !== false;
+    lastBroadcastMode = status.broadcastMode || "Standby";
+    lastBroadcastRequestId = status.broadcastRequestId || "";
     renderContent(news, shows);
     if (status.liveStreamUrl) {
       // Connect listeners to the existing server-side Icecast broadcast. Never start or
@@ -260,6 +262,34 @@ audio.addEventListener("pause", () => {
     });
   }
 });
+let lastBroadcastMode = "Standby";
+let lastBroadcastRequestId = "";
+let broadcastHandoverPollBusy = false;
+async function checkBroadcastHandover() {
+  if (broadcastHandoverPollBusy || !usingLiveStream) return;
+  broadcastHandoverPollBusy = true;
+  try {
+    const response = await fetch("/api/status", { cache: "no-store" });
+    if (!response.ok) return;
+    const status = await response.json();
+    const nextMode = status.broadcastMode || "Standby";
+    const nextRequestId = status.broadcastRequestId || "";
+    const changed = nextMode !== lastBroadcastMode || nextRequestId !== lastBroadcastRequestId;
+    lastBroadcastMode = nextMode;
+    lastBroadcastRequestId = nextRequestId;
+    if (changed && listenerWantsPlayback && !manualResumeRequired) {
+      playerNote.textContent = nextMode === "Admin track broadcast"
+        ? "Admin-selected song is now on air. Switching to the live song…"
+        : "The live broadcast has changed. Reconnecting…";
+      reconnectLiveStream();
+    }
+  } catch (error) {
+    console.warn("Broadcast handover check failed:", error);
+  } finally {
+    broadcastHandoverPollBusy = false;
+  }
+}
+setInterval(checkBroadcastHandover, 4000);
 let reconnectAttempts = 0;
 let reconnectTimer = null;
 let manualResumeRequired = false;

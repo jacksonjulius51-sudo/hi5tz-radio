@@ -47,7 +47,11 @@ async function startLive(){
     if (!navigator.mediaDevices?.getUserMedia) {
       throw Error("Microphone capture is not supported by this Android WebView.");
     }
-    // Request microphone access directly through the Android WebView media API.
+    // Request the Android runtime permission through the native Capacitor bridge
+    // before WebView getUserMedia. The native plugin is registered in MainActivity.
+    const microphonePermission = window.Capacitor?.Plugins?.MicrophonePermission;
+    if (microphonePermission?.request) await microphonePermission.request();
+    if (!window.MediaRecorder) throw Error("This Android WebView does not support microphone recording. Update the HI5TZ Radio Admin app.");
     liveStream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
     });

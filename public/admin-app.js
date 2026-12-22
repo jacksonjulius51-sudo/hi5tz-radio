@@ -107,3 +107,5 @@ api("/api/status").then(s=>{if(s.admin){$("#login").hidden=true;$("#studio").hid
 // Keep the complete administration interface inside the Android Admin app WebView.
 const fullAdminToggle=$("#full-admin-toggle");
 if(fullAdminToggle){fullAdminToggle.onclick=()=>{const panel=$("#full-admin-content");const opening=panel.hidden;panel.hidden=!opening;fullAdminToggle.textContent=opening?"Close controls ↑":"Open controls ↓";fullAdminToggle.setAttribute("aria-expanded",String(opening));if(opening)panel.scrollIntoView({behavior:"smooth",block:"start"});};}
+
+// Native Android Admin APK build refresh.

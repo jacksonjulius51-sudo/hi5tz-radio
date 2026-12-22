@@ -193,6 +193,13 @@ if (volume) {
 } else {
   audio.volume = 0.08;
 }
+// Native Android Media3 playback reports its real state back to the unchanged website player.
+window.HI5TZNativePlaybackChanged = function(playing) {
+  if (!window.HI5TZNative) return;
+  if (play) play.textContent = playing ? "Ⅱ" : "▶";
+  if (trackSub) trackSub.textContent = playing ? "Live broadcast — playing now" : "Live broadcast — ready to play";
+  if (playerNote) playerNote.textContent = playing ? "You are listening to HI5TZ Radio live." : "Radio playback is paused or reconnecting.";
+};
 setupMediaSession();
 // The main TUNE IN link is also a user gesture: connect and start the live stream
 // as soon as a visitor clicks it, without requiring a second player-button click.
@@ -206,8 +213,15 @@ async function tuneIntoRadio() {
   listenerWantsPlayback = true;
   manualResumeRequired = false;
   try {
-    // Call play() directly inside the listener's click gesture before running
-    // speech synthesis or any other asynchronous browser API.
+    // Android uses the native Media3 service for reliable background playback.
+    // The website DOM and all original player controls remain unchanged.
+    if (window.HI5TZNative && typeof window.HI5TZNative.play === "function") {
+      window.HI5TZNative.play(audio.src);
+      startStationIdLoop();
+      trackSub.textContent = "Live broadcast — connecting…";
+      playerNote.textContent = "Connecting to HI5TZ Radio…";
+      return;
+    }
     await audio.play();
     startStationIdLoop();
     trackSub.textContent = "Live broadcast — playing now";
@@ -231,7 +245,8 @@ if (tuneInLink) tuneInLink.addEventListener("click", () => { tuneIntoRadio(); })
 play.addEventListener("click", () => {
   if (!audio.paused) {
     listenerWantsPlayback = false;
-    audio.pause();
+    if (window.HI5TZNative && typeof window.HI5TZNative.pause === "function") window.HI5TZNative.pause();
+    else audio.pause();
     stopStationIdLoop();
     return;
   }

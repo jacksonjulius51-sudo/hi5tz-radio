@@ -5,7 +5,6 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
-
 import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;
 import androidx.media3.common.MediaItem;
@@ -26,6 +25,7 @@ public class PlaybackService extends MediaSessionService {
     private String currentUrl;
     private int retryCount = 0;
     private boolean retryPending = false;
+    private boolean wantsPlayback = false;
 
     @Override public void onCreate() {
         super.onCreate();
@@ -52,6 +52,7 @@ public class PlaybackService extends MediaSessionService {
             String url = intent.getStringExtra(EXTRA_URL);
             if (isHttpUrl(url)) {
                 currentUrl = url;
+                wantsPlayback = true;
                 retryCount = 0;
                 retryPending = false;
                 handler.removeCallbacksAndMessages(null);
@@ -62,6 +63,7 @@ public class PlaybackService extends MediaSessionService {
                 player.play();
             }
         } else if (intent != null && ACTION_PAUSE.equals(intent.getAction())) {
+            wantsPlayback = false;
             handler.removeCallbacksAndMessages(null);
             retryPending = false;
             player.pause();
@@ -70,14 +72,15 @@ public class PlaybackService extends MediaSessionService {
     }
 
     private void scheduleReconnect() {
-        if (currentUrl == null || retryPending || retryCount >= 8) return;
+        if (!wantsPlayback || currentUrl == null || retryPending || retryCount >= 8) return;
         retryPending = true;
         long delay = Math.min(30000L, 2000L * (1L << retryCount));
         retryCount++;
         handler.postDelayed(() -> {
             retryPending = false;
-            if (player == null || currentUrl == null || player.getPlayWhenReady()) {
-                if (player != null && currentUrl != null) { player.prepare(); player.play(); }
+            if (player != null && currentUrl != null && wantsPlayback) {
+                player.prepare();
+                player.play();
             }
         }, delay);
     }

@@ -329,10 +329,8 @@ function reconcile(){
   const requestedTrack=config.tracks?.find(item=>item.id===config.priorityTrackId);
   if(!requestedTrack){handledPriorityRequestId=config.priorityRequestId;log("Ignoring stale admin broadcast request: selected track is missing from the ON AIR library; Auto DJ may continue.");postStatus();}
   else{
-   if(processOnAir&&mode!=="Scheduled DW relay"&&mode!=="Scheduled Radio Jambo relay"){
-    stopMain("Admin selected a Music Library track");
-    setMode("Standby");
-   }
+   // Keep the current Auto DJ source on air while the Admin track is prepared.
+   // playPriorityTrack switches sources only after the replacement MP3 is ready.
    if((!processOnAir||mode==="Auto DJ")&&!autoDjPreparing)playPriorityTrack();
    return;
   }
@@ -361,11 +359,10 @@ http.createServer((req,res)=>{
  if(req.url==="/status"){res.writeHead(200,{"content-type":"application/json"});return res.end(JSON.stringify({mode,active:ACTIVE,leader,held:Date.now()<holdUntil,recordingActive:!!recording}));}
  if(req.url==="/control/refresh"&&req.method==="POST"){
   if(!auth(req)){res.writeHead(401);return res.end();}
-  // Invalidate the prepared queue and force a fresh config read. If Auto DJ is
-  // currently on air, replace it now; scheduled relays, presenter holds and
-  // one-off admin tracks keep their priority and finish normally.
+  // Invalidate the prepared queue and force a fresh config read without
+  // interrupting the current Icecast source. Admin priority playback takes
+  // over only after playPriorityTrack() has prepared its replacement MP3.
   lastIds="";playlistRefreshAt=0;
-  if(mode==="Auto DJ"&&processOnAir){stopMain("Admin requested immediate Auto DJ playlist refresh");setMode("Standby");}
   refresh().catch(error=>log("Admin-triggered broadcast refresh failed:",error.message));
   res.writeHead(200,{"content-type":"application/json"});return res.end('{"ok":true,"message":"Playlist refresh accepted"}');
  }

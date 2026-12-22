@@ -24,3 +24,7 @@ $("#live-toggle").onclick=()=>liveSocket?stopLive():startLive();
 document.querySelectorAll("[data-scroll]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.scroll)?.scrollIntoView({behavior:"smooth"}));
 function tick(){const f=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Dar_es_Salaam",hour:"2-digit",minute:"2-digit",second:"2-digit"});$("#clock").textContent=f.format(new Date());}tick();setInterval(tick,1000);
 api("/api/status").then(s=>{if(s.admin){$("#login").hidden=true;$("#studio").hidden=false;$("#logout").hidden=false;load();refreshTimer=setInterval(load,12000);}}).catch(()=>{});
+
+// Keep the complete administration interface inside the Android Admin app WebView.
+const fullAdminToggle=$("#full-admin-toggle");
+if(fullAdminToggle){fullAdminToggle.onclick=()=>{const panel=$("#full-admin-content");const opening=panel.hidden;panel.hidden=!opening;fullAdminToggle.textContent=opening?"Close controls ↑":"Open controls ↓";fullAdminToggle.setAttribute("aria-expanded",String(opening));if(opening)panel.scrollIntoView({behavior:"smooth",block:"start"});};}

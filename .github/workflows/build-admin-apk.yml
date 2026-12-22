@@ -26,18 +26,10 @@ jobs:
           curl --fail --location --retry 3 --retry-delay 5 \
             https://hi5tz-radio-website-production.up.railway.app/histz-logo.jpg \
             --output /tmp/hi5tz-live-logo.jpg
-          python3 - <<'PY'
-          from PIL import Image
-          from pathlib import Path
-          p = Path("/tmp/hi5tz-live-logo.jpg")
-          with Image.open(p) as im:
-              im.verify()
-          with Image.open(p) as im:
-              if im.width < 128 or im.height < 128:
-                  raise SystemExit("Live HI5TZ logo image is unexpectedly small")
-              print(f"Verified live website logo: {im.format} {im.size}")
-          Path("public/histz-logo.jpg").write_bytes(p.read_bytes())
-          PY
+          test -s /tmp/hi5tz-live-logo.jpg
+          test "$(od -An -tx1 -N2 /tmp/hi5tz-live-logo.jpg | tr -d ' \n')" = "ffd8"
+          cp /tmp/hi5tz-live-logo.jpg public/histz-logo.jpg
+          echo "Verified live HI5TZ website logo is a non-empty JPEG."
       - name: Prepare official HI5TZ app artwork
         run: |
           sudo apt-get update

@@ -105,7 +105,7 @@ jobs:
           ]
           for permission in permissions:
               if permission not in s:
-                  s = s.replace(marker, permission + '\\n    ' + marker, 1)
+                  s = s.replace(marker, permission + '\n    ' + marker, 1)
           p.write_text(s)
           print("Verified INTERNET, RECORD_AUDIO and MODIFY_AUDIO_SETTINGS are declared.")
           PY

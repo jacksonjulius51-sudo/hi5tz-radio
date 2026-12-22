@@ -26,7 +26,7 @@ function setMode(v){
  postStatus();
 }
 function stopMain(reason){if(!processOnAir)return;const c=processOnAir;processOnAir=null;log("Stopping",mode,reason);c.kill("SIGTERM");}
-function stopRecording(reason){if(!recording)return;const c=recording;recording=null;log("Stop DW recorder:",reason);c.kill("SIGTERM");}
+function stopRecording(reason){if(!recording)return;const c=recording;recording=null;recordingFile=null;log("Stop relay recorder:",reason);c.kill("SIGTERM");}
 function handleStreamError(child,label,chunk){const message=String(chunk).trim();log(label+":",message.slice(0,300));if(/broken pipe|connection refused|connection reset|i\/o error|error writing header|http error 403|403 forbidden|access denied|server returned 5\d\d/i.test(message)&&processOnAir===child){processOnAir=null;child.kill("SIGTERM");slotKey=null;stopRecording("DW relay output lost");setMode("Standby");log(label+" output lost; restarting broadcast automatically.");setTimeout(reconcile,0);}}
 async function getConfig(){const r=await fetch(CONFIG_URL,{headers:{authorization:"Bearer "+TOKEN,"cache-control":"no-cache"},signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error("Config HTTP "+r.status);config=await r.json();const base=new URL(CONFIG_URL).origin;config.tracks=(config.tracks||[]).map(track=>({...track,url:track.url?new URL(track.url,base).href:""}));}
 function runFfmpeg(args){
@@ -156,8 +156,9 @@ async function startAutoDj(){
   if(!processOnAir&&config?.autoDj)setTimeout(reconcile,10000);
  }finally{autoDjPreparing=false;}
 }
-async function finalizeRecording(slot,sk,sourceLabel="DW Kiswahili"){
- const file=recordingFile;recordingFile=null;if(!file||!fs.existsSync(file))return;
+async function finalizeRecording(file,slot,sk,sourceLabel="DW Kiswahili"){
+ if(!file||!fs.existsSync(file))return;
+ if(recordingFile===file)recordingFile=null;
  try{
   const size=fs.statSync(file).size;if(size<4096||!ready())throw Error("Storage unavailable or recording too small");
   const id=crypto.randomUUID(),key="dw-recordings/"+id+".mp3";
@@ -173,8 +174,8 @@ function startRecorder(url,slot,sk,sourceLabel="DW Kiswahili"){
  const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-reconnect","1","-reconnect_streamed","1","-reconnect_delay_max","5","-i",url,"-vn","-c:a","libmp3lame","-b:a","128k","-f","mp3",file],{stdio:["ignore","ignore","pipe"]});
  recording=c;recordingFile=file;log(sourceLabel+" relay recording started:",slot.label);
  c.stderr.on("data",b=>log(sourceLabel+" recorder:",String(b).trim().slice(0,300)));
- c.on("exit",()=>{if(recording===c)recording=null;finalizeRecording(slot,sk,sourceLabel);});
- c.on("error",e=>{log(sourceLabel+" recorder error:",e.message);if(recording===c)recording=null;finalizeRecording(slot,sk,sourceLabel);});
+ c.on("exit",()=>{if(recording===c)recording=null;finalizeRecording(file,slot,sk,sourceLabel);});
+ c.on("error",e=>{log(sourceLabel+" recorder error:",e.message);if(recording===c)recording=null;finalizeRecording(file,slot,sk,sourceLabel);});
 }
 function currentSlot(){
  if(!config?.dwEnabled)return null;const p=tz(),mins=Number(p.hour)*60+Number(p.minute);

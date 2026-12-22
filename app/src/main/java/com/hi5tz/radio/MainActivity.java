@@ -12,6 +12,7 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import org.json.JSONTokener;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -32,7 +33,11 @@ public class MainActivity extends Activity {
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
         webView.setWebChromeClient(new WebChromeClient());
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                view.evaluateJavascript("(function(){var s=document.createElement('style');s.textContent='#play,#audio,.volume-control{display:none!important}';document.head.appendChild(s)})()", null);
+            }
+        });
         root.addView(webView, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
         LinearLayout controls = new LinearLayout(this);
@@ -59,21 +64,26 @@ public class MainActivity extends Activity {
                 return;
             }
             status.setText("Connecting to HI5TZ Radio…");
-            webView.evaluateJavascript("(function(){var a=document.querySelector('#audio');return a&&a.src?a.src:''})()", value -> {
-                String url = value == null ? "" : value.replace("\\\"","").replace("\\\\","\\");
-                if (url.startsWith("https://") || url.startsWith("http://")) {
-                    Intent play = new Intent(this, PlaybackService.class).setAction(PlaybackService.ACTION_PLAY_URL);
-                    play.putExtra(PlaybackService.EXTRA_URL, url);
-                    if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(play); else startService(play);
-                    playing = true;
-                    playButton.setText("PAUSE");
-                    status.setText("Playing — background audio enabled");
-                } else {
-                    status.setText("Stream not ready. Refresh the page, then try again.");
+            String script = "(async function(){var a=document.querySelector('#audio');if(a&&a.src)return a.src;try{var s=await fetch('/api/status',{cache:'no-store'}).then(r=>r.json());return s.liveStreamUrl||''}catch(e){return ''}})()";
+            webView.evaluateJavascript(script, value -> {
+                try {
+                    Object parsed = new JSONTokener(value == null ? "\"\"" : value).nextValue();
+                    String url = parsed instanceof String ? (String) parsed : "";
+                    if (url.startsWith("https://") || url.startsWith("http://")) {
+                        Intent play = new Intent(this, PlaybackService.class).setAction(PlaybackService.ACTION_PLAY_URL);
+                        play.putExtra(PlaybackService.EXTRA_URL, url);
+                        if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(play); else startService(play);
+                        playing = true;
+                        playButton.setText("PAUSE");
+                        status.setText("Playing — background audio enabled");
+                    } else {
+                        status.setText("Live stream is not available. Try again shortly.");
+                    }
+                } catch (Exception e) {
+                    status.setText("Could not read the live stream address. Please retry.");
                 }
             });
         });
-
         webView.loadUrl(SITE);
     }
 

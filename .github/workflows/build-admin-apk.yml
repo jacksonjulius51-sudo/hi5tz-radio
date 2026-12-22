@@ -25,10 +25,33 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
+          python3 -m pip install --user pillow
           mkdir -p assets
-          # Use the exact supplied HI5TZ station artwork for the Admin app.
-          ffmpeg -y -i public/histz-logo.jpg -vf "scale=1024:1024:force_original_aspect_ratio=decrease,pad=1024:1024:(ow-iw)/2:(oh-ih)/2:color=#071b35" -frames:v 1 assets/icon-only.png
-          ffmpeg -y -f lavfi -i "color=c=#071b35:s=2732x2732:d=1" -i assets/icon-only.png -filter_complex "[1:v]scale=1024:1024[logo];[0:v][logo]overlay=(W-w)/2:(H-h)/2" -frames:v 1 assets/splash.png
+          # Use the exact HI5TZ website logo. Remove only the white outside the
+          # circular emblem so Android's launcher icon has transparent corners.
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          src = Image.open("public/histz-logo.jpg").convert("RGB")
+          w, h = src.size
+          side = min(w, h)
+          left = (w - side) // 2
+          top = (h - side) // 2
+          src = src.crop((left, top, left + side, top + side)).resize((1024, 1024), Image.Resampling.LANCZOS)
+          mask = Image.new("L", (1024, 1024), 0)
+          draw = ImageDraw.Draw(mask)
+          draw.ellipse((1, 1, 1022, 1022), fill=255)
+          # Slightly soften the circular edge without changing the logo artwork.
+          mask = mask.resize((2048, 2048), Image.Resampling.LANCZOS).resize((1024, 1024), Image.Resampling.LANCZOS)
+          icon = src.convert("RGBA")
+          icon.putalpha(mask)
+          icon.save("assets/icon-only.png")
+          # Keep the original official artwork on the station's blue splash screen.
+          splash_logo = Image.open("public/histz-logo.jpg").convert("RGB")
+          splash_logo.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
+          canvas = Image.new("RGB", (2732, 2732), "#071b35")
+          canvas.paste(splash_logo, ((2732 - splash_logo.width) // 2, (2732 - splash_logo.height) // 2))
+          canvas.save("assets/splash.png")
+          PY
       - name: Generate Android app project
         run: |
           npm install --no-save @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets

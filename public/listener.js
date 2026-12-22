@@ -16,7 +16,7 @@ function updateMediaSession() {
         artist: "Live music, news and programmes",
         album: "HI5TZ Radio",
         artwork: [
-          { src: "/histz-logo.jpg", sizes: "512x512", type: "image/jpeg" }
+          { src: "https://raw.githubusercontent.com/jacksonjulius51-sudo/hi5tz-radio/main/app/src/main/res/drawable-nodpi/file_0000000023d082118746b1edc8c583ca.png", sizes: "512x512", type: "image/png" }
         ]
       });
     }

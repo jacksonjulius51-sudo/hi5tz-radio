@@ -512,6 +512,7 @@ app.post("/api/admin/broadcast/track", requireAdmin, (req, res) => {
   const settings = readJson(SETTINGS_FILE);
   settings.priorityTrackId = track.id;
   settings.priorityRequestId = crypto.randomUUID();
+  settings.priorityRequestAt = Date.now();
   writeJson(SETTINGS_FILE, settings);
   res.json({ ok: true, message: track.name + " has been queued for broadcast. It will take over Auto DJ when the broadcast engine receives the request." });
 });
@@ -1802,7 +1803,7 @@ app.get("/internal/broadcast/config", async (req,res) => {
   try {
     const settings=readJson(SETTINGS_FILE), base=(process.env.PUBLIC_SITE_URL || "https://hi5tz-radio-website-production.up.railway.app").replace(/\/$/,"");
     const tracks=await Promise.all(readTracks().filter(t=>t.onAir!==false).map(async t=>({id:t.id,name:t.name,url:t.storageKey?await musicObjectUrl(t):base+"/music/"+encodeURIComponent(t.id)})));
-    res.set("Cache-Control","no-store").json({autoDj:!!settings.autoDj,priorityTrackId:settings.priorityTrackId||"",priorityRequestId:settings.priorityRequestId||"",handledPriorityRequestId:externalBroadcastState.priorityRequestId||settings.handledPriorityRequestId||"",dwEnabled:settings.dwKiswahiliScheduleEnabled!==false,dwStreamUrl:settings.dwKiswahiliStreamUrl||process.env.DW_KISWAHILI_STREAM_URL||"",manualBroadcast:settings.manualBroadcast||null,slots:DW_NEWS_SLOTS,tracks});
+    res.set("Cache-Control","no-store").json({autoDj:!!settings.autoDj,priorityTrackId:settings.priorityTrackId||"",priorityRequestId:settings.priorityRequestId||"",handledPriorityRequestId:externalBroadcastState.priorityRequestId||settings.handledPriorityRequestId||(!settings.priorityRequestAt?settings.priorityRequestId:""),dwEnabled:settings.dwKiswahiliScheduleEnabled!==false,dwStreamUrl:settings.dwKiswahiliStreamUrl||process.env.DW_KISWAHILI_STREAM_URL||"",manualBroadcast:settings.manualBroadcast||null,slots:DW_NEWS_SLOTS,tracks});
   } catch(e) { res.status(503).json({error:"Broadcast configuration unavailable"}); }
 });
 app.post("/internal/broadcast/music-recordings", (req,res) => {

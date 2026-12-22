@@ -154,7 +154,10 @@ async function startAutoDj(){
  }catch(error){
   log("AutoDJ preparation failed:",error.message);
   if(!processOnAir&&config?.autoDj)setTimeout(reconcile,10000);
- }finally{autoDjPreparing=false;}
+ }finally{
+  autoDjPreparing=false;
+  if(config?.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId&&!slotKey&&!processOnAir)setTimeout(reconcile,0);
+ }
 }
 async function finalizeRecording(file,slot,sk,sourceLabel="DW Kiswahili"){
  if(!file||!fs.existsSync(file))return;
@@ -284,7 +287,21 @@ function reconcile(){
  // Admin app previously selected the persistent "Auto DJ" broadcast mode.
  // Scheduled DW and Radio Jambo checks above remain higher priority.
  if(manual?.mode==="show"){slotKey=null;if(!processOnAir)startManualShow(manual);return;}
- if(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId){const requestedTrack=config.tracks?.find(item=>item.id===config.priorityTrackId);if(!requestedTrack){handledPriorityRequestId=config.priorityRequestId;log("Ignoring stale admin broadcast request: selected track is missing from the ON AIR library; Auto DJ may continue.");postStatus();}else{if(!processOnAir)playPriorityTrack();return;}}
+ if(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId){
+  const requestedTrack=config.tracks?.find(item=>item.id===config.priorityTrackId);
+  if(!requestedTrack){handledPriorityRequestId=config.priorityRequestId;log("Ignoring stale admin broadcast request: selected track is missing from the ON AIR library; Auto DJ may continue.");postStatus();}
+  else{
+   // Never interrupt scheduled relays (they were handled above). For any
+   // non-scheduled source, stop the current Auto DJ/show before preparing
+   // the explicitly requested library track.
+   if(processOnAir&&mode!=="Scheduled DW relay"&&mode!=="Scheduled Radio Jambo relay"){
+    stopMain("Admin selected a Music Library track");
+    setMode("Standby");
+   }
+   if(!processOnAir&&!autoDjPreparing)playPriorityTrack();
+   return;
+  }
+ }
  if(manual?.mode==="autoDj"){slotKey=null;if(!processOnAir)startAutoDj();return;}
  if(!processOnAir&&config.autoDj)startAutoDj();else if(!processOnAir)setMode("Standby");
 }

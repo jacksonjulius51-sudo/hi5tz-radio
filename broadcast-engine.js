@@ -12,7 +12,7 @@ const REDIS_HOST=process.env.REDIS_HOST||"",REDIS_PORT=Number(process.env.REDIS_
 let leader=false,leaseBusy=false,radioJamboFailedKey="",activeRadioJamboKey="";
 const ready=()=>!!(process.env.S3_ENDPOINT&&process.env.S3_BUCKET&&process.env.AWS_ACCESS_KEY_ID&&process.env.AWS_SECRET_ACCESS_KEY);
 const s3=new S3Client({region:process.env.S3_REGION||"auto",endpoint:process.env.S3_ENDPOINT,credentials:ready()?{accessKeyId:process.env.AWS_ACCESS_KEY_ID,secretAccessKey:process.env.AWS_SECRET_ACCESS_KEY}:undefined});
-let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="",lastFirstTrackId="",playlistRefreshAt=0,autoDjPreparing=false,playlistPreparing=false,handledPriorityRequestId='',refreshing=false,refreshAgain=false,warmTrackPromise=null,statusSyncBusy=false,statusSyncAgain=false,configRetryTimer=null;
+let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="",lastFirstTrackId="",playlistRefreshAt=0,autoDjPreparing=false,playlistPreparing=false,handledPriorityRequestId='',refreshing=false,refreshAgain=false,warmTrackPromise=null,warmTrackFile=null,warmTrackId="",statusSyncBusy=false,statusSyncAgain=false,configRetryTimer=null;
 const playlist="/tmp/hi5tz-autodj-playlist.txt",normalizedDir="/tmp/hi5tz-autodj-normalized",target=()=>"icecast://source:"+encodeURIComponent(PASSWORD)+"@"+HOST+":"+ICECAST_PORT+MOUNT;
 const log=(...x)=>console.log(new Date().toISOString(),...x),auth=req=>!!TOKEN&&req.headers.authorization==="Bearer "+TOKEN;
 function redisCommand(parts){return new Promise((resolve,reject)=>{if(!REDIS_HOST)return reject(new Error("REDIS_HOST is not configured"));const socket=net.createConnection({host:REDIS_HOST,port:REDIS_PORT});let data="",done=false;const finish=(err,value)=>{if(done)return;done=true;socket.destroy();err?reject(err):resolve(value);};const args=parts.map(v=>String(v));const payload="*"+args.length+"\r\n"+args.map(v=>"$"+Buffer.byteLength(v)+"\r\n"+v+"\r\n").join("");socket.setTimeout(2500,()=>finish(new Error("Redis command timed out")));socket.once("error",e=>finish(e));socket.once("connect",()=>socket.write(payload));socket.on("data",chunk=>{data+=chunk.toString();const end=data.indexOf("\r\n");if(end<0)return;const line=data.slice(0,end);if(line.startsWith("+"))finish(null,line.slice(1));else if(line.startsWith("-"))finish(new Error("Redis: "+line.slice(1)));else if(line.startsWith(":"))finish(null,Number(line.slice(1)));else if(line.startsWith("$")){const n=Number(line.slice(1));if(n===-1)finish(null,null);else if(data.length>=end+2+n+2)finish(null,data.slice(end+2,end+2+n));}});});}
@@ -83,14 +83,20 @@ async function normalizeTrack(track){
  }catch(error){try{fs.unlinkSync(temp);}catch{}throw error;}
 }
 function warmAutoDjFirstTrack(){
+ if(warmTrackFile&&fs.existsSync(warmTrackFile))return Promise.resolve(warmTrackFile);
  if(warmTrackPromise||!ACTIVE||!config?.autoDj||!config.tracks?.length)return warmTrackPromise;
  const priorityId=mode==="Admin track broadcast"?String(config.priorityTrackId||""):"";
  const tracks=config.tracks.filter(track=>!priorityId||String(track.id)!==priorityId);
  warmTrackPromise=(async()=>{
   for(const track of tracks){
-   if(!ACTIVE||!config?.autoDj) return null;
-   try{const file=await normalizeTrack(track);log("Auto DJ handover track preloaded during relay:",String(track.name||track.id));return file;}
-   catch(error){log("Auto DJ handover preload skipped:",String(track.name||track.id),error.message);}
+   if(!ACTIVE||!config?.autoDj)return null;
+   try{
+    const file=await normalizeTrack(track);
+    if(!ACTIVE||!config?.autoDj)return null;
+    warmTrackFile=file;warmTrackId=String(track.id);
+    log("Auto DJ handover track preloaded during relay:",String(track.name||track.id));
+    return file;
+   }catch(error){log("Auto DJ handover preload skipped:",String(track.name||track.id),error.message);}
   }
   log("Auto DJ handover preload found no playable track.");return null;
  })().finally(()=>{warmTrackPromise=null;});
@@ -152,6 +158,19 @@ async function startAutoDj(){
   if(warmTrackPromise)await warmTrackPromise;
   const uniqueTracks=[...new Map(config.tracks.filter(t=>t&&t.id).map(t=>[String(t.id),t])).values()];
   const ids=uniqueTracks.map(t=>t.id).join("|");
+  // Use the track decoded during the Admin broadcast immediately at handover.
+  // This avoids a second download/transcode after the Admin song ends.
+  if(warmTrackFile&&fs.existsSync(warmTrackFile)){
+   const file=warmTrackFile,warmedId=warmTrackId;
+   warmTrackFile=null;warmTrackId="";
+   if(!config.autoDj||Date.now()<holdUntil||slotKey||processOnAir)return;
+   lastFirstTrackId=warmedId;
+   log("Starting preloaded Auto DJ handover track immediately:",warmedId);
+   launchAutoDjFirstTrack(file);
+   autoDjPreparing=false;
+   setTimeout(()=>prepareRemainingTracks(uniqueTracks.filter(t=>String(t.id)!==warmedId),[file],ids),0);
+   return;
+  }
   if(ids!==lastIds||!fs.existsSync(playlist)||Date.now()>playlistRefreshAt){
    log("Preparing Auto DJ first track while the rest of the library loads:",uniqueTracks.length,"tracks");
    let firstFile=null,firstIndex=-1;

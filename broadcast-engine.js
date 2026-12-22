@@ -185,11 +185,10 @@ function currentSlot(){
  return (config.slots||[]).find(s=>{const d=mins-(s.hour*60+s.minute);return d>=0&&d<s.durationMinutes;})||null;
 }
 function startDw(slot,sk){
- if(!ACTIVE||!leader||!PASSWORD||!config?.dwStreamUrl||!/^https:\/\//i.test(config.dwStreamUrl)||Date.now()<holdUntil)return;
+ if(!ACTIVE||!leader||!PASSWORD||!config?.dwStreamUrl||!/^https:\/\//i.test(config.dwStreamUrl))return;
  if(processOnAir&&mode!=="Scheduled DW relay")stopMain("DW schedule handover");
- if(processOnAir)return;
- slotKey=sk;const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-reconnect","1","-reconnect_streamed","1","-reconnect_delay_max","5","-i",config.dwStreamUrl,"-vn","-af","highpass=f=35,lowpass=f=16000,afftdn=nf=-35:tn=1,loudnorm=I=-18:TP=-2:LRA=11","-c:a","libmp3lame","-b:a","128k","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
- processOnAir=c;setMode("Scheduled DW relay");warmAutoDjFirstTrack();startRecorder(config.dwStreamUrl,slot,sk);
+ if(processOnAir)return; slotKey=sk;const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-reconnect","1","-reconnect_streamed","1","-reconnect_delay_max","5","-i",config.dwStreamUrl,"-vn","-af","aresample=44100,highpass=f=35,lowpass=f=7500,afftdn=nf=-35:tn=1,loudnorm=I=-18:TP=-2:LRA=11","-c:a","libmp3lame","-b:a","128k","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
+ processOnAir=c;setMode("Scheduled DW relay");warmAutoDjFirstTrack();
  c.stderr.on("data",b=>handleStreamError(c,"DW relay",b));
  c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;slotKey=null;stopRecording("DW relay ended");setMode("Standby");setTimeout(reconcile,0);});
  c.on("error",e=>{log("DW relay error:",e.message);if(processOnAir===c)processOnAir=null;slotKey=null;stopRecording("DW relay error");setMode("Standby");setTimeout(reconcile,0);});
@@ -253,9 +252,11 @@ async function completeRadioJamboSchedule(){
  slotKey=null;stopMain("Radio Jambo programme ended");stopRecording("Radio Jambo programme ended");setMode("Standby");setTimeout(reconcile,0);
 }
 function startRadioJambo(slot){
- if(!ACTIVE||!leader||!PASSWORD||!slot||slotKey||processOnAir||Date.now()<holdUntil)return;
+ if(!ACTIVE||!leader||!PASSWORD||!slot)return;
+ if(processOnAir&&mode!=="Scheduled Radio Jambo relay")stopMain("Radio Jambo schedule handover");
+ if(processOnAir)return;
  const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-rw_timeout","15000000","-reconnect","1","-reconnect_streamed","1","-reconnect_delay_max","5","-i",slot.url,"-vn","-c:a","libmp3lame","-b:a","128k","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
- slotKey=slot.key;activeRadioJamboKey=slot.key;processOnAir=c;setMode("Scheduled Radio Jambo relay");warmAutoDjFirstTrack();startRecorder(slot.url,{label:"Radio Jambo"},slot.key,"Radio Jambo");
+ slotKey=slot.key;activeRadioJamboKey=slot.key;processOnAir=c;setMode("Scheduled Radio Jambo relay");warmAutoDjFirstTrack();
  c.stderr.on("data",b=>handleStreamError(c,"Radio Jambo relay",b));
  c.on("exit",(code)=>{if(processOnAir!==c)return;processOnAir=null;stopRecording("Radio Jambo relay ended");radioJamboFailedKey=slot.key;slotKey=null;setMode("Standby");log("Radio Jambo relay ended unexpectedly; Auto DJ fallback enabled for this schedule window.",code);setTimeout(reconcile,0);});
  c.on("error",err=>{if(processOnAir!==c)return;processOnAir=null;stopRecording("Radio Jambo relay error");radioJamboFailedKey=slot.key;slotKey=null;log("Radio Jambo relay error:",err.message);setMode("Standby");setTimeout(reconcile,0);});
@@ -270,30 +271,32 @@ function startManualShow(show){
  c.on("error",err=>{log("Manual show relay error:",err.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,4000);});
 }
 function reconcile(){
- if(!ACTIVE||!leader||!config||Date.now()<holdUntil)return;
- // Scheduled DW has broadcast priority over manual Auto DJ, manual shows and track requests.
- // This prevents a previously selected Admin Auto DJ mode from masking a scheduled DW slot.
- if(slotKey)return;
+ if(!ACTIVE||!leader||!config)return;
+ // DW is the absolute scheduled priority, including over Radio Jambo and presenter holds.
  const scheduledDw=currentSlot();
  if(scheduledDw&&config.dwStreamUrl){
   const p=tz(),sk=p.year+"-"+p.month+"-"+p.day+"-"+scheduledDw.hour;
-  startDw(scheduledDw,sk);
-  if(slotKey||processOnAir&&mode==="Scheduled DW relay")return;
+  if(!(slotKey===sk&&mode==="Scheduled DW relay")){
+   startDw(scheduledDw,sk);
+  }
+  if(mode==="Scheduled DW relay"||slotKey===sk)return;
  }
+ // Keep an active DW relay protected even if its schedule configuration refreshes.
+ if(slotKey&&mode==="Scheduled DW relay")return;
+ // Scheduled Radio Jambo outranks presenter holds, manual shows, selected tracks and Auto DJ.
  const jambo=radioJamboSlot();
- if(jambo&&radioJamboFailedKey!==jambo.key){startRadioJambo(jambo);if(slotKey)return;}
+ if(jambo&&radioJamboFailedKey!==jambo.key){
+  if(!(slotKey===jambo.key&&mode==="Scheduled Radio Jambo relay"))startRadioJambo(jambo);
+  if(mode==="Scheduled Radio Jambo relay"||slotKey===jambo.key)return;
+ }
+ if(slotKey)return;
+ if(Date.now()<holdUntil)return;
  const manual=config.manualBroadcast||null;
- // A manually selected library track must take over Auto DJ, even when the
- // Admin app previously selected the persistent "Auto DJ" broadcast mode.
- // Scheduled DW and Radio Jambo checks above remain higher priority.
- if(manual?.mode==="show"){slotKey=null;if(!processOnAir)startManualShow(manual);return;}
+ if(manual?.mode==="show"){if(!processOnAir)startManualShow(manual);return;}
  if(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId){
   const requestedTrack=config.tracks?.find(item=>item.id===config.priorityTrackId);
   if(!requestedTrack){handledPriorityRequestId=config.priorityRequestId;log("Ignoring stale admin broadcast request: selected track is missing from the ON AIR library; Auto DJ may continue.");postStatus();}
   else{
-   // Never interrupt scheduled relays (they were handled above). For any
-   // non-scheduled source, stop the current Auto DJ/show before preparing
-   // the explicitly requested library track.
    if(processOnAir&&mode!=="Scheduled DW relay"&&mode!=="Scheduled Radio Jambo relay"){
     stopMain("Admin selected a Music Library track");
     setMode("Standby");
@@ -302,14 +305,14 @@ function reconcile(){
    return;
   }
  }
- if(manual?.mode==="autoDj"){slotKey=null;if(!processOnAir)startAutoDj();return;}
+ if(manual?.mode==="autoDj"){if(!processOnAir)startAutoDj();return;}
  if(!processOnAir&&config.autoDj)startAutoDj();else if(!processOnAir)setMode("Standby");
 }
 async function refresh(){
  if(refreshing)return;refreshing=true;
  try{const previous=config?.tracks?.map(t=>t.id).join("|")||"",oldAuto=!!config?.autoDj,oldPriority=config?.priorityRequestId||"",oldManual=config?.manualBroadcast?.requestId||"";await getConfig();const next=config.tracks?.map(t=>t.id).join("|")||"",newPriority=config.priorityRequestId||"",newManual=config?.manualBroadcast?.requestId||"";
- if(ACTIVE&&processOnAir&&newManual!==oldManual){stopMain("Admin changed the broadcast source");slotKey=null;setMode("Standby");}
- else if(ACTIVE&&processOnAir&&newPriority!==oldPriority&&mode!=="Scheduled DW relay"){stopMain("Admin selected a track for broadcast");setMode("Standby");}
+ if(ACTIVE&&processOnAir&&newManual!==oldManual&&mode!=="Scheduled DW relay"&&mode!=="Scheduled Radio Jambo relay"){stopMain("Admin changed the broadcast source");slotKey=null;setMode("Standby");}
+ else if(ACTIVE&&processOnAir&&newPriority!==oldPriority&&mode!=="Scheduled DW relay"&&mode!=="Scheduled Radio Jambo relay"){stopMain("Admin selected a track for broadcast");setMode("Standby");}
  else if(ACTIVE&&processOnAir&&mode==="Auto DJ"&&(previous!==next||oldAuto!==!!config.autoDj)){stopMain("Playlist updated");setMode("Standby");}
  reconcile();
  }catch(e){log("Config refresh failed:",e.message);}
@@ -318,7 +321,7 @@ async function refresh(){
 http.createServer((req,res)=>{
  if(req.url==="/health"){res.writeHead(200,{"content-type":"application/json"});return res.end(JSON.stringify({ok:true,active:ACTIVE,leader,mode,configConnected:!!config,trackCount:config?.tracks?.length||0,icecastConfigured:!!PASSWORD,storageReady:ready(),dwConfigured:!!config?.dwStreamUrl}));}
  if(req.url==="/status"){res.writeHead(200,{"content-type":"application/json"});return res.end(JSON.stringify({mode,active:ACTIVE,leader,held:Date.now()<holdUntil,recordingActive:!!recording}));}
- if(req.url==="/control/hold"&&req.method==="POST"){if(!auth(req)){res.writeHead(401);return res.end();}if(mode==="Scheduled DW relay"){res.writeHead(409);return res.end("DW programme is on air");}holdUntil=Date.now()+45000;stopMain("Presenter microphone priority");setMode("Paused for live presenter");res.writeHead(200);return res.end('{"ok":true}');}
+ if(req.url==="/control/hold"&&req.method==="POST"){if(!auth(req)){res.writeHead(401);return res.end();}if(mode==="Scheduled DW relay"||mode==="Scheduled Radio Jambo relay"){res.writeHead(409);return res.end("Scheduled relay is on air");}holdUntil=Date.now()+45000;stopMain("Presenter microphone priority");setMode("Paused for live presenter");res.writeHead(200);return res.end('{"ok":true}');}
  if(req.url==="/control/release"&&req.method==="POST"){if(!auth(req)){res.writeHead(401);return res.end();}holdUntil=0;setMode("Standby");res.writeHead(200);res.end('{"ok":true}');setTimeout(reconcile,500);return;}
  res.writeHead(404);res.end();
 }).listen(PORT,"0.0.0.0",()=>log("HI5TZ Broadcast Engine listening",PORT,"active",ACTIVE));

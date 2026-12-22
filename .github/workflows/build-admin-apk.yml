@@ -21,6 +21,23 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      - name: Fetch the exact logo served by the live HI5TZ Radio website
+        run: |
+          curl --fail --location --retry 3 --retry-delay 5 \
+            https://hi5tz-radio-website-production.up.railway.app/histz-logo.jpg \
+            --output /tmp/hi5tz-live-logo.jpg
+          python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          p = Path("/tmp/hi5tz-live-logo.jpg")
+          with Image.open(p) as im:
+              im.verify()
+          with Image.open(p) as im:
+              if im.width < 128 or im.height < 128:
+                  raise SystemExit("Live HI5TZ logo image is unexpectedly small")
+              print(f"Verified live website logo: {im.format} {im.size}")
+          Path("public/histz-logo.jpg").write_bytes(p.read_bytes())
+          PY
       - name: Prepare official HI5TZ app artwork
         run: |
           sudo apt-get update

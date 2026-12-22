@@ -8,6 +8,8 @@ on:
       - 'settings.gradle.kts'
       - 'gradle.properties'
       - '.github/workflows/android-apk.yml'
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,9 +24,17 @@ jobs:
           gradle-version: '8.11.1'
       - name: Build debug APK
         run: gradle assembleDebug
-      - name: Upload APK
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HI5TZ-Radio-Android-debug
+          name: HI5TZ-Radio-Original-First-App
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+      - name: Publish original first app download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: hi5tz-radio-first-app
+          name: HI5TZ Radio — Original First App
+          body: Original first HI5TZ Radio Android app build, restored from the first working app source. Later experimental app updates are not included.
+          files: app/build/outputs/apk/debug/app-debug.apk
+          make_latest: true

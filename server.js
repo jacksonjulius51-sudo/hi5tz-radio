@@ -550,6 +550,9 @@ app.post("/api/admin/broadcast/track", requireAdmin, (req, res) => {
   track.onAir = true;
   saveTracks(tracks);
   const settings = readJson(SETTINGS_FILE);
+  // A one-off Admin track must hand back to the 24/7 Auto DJ when it ends.
+  // Keep Auto DJ enabled so the engine never falls into Standby after this track.
+  settings.autoDj = true;
   settings.priorityTrackId = track.id;
   settings.priorityRequestId = crypto.randomUUID();
   settings.priorityRequestAt = Date.now();

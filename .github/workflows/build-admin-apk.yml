@@ -64,6 +64,57 @@ jobs:
           npm install --no-save @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
           npx cap add android
           npx @capacitor/assets generate --android
+          # Add an explicit Android runtime permission bridge for microphone access.
+          mkdir -p android/app/src/main/java/com/hi5tz/radioadmin
+          cat > android/app/src/main/java/com/hi5tz/radioadmin/MicrophonePermissionPlugin.java <<'JAVA'
+          package com.hi5tz.radioadmin;
+
+          import android.Manifest;
+          import com.getcapacitor.PermissionState;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import com.getcapacitor.annotation.Permission;
+          import com.getcapacitor.annotation.PermissionCallback;
+
+          @CapacitorPlugin(name = "MicrophonePermission", permissions = {
+              @Permission(alias = "microphone", strings = { Manifest.permission.RECORD_AUDIO })
+          })
+          public class MicrophonePermissionPlugin extends Plugin {
+              @PluginMethod
+              public void request(PluginCall call) {
+                  if (getPermissionState("microphone") == PermissionState.GRANTED) {
+                      call.resolve();
+                  } else {
+                      requestPermissionForAlias("microphone", call, "microphonePermissionCallback");
+                  }
+              }
+
+              @PermissionCallback
+              private void microphonePermissionCallback(PluginCall call) {
+                  if (getPermissionState("microphone") == PermissionState.GRANTED) {
+                      call.resolve();
+                  } else {
+                      call.reject("Microphone permission denied. Enable microphone access in Android Settings.");
+                  }
+              }
+          }
+          JAVA
+          cat > android/app/src/main/java/com/hi5tz/radioadmin/MainActivity.java <<'JAVA'
+          package com.hi5tz.radioadmin;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(MicrophonePermissionPlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          JAVA
           python3 - <<'PY'
           from pathlib import Path
           root = Path("android")

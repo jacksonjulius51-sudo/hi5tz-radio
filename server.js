@@ -1409,7 +1409,7 @@ app.put("/api/settings", requireAdmin, async (req, res) => {
       process.env.BROADCAST_ENGINE_URL && process.env.BROADCAST_ENGINE_TOKEN) {
     const action = current.autoDj ? "release" : "hold";
     try {
-      const response = await fetch(process.env.BROADCAST_ENGINE_URL.replace(/\\/$/, "") + "/control/" + action, {
+      const response = await fetch(process.env.BROADCAST_ENGINE_URL.replace(/\/$/, "") + "/control/" + action, {
         method: "POST",
         headers: { authorization: "Bearer " + process.env.BROADCAST_ENGINE_TOKEN }
       });

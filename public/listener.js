@@ -195,7 +195,6 @@ if (volume) {
 }
 // Native Android Media3 playback reports its real state back to the unchanged website player.
 window.HI5TZNativePlaybackChanged = function(playing) {
-  if (!window.HI5TZNative) return;
   if (play) play.textContent = playing ? "Ⅱ" : "▶";
   if (trackSub) trackSub.textContent = playing ? "Live broadcast — playing now" : "Live broadcast — ready to play";
   if (playerNote) playerNote.textContent = playing ? "You are listening to HI5TZ Radio live." : "Radio playback is paused or reconnecting.";
@@ -243,9 +242,10 @@ if (tuneInLink) tuneInLink.addEventListener("click", () => { tuneIntoRadio(); })
 // avoiding duplicate play() calls that can race on mobile browsers.
 
 play.addEventListener("click", () => {
-  if (!audio.paused) {
+  if (nativePlaybackActive || !audio.paused) {
     listenerWantsPlayback = false;
-    nativePlaybackActive = false;\n    if (window.HI5TZNative && typeof window.HI5TZNative.pause === "function") window.HI5TZNative.pause();
+    nativePlaybackActive = false;
+    if (window.HI5TZNative && typeof window.HI5TZNative.pause === "function") window.HI5TZNative.pause();
     else audio.pause();
     stopStationIdLoop();
     return;

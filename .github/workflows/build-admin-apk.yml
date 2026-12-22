@@ -22,15 +22,11 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - name: Fetch the exact logo served by the live HI5TZ Radio website
+      - name: Use the exact approved HI5TZ logo committed in the repository
         run: |
-          curl --fail --location --retry 3 --retry-delay 5 \
-            https://hi5tz-radio-website-production.up.railway.app/histz-logo.jpg \
-            --output /tmp/hi5tz-live-logo.jpg
-          test -s /tmp/hi5tz-live-logo.jpg
-          test "$(od -An -tx1 -N2 /tmp/hi5tz-live-logo.jpg | tr -d ' \n')" = "ffd8"
-          cp /tmp/hi5tz-live-logo.jpg public/histz-logo.jpg
-          echo "Verified live HI5TZ website logo is a non-empty JPEG."
+          test -s public/histz-logo.jpg
+          test "$(od -An -tx1 -N2 public/histz-logo.jpg | tr -d ' \\n')" = "ffd8"
+          echo "Using the repository's approved HI5TZ blue-and-gold emblem; no live-site or substitute logo is fetched."
       - name: Prepare official HI5TZ app artwork
         run: |
           sudo apt-get update

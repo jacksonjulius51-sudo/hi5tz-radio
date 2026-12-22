@@ -7,6 +7,20 @@ const volume = document.querySelector("#volume");
 const shareRadio = document.querySelector("#share-radio");
 let usingLiveStream = false, stationIdSpoken = false, autoDjEnabled = true, listenerWantsPlayback = false;
 let mediaSessionReady = false, nativePlaybackActive = false;
+// The Android Media3 service plays outside the WebView's HTMLAudioElement.
+// Keep the visible player button and lock-screen state in sync with that native player.
+window.HI5TZNativePlaybackChanged = function(playing) {
+  nativePlaybackActive = !!playing;
+  play.textContent = nativePlaybackActive ? "Ⅱ" : "▶";
+  if (nativePlaybackActive) {
+    trackSub.textContent = "Live broadcast — playing now";
+    playerNote.textContent = "You are listening to HI5TZ Radio live.";
+    startStationIdLoop();
+  } else {
+    stopStationIdLoop();
+  }
+  updateMediaSession();
+};
 function updateMediaSession() {
   if (!("mediaSession" in navigator)) return;
   try {
@@ -20,7 +34,7 @@ function updateMediaSession() {
         ]
       });
     }
-    navigator.mediaSession.playbackState = audio.paused ? "paused" : "playing";
+    navigator.mediaSession.playbackState = nativePlaybackActive || !audio.paused ? "playing" : "paused";
   } catch (error) {
     // Metadata support differs between browsers; audio playback remains available.
   }

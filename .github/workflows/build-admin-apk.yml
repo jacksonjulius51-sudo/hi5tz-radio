@@ -27,25 +27,27 @@ jobs:
           sudo apt-get install -y ffmpeg
           python3 -m pip install --user pillow
           mkdir -p assets
-          # Use the exact HI5TZ website logo. Remove only the white outside the
-          # circular emblem so Android's launcher icon has transparent corners.
           python3 - <<'PY'
           from PIL import Image, ImageDraw
           src = Image.open("public/histz-logo.jpg").convert("RGB")
           w, h = src.size
           side = min(w, h)
-          left = (w - side) // 2
-          top = (h - side) // 2
+          left, top = (w - side) // 2, (h - side) // 2
           src = src.crop((left, top, left + side, top + side)).resize((1024, 1024), Image.Resampling.LANCZOS)
           mask = Image.new("L", (1024, 1024), 0)
-          draw = ImageDraw.Draw(mask)
-          draw.ellipse((1, 1, 1022, 1022), fill=255)
-          # Slightly soften the circular edge without changing the logo artwork.
+          ImageDraw.Draw(mask).ellipse((1, 1, 1022, 1022), fill=255)
           mask = mask.resize((2048, 2048), Image.Resampling.LANCZOS).resize((1024, 1024), Image.Resampling.LANCZOS)
-          icon = src.convert("RGBA")
-          icon.putalpha(mask)
-          icon.save("assets/icon-only.png")
-          # Keep the original official artwork on the station's blue splash screen.
+          logo = src.convert("RGBA")
+          logo.putalpha(mask)
+          # Legacy launcher icon: full HI5TZ emblem with transparent outer corners.
+          logo.save("assets/icon-only.png")
+          # Adaptive launcher icon: artwork is inset into Android's safe zone.
+          foreground = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
+          inset = logo.resize((700, 700), Image.Resampling.LANCZOS)
+          foreground.alpha_composite(inset, ((1024 - 700) // 2, (1024 - 700) // 2))
+          foreground.save("assets/icon-foreground.png")
+          Image.new("RGB", (1024, 1024), "#071b35").save("assets/icon-background.png")
+          # Blue splash screen with the same original HI5TZ artwork.
           splash_logo = Image.open("public/histz-logo.jpg").convert("RGB")
           splash_logo.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
           canvas = Image.new("RGB", (2732, 2732), "#071b35")
@@ -57,7 +59,6 @@ jobs:
           npm install --no-save @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
           npx cap add android
           npx @capacitor/assets generate --android
-          # Explicitly brand the installed launcher app as HI5TZ Radio Admin.
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -68,12 +69,26 @@ jobs:
               raise SystemExit("Could not set Android launcher app name")
           p.write_text(s)
           PY
-          # Microphone permission is required only when the admin explicitly taps GO LIVE.\n          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <application#' android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <application#' android/app/src/main/AndroidManifest.xml
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
+      - name: Verify HI5TZ launcher icon resources
+        run: |
+          test -f android/app/src/main/res/mipmap-xxxhdpi-v4/ic_launcher.png
+          test -f android/app/src/main/res/mipmap-xxxhdpi-v4/ic_launcher_foreground.png
+          python3 - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          for name in ["ic_launcher.png", "ic_launcher_foreground.png"]:
+              p = Path("android/app/src/main/res/mipmap-xxxhdpi-v4") / name
+              im = Image.open(p).convert("RGBA")
+              if im.getbbox() is None:
+                  raise SystemExit(f"Empty launcher icon: {name}")
+              print(name, im.size, im.getbbox())
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: HI5TZ-Radio-Admin-APK

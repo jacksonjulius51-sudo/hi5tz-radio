@@ -23,8 +23,10 @@ jobs:
       - name: Prepare official HI5TZ app artwork
         run: |
           mkdir -p assets
-          npm install --no-save sharp
-          node -e "const sharp=require('sharp'); sharp('public/histz-logo.jpg').resize(1024,1024,{fit:'contain',background:'#071b35'}).png().toFile('assets/icon-only.png').then(()=>sharp({create:{width:2732,height:2732,channels:4,background:'#071b35'}}).composite([{input:'assets/icon-only.png',left:854,top:854}]).png().toFile('assets/splash.png'))"
+          # Decode the exact station artwork with FFmpeg; the source JPEG has
+          # non-standard scan parameters that Sharp/libvips rejects.
+          ffmpeg -y -i public/histz-logo.jpg -vf "scale=1024:1024:force_original_aspect_ratio=decrease,pad=1024:1024:(ow-iw)/2:(oh-ih)/2:color=#071b35" -frames:v 1 assets/icon-only.png
+          ffmpeg -y -f lavfi -i "color=c=#071b35:s=2732x2732:d=1" -i assets/icon-only.png -filter_complex "[1:v]scale=1024:1024[logo];[0:v][logo]overlay=(W-w)/2:(H-h)/2" -frames:v 1 assets/splash.png
       - name: Generate Android app project
         run: |
           npm install --no-save @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets

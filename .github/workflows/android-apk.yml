@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'app/**'
+      - 'public/listener.js'
       - '*.gradle.kts'
       - 'settings.gradle.kts'
       - 'gradle.properties'

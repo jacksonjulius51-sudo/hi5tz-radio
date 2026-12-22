@@ -223,7 +223,7 @@ function startDw(slot,sk){
 }
 async function playPriorityTrack(){
  const requestId=String(config?.priorityRequestId||"");
- if(!requestId||requestId===handledPriorityRequestId||!config?.priorityTrackId||!ACTIVE||!leader||!PASSWORD||slotKey||Date.now()<holdUntil||processOnAir||autoDjPreparing)return;
+ if(!requestId||requestId===handledPriorityRequestId||!config?.priorityTrackId||!ACTIVE||!leader||!PASSWORD||slotKey||Date.now()<holdUntil||(processOnAir&&mode!=="Auto DJ")||autoDjPreparing)return;
  const track=config.tracks?.find(item=>item.id===config.priorityTrackId);
  if(!track){log("Admin broadcast request waiting: selected track is not yet available in the ON AIR library.");return;}
  autoDjPreparing=true;
@@ -232,9 +232,12 @@ async function playPriorityTrack(){
   let prepTimer;
   const file=await Promise.race([
    normalizeTrack(track),
-   new Promise((_,reject)=>{prepTimer=setTimeout(()=>reject(new Error("Admin track preparation exceeded 30 seconds; falling back to Auto DJ.")),30000);})
+   new Promise((_,reject)=>{prepTimer=setTimeout(()=>reject(new Error("Admin track preparation exceeded 180 seconds; keeping the current Auto DJ stream active.")),180000);})
   ]).finally(()=>clearTimeout(prepTimer));
   if(String(config?.priorityRequestId||"")!==requestId||slotKey||Date.now()<holdUntil)return;
+  // Keep Auto DJ on air while the selected file is downloading and being transcoded.
+  // Only switch the Icecast source after the normalized MP3 is ready.
+  if(processOnAir&&mode==="Auto DJ"){stopMain("Admin-selected track is prepared; switching live source");setMode("Standby");}
   const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re","-i",file,"-vn","-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
   processOnAir=c;handledPriorityRequestId=requestId;setMode("Admin track broadcast");
   // Prepare the next Auto DJ track while the Admin-selected song is playing,
@@ -330,7 +333,7 @@ function reconcile(){
     stopMain("Admin selected a Music Library track");
     setMode("Standby");
    }
-   if(!processOnAir&&!autoDjPreparing)playPriorityTrack();
+   if((!processOnAir||mode==="Auto DJ")&&!autoDjPreparing)playPriorityTrack();
    return;
   }
  }
@@ -346,7 +349,7 @@ async function refresh(){
    await getConfig();
    const next=config.tracks?.map(t=>t.id).join("|")||"",newPriority=config.priorityRequestId||"",newManual=config?.manualBroadcast?.requestId||"";
    if(ACTIVE&&processOnAir&&newManual!==oldManual&&mode!=="Scheduled DW relay"&&mode!=="Scheduled Radio Jambo relay"){stopMain("Admin changed the broadcast source");slotKey=null;setMode("Standby");}
-   else if(ACTIVE&&processOnAir&&newPriority!==oldPriority&&mode!=="Scheduled DW relay"&&mode!=="Scheduled Radio Jambo relay"){stopMain("Admin selected a track for broadcast");setMode("Standby");}
+   else if(ACTIVE&&processOnAir&&newPriority!==oldPriority&&mode!=="Auto DJ"&&mode!=="Scheduled DW relay"&&mode!=="Scheduled Radio Jambo relay"){stopMain("Admin selected a track for broadcast");setMode("Standby");}
    else if(ACTIVE&&processOnAir&&mode==="Auto DJ"&&(previous!==next||oldAuto!==!!config.autoDj)){stopMain("Playlist updated");setMode("Standby");}
    reconcile();
   }while(refreshAgain);

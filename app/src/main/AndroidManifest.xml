@@ -6,8 +6,8 @@
     <application
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:label="HI5TZ Radio"
-        android:icon="@drawable/file_0000000023d082118746b1edc8c583ca"
-        android:roundIcon="@drawable/file_0000000023d082118746b1edc8c583ca"
+        android:icon="@drawable/hi5tz_launcher"
+        android:roundIcon="@drawable/hi5tz_launcher"
         android:usesCleartextTraffic="false">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>

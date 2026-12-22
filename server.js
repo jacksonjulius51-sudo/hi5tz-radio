@@ -1673,20 +1673,96 @@ server.on("upgrade", (req, socket, head) => {
 });
 liveWss.on("connection", async ws => {
   liveHostSocket = ws;
+  let child = null;
+  let closed = false;
+  let pendingAudio = [];
+  let pendingAudioBytes = 0;
+  let engineHeartbeat = null;
+  let engineReleased = false;
+  const releaseEngine = () => {
+    if (engineHeartbeat) clearInterval(engineHeartbeat);
+    engineHeartbeat = null;
+    if (!engineReleased) {
+      engineReleased = true;
+      releaseBroadcastEngine();
+    }
+  };
+
+  // Register the audio handler before awaiting the broadcast-engine handover.
+  // MediaRecorder's first WebM chunk contains the stream header; dropping it
+  // makes FFmpeg reject all later microphone chunks as an invalid WebM stream.
+  ws.on("message", data => {
+    if (!child) {
+      pendingAudioBytes += data.length;
+      if (pendingAudioBytes > 4 * 1024 * 1024) {
+        ws.close(1009, "Microphone startup buffer exceeded its safe limit.");
+        return;
+      }
+      pendingAudio.push(data);
+      return;
+    }
+    if (liveHostProcess === child && child.stdin.writable && !child.stdin.write(data)) ws.pause();
+  });
+
+  ws.on("close", () => {
+    closed = true;
+    if (!child || liveHostProcess !== child) {
+      if (liveHostSocket === ws) liveHostSocket = null;
+      return;
+    }
+    liveHostProcess = null;
+    if (liveHostSocket === ws) liveHostSocket = null;
+    releaseEngine();
+    child.stdin.end();
+    setTimeout(() => {
+      if (child.exitCode === null) child.kill("SIGTERM");
+      if (readJson(SETTINGS_FILE).autoDj) startAutoDj();
+    }, 1200);
+  });
+
+  ws.on("error", () => {
+    closed = true;
+    if (child && liveHostProcess === child) {
+      liveHostProcess = null;
+      if (liveHostSocket === ws) liveHostSocket = null;
+      releaseEngine();
+      child.kill("SIGTERM");
+      if (readJson(SETTINGS_FILE).autoDj) setTimeout(startAutoDj, 1500);
+    }
+  });
+
   const password = process.env.ICECAST_SOURCE_PASSWORD;
   if (!password) { ws.close(1011, "Live source not configured"); return; }
-  try { await holdBroadcastEngine(); } catch(e) { ws.close(1011,e.message); return; }
+  try {
+    await holdBroadcastEngine();
+  } catch (e) {
+    if (liveHostSocket === ws) liveHostSocket = null;
+    ws.close(1011, e.message);
+    return;
+  }
+  if (closed || ws.readyState !== 1) {
+    if (liveHostSocket === ws) liveHostSocket = null;
+    releaseEngine();
+    return;
+  }
+
   stopAutoDj();
   const target = "icecast://source:" + encodeURIComponent(password) + "@" + ICECAST_HOST + ":" + ICECAST_PORT + ICECAST_MOUNT;
-  const child = spawn(ffmpegPath, [
+  child = spawn(ffmpegPath, [
     "-hide_banner", "-loglevel", "warning", "-f", "webm", "-i", "pipe:0",
     "-vn", "-af", "highpass=f=35,lowpass=f=16000,afftdn=nf=-35:tn=1,loudnorm=I=-18:TP=-2:LRA=11", "-c:a", "libmp3lame", "-b:a", "128k", "-content_type", "audio/mpeg", "-f", "mp3", target
   ], { stdio: ["pipe", "ignore", "pipe"] });
   liveHostProcess = child;
-  const engineHeartbeat=process.env.BROADCAST_ENGINE_ENABLED==="true"?setInterval(()=>holdBroadcastEngine().catch(()=>{}),20000):null;
-  const releaseEngine=()=>{if(engineHeartbeat)clearInterval(engineHeartbeat);releaseBroadcastEngine();};
+  engineHeartbeat = process.env.BROADCAST_ENGINE_ENABLED === "true" ? setInterval(() => holdBroadcastEngine().catch(() => {}), 20000) : null;
+
   child.stderr.on("data", chunk => console.log("Live host:", String(chunk).trim().slice(0, 500)));
-  child.on("error", err => { console.error("Live host process error:", err.message); if (liveHostProcess === child) liveHostProcess = null; if (ws.readyState === 1) ws.close(1011, "Broadcast process failed"); });
+  child.on("error", err => {
+    console.error("Live host process error:", err.message);
+    if (liveHostProcess === child) liveHostProcess = null;
+    if (liveHostSocket === ws) liveHostSocket = null;
+    releaseEngine();
+    if (ws.readyState === 1) ws.close(1011, "Broadcast process failed");
+  });
   child.on("exit", () => {
     if (liveHostProcess !== child) return;
     liveHostProcess = null;
@@ -1695,18 +1771,15 @@ liveWss.on("connection", async ws => {
     if (ws.readyState === 1) ws.close(1011, "Broadcast ended");
     if (readJson(SETTINGS_FILE).autoDj) setTimeout(startAutoDj, 1500);
   });
-  ws.on("message", data => { if (liveHostProcess === child && child.stdin.writable && !child.stdin.write(data)) ws.pause(); });
   child.stdin.on("drain", () => { if (ws.readyState === 1) ws.resume(); });
-  ws.on("close", () => {
-    if (liveHostProcess === child) {
-      liveHostProcess = null;
-      if (liveHostSocket === ws) liveHostSocket = null;
-      releaseEngine();
-      child.stdin.end();
-      setTimeout(() => { if (child.exitCode === null) child.kill("SIGTERM"); if (readJson(SETTINGS_FILE).autoDj) startAutoDj(); }, 1200);
-    }
-  });
-  ws.on("error", () => { if (liveHostProcess === child) { liveHostProcess = null; if (liveHostSocket === ws) liveHostSocket = null; releaseEngine(); child.kill("SIGTERM"); if (readJson(SETTINGS_FILE).autoDj) setTimeout(startAutoDj, 1500); } });
+
+  // Flush the initial WebM header and any early audio in arrival order.
+  for (const chunk of pendingAudio) {
+    if (!child.stdin.writable) break;
+    child.stdin.write(chunk);
+  }
+  pendingAudio = [];
+  pendingAudioBytes = 0;
 });
 // Private control plane for the independent broadcaster.
 app.get("/internal/broadcast/config", async (req,res) => {

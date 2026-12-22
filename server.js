@@ -443,7 +443,8 @@ app.get("/api/status", (req, res) => res.json({
   usedBytes: usedBytes(),
   maxBytes: MAX_LIBRARY_BYTES,
   liveStreamUrl: process.env.LIVE_STREAM_URL || "https://hi5tz-radio-icecast-stream-production.up.railway.app/stream",
-  hostLive: !!liveHostProcess, dwNewsLive: externalBroadcastState.dwRelayOnAir || !!dwBroadcastProcess, autoDjRunning: externalBroadcastState.autoDjRunning || !!autoDjProcess
+  hostLive: !!liveHostProcess, dwNewsLive: externalBroadcastState.dwRelayOnAir || !!dwBroadcastProcess, autoDjRunning: externalBroadcastState.autoDjRunning || !!autoDjProcess,
+  broadcastMode: externalBroadcastState.mode || "Standby", broadcastRequestId: externalBroadcastState.priorityRequestId || ""
 }));
 
 app.post("/api/live/token", requireAdmin, (req, res) => {

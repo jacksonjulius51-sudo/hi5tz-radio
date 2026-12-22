@@ -68,6 +68,27 @@ jobs:
           npm install --no-save @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
           npx cap add android
           npx @capacitor/assets generate --android
+          # Put Google's Maven Central mirror before Maven Central to avoid transient 429 throttling.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path("android")
+          files = list(root.rglob("*.gradle"))
+          replacements = 0
+          for p in files:
+              s = p.read_text()
+              s, n = re.subn(
+                  r"mavenCentral\\(\\)",
+                  'maven { url "https://maven-central.storage-download.googleapis.com/maven2" }; mavenCentral()',
+                  s
+              )
+              if n:
+                  p.write_text(s)
+                  replacements += n
+          if replacements == 0:
+              raise SystemExit("Could not add Maven Central mirror to generated Gradle repositories")
+          print(f"Added Google Maven Central mirror before Maven Central in {replacements} repository declarations.")
+          PY
           python3 - <<'PY'
           from pathlib import Path
           import re

@@ -45,7 +45,7 @@ jobs:
               raise SystemExit("Could not set Android launcher app name")
           p.write_text(s)
           PY
-          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET" />\n    <application#' android/app/src/main/AndroidManifest.xml
+          # Microphone permission is required only when the admin explicitly taps GO LIVE.\n          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <application#' android/app/src/main/AndroidManifest.xml
       - name: Build debug APK
         working-directory: android
         run: |

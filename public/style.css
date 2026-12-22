@@ -136,3 +136,18 @@
   html, body { background-color: #061a39; }
   body { min-height: 100vh; }
 }
+
+/* HI5TZ read-only website control-room monitor */
+.control-room-monitor{border-top:3px solid var(--gold)}
+.monitor-pill{display:inline-block;padding:8px 11px;border-radius:2px;background:#e8edf4;color:#29415f;font-size:10px;font-weight:800;letter-spacing:1px}
+.monitor-pill.is-live{background:#e1f5eb;color:#11643d}
+.monitor-pill.is-warning{background:#fff1d9;color:#875400}
+.monitor-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:22px 0}
+.monitor-tile{min-width:0;padding:17px;background:#f3f5f8;border:1px solid #e1e6ed}
+.monitor-tile span,.monitor-tile strong,.monitor-tile small{display:block}
+.monitor-tile span{font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+.monitor-tile strong{font-size:20px;color:var(--navy);margin:9px 0;overflow-wrap:anywhere}
+.monitor-tile small{font-size:11px;line-height:1.5;color:var(--muted)}
+.monitor-detail{padding:16px 18px;margin:12px 0;background:#f8f8f6;border-left:3px solid var(--gold)}
+.monitor-detail p{margin:8px 0;overflow-wrap:anywhere}
+@media(max-width:600px){.monitor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.monitor-tile{padding:13px}.monitor-tile strong{font-size:17px}}

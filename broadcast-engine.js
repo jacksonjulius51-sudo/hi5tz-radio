@@ -12,7 +12,7 @@ const REDIS_HOST=process.env.REDIS_HOST||"",REDIS_PORT=Number(process.env.REDIS_
 let leader=false,leaseBusy=false,radioJamboFailedKey="",activeRadioJamboKey="";
 const ready=()=>!!(process.env.S3_ENDPOINT&&process.env.S3_BUCKET&&process.env.AWS_ACCESS_KEY_ID&&process.env.AWS_SECRET_ACCESS_KEY);
 const s3=new S3Client({region:process.env.S3_REGION||"auto",endpoint:process.env.S3_ENDPOINT,credentials:ready()?{accessKeyId:process.env.AWS_ACCESS_KEY_ID,secretAccessKey:process.env.AWS_SECRET_ACCESS_KEY}:undefined});
-let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="",lastFirstTrackId="",playlistRefreshAt=0,autoDjPreparing=false,playlistPreparing=false,handledPriorityRequestId='',refreshing=false,warmTrackPromise=null;
+let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="",lastFirstTrackId="",playlistRefreshAt=0,autoDjPreparing=false,playlistPreparing=false,handledPriorityRequestId='',refreshing=false,refreshAgain=false,warmTrackPromise=null;
 const playlist="/tmp/hi5tz-autodj-playlist.txt",normalizedDir="/tmp/hi5tz-autodj-normalized",target=()=>"icecast://source:"+encodeURIComponent(PASSWORD)+"@"+HOST+":"+ICECAST_PORT+MOUNT;
 const log=(...x)=>console.log(new Date().toISOString(),...x),auth=req=>!!TOKEN&&req.headers.authorization==="Bearer "+TOKEN;
 function redisCommand(parts){return new Promise((resolve,reject)=>{if(!REDIS_HOST)return reject(new Error("REDIS_HOST is not configured"));const socket=net.createConnection({host:REDIS_HOST,port:REDIS_PORT});let data="",done=false;const finish=(err,value)=>{if(done)return;done=true;socket.destroy();err?reject(err):resolve(value);};const args=parts.map(v=>String(v));const payload="*"+args.length+"\r\n"+args.map(v=>"$"+Buffer.byteLength(v)+"\r\n"+v+"\r\n").join("");socket.setTimeout(2500,()=>finish(new Error("Redis command timed out")));socket.once("error",e=>finish(e));socket.once("connect",()=>socket.write(payload));socket.on("data",chunk=>{data+=chunk.toString();const end=data.indexOf("\r\n");if(end<0)return;const line=data.slice(0,end);if(line.startsWith("+"))finish(null,line.slice(1));else if(line.startsWith("-"))finish(new Error("Redis: "+line.slice(1)));else if(line.startsWith(":"))finish(null,Number(line.slice(1)));else if(line.startsWith("$")){const n=Number(line.slice(1));if(n===-1)finish(null,null);else if(data.length>=end+2+n+2)finish(null,data.slice(end+2,end+2+n));}});});}
@@ -334,18 +334,34 @@ function reconcile(){
  if(!processOnAir&&config.autoDj)startAutoDj();else if(!processOnAir)setMode("Standby");
 }
 async function refresh(){
- if(refreshing)return;refreshing=true;
- try{const previous=config?.tracks?.map(t=>t.id).join("|")||"",oldAuto=!!config?.autoDj,oldPriority=config?.priorityRequestId||"",oldManual=config?.manualBroadcast?.requestId||"";await getConfig();const next=config.tracks?.map(t=>t.id).join("|")||"",newPriority=config.priorityRequestId||"",newManual=config?.manualBroadcast?.requestId||"";
- if(ACTIVE&&processOnAir&&newManual!==oldManual&&mode!=="Scheduled DW relay"&&mode!=="Scheduled Radio Jambo relay"){stopMain("Admin changed the broadcast source");slotKey=null;setMode("Standby");}
- else if(ACTIVE&&processOnAir&&newPriority!==oldPriority&&mode!=="Scheduled DW relay"&&mode!=="Scheduled Radio Jambo relay"){stopMain("Admin selected a track for broadcast");setMode("Standby");}
- else if(ACTIVE&&processOnAir&&mode==="Auto DJ"&&(previous!==next||oldAuto!==!!config.autoDj)){stopMain("Playlist updated");setMode("Standby");}
- reconcile();
+ if(refreshing){refreshAgain=true;return;}refreshing=true;
+ try{
+  do{
+   refreshAgain=false;
+   const previous=config?.tracks?.map(t=>t.id).join("|")||"",oldAuto=!!config?.autoDj,oldPriority=config?.priorityRequestId||"",oldManual=config?.manualBroadcast?.requestId||"";
+   await getConfig();
+   const next=config.tracks?.map(t=>t.id).join("|")||"",newPriority=config.priorityRequestId||"",newManual=config?.manualBroadcast?.requestId||"";
+   if(ACTIVE&&processOnAir&&newManual!==oldManual&&mode!=="Scheduled DW relay"&&mode!=="Scheduled Radio Jambo relay"){stopMain("Admin changed the broadcast source");slotKey=null;setMode("Standby");}
+   else if(ACTIVE&&processOnAir&&newPriority!==oldPriority&&mode!=="Scheduled DW relay"&&mode!=="Scheduled Radio Jambo relay"){stopMain("Admin selected a track for broadcast");setMode("Standby");}
+   else if(ACTIVE&&processOnAir&&mode==="Auto DJ"&&(previous!==next||oldAuto!==!!config.autoDj)){stopMain("Playlist updated");setMode("Standby");}
+   reconcile();
+  }while(refreshAgain);
  }catch(e){log("Config refresh failed:",e.message);}
- finally{refreshing=false;}
+ finally{refreshing=false;if(refreshAgain)setTimeout(refresh,0);}
 }
 http.createServer((req,res)=>{
  if(req.url==="/health"){res.writeHead(200,{"content-type":"application/json"});return res.end(JSON.stringify({ok:true,active:ACTIVE,leader,mode,configConnected:!!config,trackCount:config?.tracks?.length||0,icecastConfigured:!!PASSWORD,storageReady:ready(),dwConfigured:!!config?.dwStreamUrl}));}
  if(req.url==="/status"){res.writeHead(200,{"content-type":"application/json"});return res.end(JSON.stringify({mode,active:ACTIVE,leader,held:Date.now()<holdUntil,recordingActive:!!recording}));}
+ if(req.url==="/control/refresh"&&req.method==="POST"){
+  if(!auth(req)){res.writeHead(401);return res.end();}
+  // Invalidate the prepared queue and force a fresh config read. If Auto DJ is
+  // currently on air, replace it now; scheduled relays, presenter holds and
+  // one-off admin tracks keep their priority and finish normally.
+  lastIds="";playlistRefreshAt=0;
+  if(mode==="Auto DJ"&&processOnAir){stopMain("Admin requested immediate Auto DJ playlist refresh");setMode("Standby");}
+  refresh().catch(error=>log("Admin-triggered broadcast refresh failed:",error.message));
+  res.writeHead(200,{"content-type":"application/json"});return res.end('{"ok":true,"message":"Playlist refresh accepted"}');
+ }
  if(req.url==="/control/hold"&&req.method==="POST"){if(!auth(req)){res.writeHead(401);return res.end();}if(mode==="Scheduled DW relay"||mode==="Scheduled Radio Jambo relay"){res.writeHead(409);return res.end("Scheduled relay is on air");}holdUntil=Date.now()+45000;stopMain("Presenter microphone priority");setMode("Paused for live presenter");res.writeHead(200);return res.end('{"ok":true}');}
  if(req.url==="/control/release"&&req.method==="POST"){if(!auth(req)){res.writeHead(401);return res.end();}holdUntil=0;setMode("Standby");res.writeHead(200);res.end('{"ok":true}');setTimeout(reconcile,500);return;}
  res.writeHead(404);res.end();

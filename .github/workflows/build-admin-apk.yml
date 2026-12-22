@@ -77,11 +77,9 @@ jobs:
           replacements = 0
           for p in files:
               s = p.read_text()
-              s, n = re.subn(
-                  r"mavenCentral\\(\\)",
-                  'maven { url "https://maven-central.storage-download.googleapis.com/maven2" }; mavenCentral()',
-                  s
-              )
+              mirror = 'maven { url "https://maven-central.storage-download.googleapis.com/maven2" }; mavenCentral()'
+              n = s.count("mavenCentral()")
+              s = s.replace("mavenCentral()", mirror)
               if n:
                   p.write_text(s)
                   replacements += n

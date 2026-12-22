@@ -114,7 +114,7 @@ async function prepareRemainingTracks(tracks,normalized,ids){
    catch(error){log("AutoDJ track skipped:",String(track.name||track.id),error.message);}
   }
   if(!normalized.length)return;
-  fs.writeFileSync(playlist,normalized.map(file=>"file '"+file.replace(/\\/g,"/").replace(/'/g,"'\\''")+"'").join("\n")+"\n");
+   fs.writeFileSync(playlist,normalized.map(file=>"file '"+file.replace(/\\/g,"/").replace(/'/g,"'\\''")+"'").join("\n")+"\n");
   lastIds=ids;playlistRefreshAt=Date.now()+45*60*1000;
   log("Auto DJ playlist ready:",normalized.length,"playable tracks");
   if(processOnAir&&mode==="Auto DJ"&&normalized.length>1){
@@ -140,7 +140,10 @@ async function startAutoDj(){
     const track=uniqueTracks[i];
     try{
      const file=await normalizeTrack(track);
-     const digest=crypto.createHash("sha1").update(fs.readFileSync(file)).digest("hex");
+     const digest=await new Promise((resolve,reject)=>{
+      const hash=crypto.createHash("sha1"),stream=fs.createReadStream(file);
+      stream.on("data",chunk=>hash.update(chunk));stream.on("end",()=>resolve(hash.digest("hex")));stream.on("error",reject);
+     });
      if(seenFiles.has(digest)){
       log("Auto DJ duplicate audio skipped:",String(track.name||track.id));
       continue;

@@ -280,9 +280,12 @@ function reconcile(){
  const jambo=radioJamboSlot();
  if(jambo&&radioJamboFailedKey!==jambo.key){startRadioJambo(jambo);if(slotKey)return;}
  const manual=config.manualBroadcast||null;
- if(manual?.mode==="autoDj"){slotKey=null;if(!processOnAir)startAutoDj();return;}
+ // A manually selected library track must take over Auto DJ, even when the
+ // Admin app previously selected the persistent "Auto DJ" broadcast mode.
+ // Scheduled DW and Radio Jambo checks above remain higher priority.
  if(manual?.mode==="show"){slotKey=null;if(!processOnAir)startManualShow(manual);return;}
  if(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId){const requestedTrack=config.tracks?.find(item=>item.id===config.priorityTrackId);if(!requestedTrack){handledPriorityRequestId=config.priorityRequestId;log("Ignoring stale admin broadcast request: selected track is missing from the ON AIR library; Auto DJ may continue.");postStatus();}else{if(!processOnAir)playPriorityTrack();return;}}
+ if(manual?.mode==="autoDj"){slotKey=null;if(!processOnAir)startAutoDj();return;}
  if(!processOnAir&&config.autoDj)startAutoDj();else if(!processOnAir)setMode("Standby");
 }
 async function refresh(){

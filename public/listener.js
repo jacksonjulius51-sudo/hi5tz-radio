@@ -295,13 +295,29 @@ audio.addEventListener("playing", () => {
   reconnectAttempts = 0;
   if (reconnectTimer) clearTimeout(reconnectTimer);
   reconnectTimer = null;
+  if (stalledReconnectTimer) clearTimeout(stalledReconnectTimer);
+  stalledReconnectTimer = null;
 });
+function scheduleStalledStreamRecovery() {
+  if (!usingLiveStream || !listenerWantsPlayback || manualResumeRequired || stalledReconnectTimer) return;
+  // Some mobile browsers keep a live Icecast element in a waiting state when
+  // the source encoder changes. Recover only after a sustained stall so short
+  // network fluctuations do not interrupt a healthy listener session.
+  stalledReconnectTimer = setTimeout(() => {
+    stalledReconnectTimer = null;
+    if (usingLiveStream && listenerWantsPlayback && !manualResumeRequired && !audio.paused && audio.readyState <= 2) {
+      reconnectLiveStream();
+    }
+  }, 12000);
+}
 audio.addEventListener("error", () => {
   if (usingLiveStream) {
     playerNote.textContent = "Live connection interrupted. Trying to reconnect…";
     reconnectLiveStream();
   }
 });
+audio.addEventListener("waiting", scheduleStalledStreamRecovery);
+audio.addEventListener("stalled", scheduleStalledStreamRecovery);
 audio.addEventListener("ended", () => {
   if (usingLiveStream) reconnectLiveStream();
 });

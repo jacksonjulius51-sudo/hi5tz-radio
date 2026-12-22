@@ -63,7 +63,7 @@ function scheduleAutoDjRestart() {
     autoDjRestartTimer = setTimeout(async () => {
       autoDjRestartTimer = null;
       try {
-        const response = await fetch(process.env.BROADCAST_ENGINE_URL.replace(/\\/$/, "") + "/control/refresh", {
+        const response = await fetch(process.env.BROADCAST_ENGINE_URL.replace(/\/$/, "") + "/control/refresh", {
           method: "POST",
           headers: { authorization: "Bearer " + process.env.BROADCAST_ENGINE_TOKEN },
           signal: AbortSignal.timeout(10000)

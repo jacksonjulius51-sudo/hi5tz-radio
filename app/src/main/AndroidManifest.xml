@@ -3,7 +3,12 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="HI5TZ Radio" android:usesCleartextTraffic="false">
+    <application
+        android:theme="@android:style/Theme.Material.Light.NoActionBar"
+        android:label="HI5TZ Radio"
+        android:icon="@drawable/histz_logo"
+        android:roundIcon="@drawable/histz_logo"
+        android:usesCleartextTraffic="false">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

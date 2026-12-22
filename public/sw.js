@@ -1,5 +1,5 @@
-const CACHE_NAME = "hi5tz-radio-shell-v7";
-const SHELL = ["/", "/style.css", "/listener.js", "/histz-logo.jpg", "/app-icon.svg", "/manifest.webmanifest"];
+const CACHE_NAME = "hi5tz-radio-shell-v8";
+const SHELL = ["/", "/style.css", "/listener.js", "/app-icon.svg", "/app-icon.svg", "/manifest.webmanifest"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });

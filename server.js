@@ -1864,7 +1864,7 @@ app.get("/internal/broadcast/config", async (req,res) => {
   if (!process.env.BROADCAST_ENGINE_TOKEN || req.get("authorization") !== "Bearer " + process.env.BROADCAST_ENGINE_TOKEN) return res.status(401).json({error:"Unauthorized"});
   try {
     const settings=readJson(SETTINGS_FILE), base=(process.env.PUBLIC_SITE_URL || "https://hi5tz-radio-website-production.up.railway.app").replace(/\/$/,"");
-    const tracks=await Promise.all(readTracks().filter(t=>t.onAir!==false).map(async t=>({id:t.id,name:t.name,url:t.storageKey?await musicObjectUrl(t):base+"/music/"+encodeURIComponent(t.id)})));
+    const tracks=readTracks().filter(t=>t.onAir!==false).map(t=>({id:t.id,name:t.name,url:base+"/music/"+encodeURIComponent(t.id)}));
     res.set("Cache-Control","no-store").json({autoDj:!!settings.autoDj,priorityTrackId:settings.priorityTrackId||"",priorityRequestId:settings.priorityRequestId||"",priorityRequestAt:settings.priorityRequestAt||null,handledPriorityRequestId:externalBroadcastState.priorityRequestId||settings.handledPriorityRequestId||(!settings.priorityRequestAt?settings.priorityRequestId:""),dwEnabled:settings.dwKiswahiliScheduleEnabled!==false,dwStreamUrl:settings.dwKiswahiliStreamUrl||process.env.DW_KISWAHILI_STREAM_URL||"",manualBroadcast:settings.manualBroadcast||null,slots:DW_NEWS_SLOTS,tracks});
   } catch(e) { res.status(503).json({error:"Broadcast configuration unavailable"}); }
 });

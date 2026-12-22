@@ -228,7 +228,7 @@ jobs:
                           android:value="Persistent HI5TZ Radio Admin background control status notification" />
                   </service>'''
           if "BackgroundStatusService" not in s:
-              s = s.replace("</application>", service + "\\n    </application>", 1)
+              s = s.replace("</application>", service + "\n    </application>", 1)
           p.write_text(s)
           print("Verified microphone/network permissions and registered persistent Admin background service.")
           PY

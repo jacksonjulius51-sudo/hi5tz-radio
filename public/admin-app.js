@@ -42,7 +42,61 @@ $("#jambo-resume").onclick=async()=>{try{const d=await api("/api/admin/radio-jam
 $("#jambo-dj").onclick=async()=>{try{const d=await api("/api/admin/radio-jambo/control",{method:"POST",body:JSON.stringify({action:"autoDj"})});toast(d.message);await load();}catch(e){toast(e.message);}};
 $("#tracks").addEventListener("click",async e=>{const b=e.target.closest("[data-play]");if(!b)return;try{const d=await api("/api/admin/broadcast/track",{method:"POST",body:JSON.stringify({trackId:b.dataset.play})});toast(d.message||"Track queued.");}catch(err){toast(err.message);}});
 $("#upload-form").addEventListener("submit",async e=>{e.preventDefault();const files=$("#audio-files").files;if(!files.length){toast("Choose audio files first.");return;}const fd=new FormData();for(const file of files)fd.append("audio",file);$("#upload-note").textContent="Uploading "+files.length+" file(s)…";try{const r=await fetch("/api/upload",{method:"POST",body:fd,credentials:"same-origin"});const d=await r.json();if(!r.ok)throw Error(d.error||"Upload failed");$("#upload-note").textContent="Upload complete.";$("#audio-files").value="";toast("Music uploaded successfully.");await load();}catch(err){$("#upload-note").textContent=err.message;toast(err.message);}});
-async function startLive(){try{if(!navigator.mediaDevices?.getUserMedia)throw Error("Microphone capture is not supported by this Android WebView.");// Let Capacitor WebView handle its native AUDIO_CAPTURE permission request when getUserMedia is called. A separate plugin prompt here can deny access before WebView receives the request.liveStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});const token=await api("/api/live/token",{method:"POST",body:"{}"});const proto=location.protocol==="https:"?"wss:":"ws:";liveSocket=new WebSocket(proto+"//"+location.host+"/api/live?token="+encodeURIComponent(token.token));liveSocket.binaryType="arraybuffer";liveSocket.onopen=()=>{const mime=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":"audio/webm";mediaRecorder=new MediaRecorder(liveStream,{mimeType:mime,audioBitsPerSecond:64000});mediaRecorder.ondataavailable=e=>{if(e.data.size&&liveSocket?.readyState===1)liveSocket.send(e.data);};mediaRecorder.start(250);$("#live-toggle").textContent="ENDING LIVE…";$("#live-note").textContent="Microphone connected. Waiting for the station audio pipeline…";};liveSocket.onmessage=e=>{if(typeof e.data!=="string")return;try{const message=JSON.parse(e.data);if(message.type==="audio-ready"){if(!liveSocket||liveSocket.readyState!==1)return;$("#live-toggle").textContent="END LIVE BROADCAST";setStatus("#live-badge",true,"ON AIR");$("#live-note").textContent="Microphone audio is reaching the station broadcast server.";toast("Live microphone audio connected to HI5TZ Radio.");}}catch{}};liveSocket.onerror=()=>toast("Live connection failed. Check the station stream.");liveSocket.onclose=e=>{const wasLive=!!liveSocket;liveSocket=null;cleanupMic();$("#live-toggle").textContent="GO LIVE";setStatus("#live-badge",false);$("#live-note").textContent=e.reason||"Live broadcast ended.";if(wasLive&&e.code!==1000)toast(e.reason||"Live broadcast connection ended.");};}catch(e){cleanupMic();liveSocket=null;$("#live-toggle").textContent="GO LIVE";setStatus("#live-badge",false);$("#live-note").textContent=e.message||"Microphone permission is required.";toast(e.message||"Microphone permission is required.");}}
+async function startLive(){
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw Error("Microphone capture is not supported by this Android WebView.");
+    }
+    // Request microphone access directly through the Android WebView media API.
+    liveStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+    });
+    const token = await api("/api/live/token", { method: "POST", body: "{}" });
+    const proto = location.protocol === "https:" ? "wss:" : "ws:";
+    liveSocket = new WebSocket(proto + "//" + location.host + "/api/live?token=" + encodeURIComponent(token.token));
+    liveSocket.binaryType = "arraybuffer";
+    liveSocket.onopen = () => {
+      const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "audio/webm";
+      mediaRecorder = new MediaRecorder(liveStream, { mimeType: mime, audioBitsPerSecond: 64000 });
+      mediaRecorder.ondataavailable = event => {
+        if (event.data.size && liveSocket?.readyState === 1) liveSocket.send(event.data);
+      };
+      mediaRecorder.start(250);
+      $("#live-toggle").textContent = "ENDING LIVE…";
+      $("#live-note").textContent = "Microphone connected. Waiting for the station audio pipeline…";
+    };
+    liveSocket.onmessage = event => {
+      if (typeof event.data !== "string") return;
+      try {
+        const message = JSON.parse(event.data);
+        if (message.type === "audio-ready") {
+          if (!liveSocket || liveSocket.readyState !== 1) return;
+          $("#live-toggle").textContent = "END LIVE BROADCAST";
+          setStatus("#live-badge", true, "ON AIR");
+          $("#live-note").textContent = "Microphone audio is reaching the station broadcast server.";
+          toast("Live microphone audio connected to HI5TZ Radio.");
+        }
+      } catch {}
+    };
+    liveSocket.onerror = () => toast("Live connection failed. Check the station stream.");
+    liveSocket.onclose = event => {
+      const wasLive = !!liveSocket;
+      liveSocket = null;
+      cleanupMic();
+      $("#live-toggle").textContent = "GO LIVE";
+      setStatus("#live-badge", false);
+      $("#live-note").textContent = event.reason || "Live broadcast ended.";
+      if (wasLive && event.code !== 1000) toast(event.reason || "Live broadcast connection ended.");
+    };
+  } catch (error) {
+    cleanupMic();
+    liveSocket = null;
+    $("#live-toggle").textContent = "GO LIVE";
+    setStatus("#live-badge", false);
+    $("#live-note").textContent = error.message || "Microphone permission is required.";
+    toast(error.message || "Microphone permission is required.");
+  }
+}
 function cleanupMic(){try{if(mediaRecorder&&mediaRecorder.state!=="inactive")mediaRecorder.stop();}catch{}mediaRecorder=null;if(liveStream){liveStream.getTracks().forEach(t=>t.stop());liveStream=null;}}
 async function stopLive(){const socket=liveSocket;const recorder=mediaRecorder;if(recorder&&recorder.state!=="inactive"){await new Promise(resolve=>{let settled=false;const finish=()=>{if(settled)return;settled=true;resolve();};recorder.addEventListener("stop",finish,{once:true});recorder.addEventListener("error",finish,{once:true});try{recorder.stop();}catch{finish();}setTimeout(finish,2000);});}if(socket&&socket.readyState===1)socket.close(1000,"Broadcast ended by station administrator.");if(liveSocket===socket)liveSocket=null;cleanupMic();$("#live-toggle").textContent="GO LIVE";setStatus("#live-badge",false);$("#live-note").textContent="Live broadcast stopped.";toast("Live broadcast stop requested.");}
 $("#live-toggle").onclick=()=>liveSocket?stopLive():startLive();

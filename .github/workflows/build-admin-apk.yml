@@ -6,6 +6,7 @@ on:
       - "public/admin-app.html"
       - "public/admin-app.css"
       - "public/admin-app.js"
+      - "public/histz-logo.jpg"
       - "capacitor.config.json"
       - ".github/workflows/build-admin-apk.yml"
 jobs:
@@ -25,8 +26,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
           mkdir -p assets
-          # Decode the exact station artwork with FFmpeg; the source JPEG has
-          # non-standard scan parameters that Sharp/libvips rejects.
+          # Use the exact supplied HI5TZ station artwork for the Admin app.
           ffmpeg -y -i public/histz-logo.jpg -vf "scale=1024:1024:force_original_aspect_ratio=decrease,pad=1024:1024:(ow-iw)/2:(oh-ih)/2:color=#071b35" -frames:v 1 assets/icon-only.png
           ffmpeg -y -f lavfi -i "color=c=#071b35:s=2732x2732:d=1" -i assets/icon-only.png -filter_complex "[1:v]scale=1024:1024[logo];[0:v][logo]overlay=(W-w)/2:(H-h)/2" -frames:v 1 assets/splash.png
       - name: Generate Android app project
@@ -34,6 +34,17 @@ jobs:
           npm install --no-save @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
           npx cap add android
           npx @capacitor/assets generate --android
+          # Explicitly brand the installed launcher app as HI5TZ Radio Admin.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/app/src/main/res/values/strings.xml")
+          s = p.read_text()
+          s, n = re.subn(r'(<string name="app_name">).*?(</string>)', r'\1HI5TZ Radio Admin\2', s, count=1)
+          if n != 1:
+              raise SystemExit("Could not set Android launcher app name")
+          p.write_text(s)
+          PY
           sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.INTERNET" />\n    <application#' android/app/src/main/AndroidManifest.xml
       - name: Build debug APK
         working-directory: android

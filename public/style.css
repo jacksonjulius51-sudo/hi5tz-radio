@@ -129,3 +129,10 @@
 
 /* Music upload progress */
 .upload-progress{margin:14px 0;padding:14px;background:#f7f8fa;border:1px solid #e3e7ed;border-radius:6px}.upload-progress[hidden]{display:none}.upload-progress-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px;color:#30445e;font-size:12px}.upload-progress-heading strong{font-size:18px;color:#9a742b;font-variant-numeric:tabular-nums}.upload-progress-track{height:11px;overflow:hidden;background:#e3e7ed;border-radius:99px}.upload-progress-track span{display:block;width:0;height:100%;background:linear-gradient(90deg,#9a742b,#d8b45e);border-radius:99px;transition:width .15s ease}
+
+
+/* Installed HI5TZ app: blue app shell, with the same website layout and content. */
+@media (display-mode: standalone) {
+  html, body { background-color: #061a39; }
+  body { min-height: 100vh; }
+}

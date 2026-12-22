@@ -1,4 +1,4 @@
-name: Build HI5TZ Radio Android APK
+name: Build HI5TZ Radio Listener Android APK
 on:
   workflow_dispatch:
   push:
@@ -22,19 +22,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.11.1'
-      - name: Build debug APK
+      - name: Build Listener debug APK
         run: gradle assembleDebug
-      - name: Upload APK artifact
+      - name: Upload Listener APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: HI5TZ-Radio-Original-First-App
+          name: HI5TZ-Radio-Listener-Android
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-      - name: Publish original first app download
+      - name: Publish Listener APK download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: hi5tz-radio-build-${{ github.run_number }}
-          name: HI5TZ Radio — Original First App Build ${{ github.run_number }}
-          body: Original first HI5TZ Radio Android app with the official website logo. Later experimental app updates are not included.
+          tag_name: hi5tz-radio-listener-build-${{ github.run_number }}
+          name: HI5TZ Radio Listener — Build ${{ github.run_number }}
+          body: Android Listener app build with MediaSession background playback and lock-screen controls. Admin app is not included.
           files: app/build/outputs/apk/debug/app-debug.apk
           make_latest: true

@@ -48,15 +48,12 @@ jobs:
           mask = mask.resize((2048, 2048), Image.Resampling.LANCZOS).resize((1024, 1024), Image.Resampling.LANCZOS)
           logo = src.convert("RGBA")
           logo.putalpha(mask)
-          # Legacy launcher icon: full HI5TZ emblem with transparent outer corners.
           logo.save("assets/icon-only.png")
-          # Adaptive launcher icon: artwork is inset into Android's safe zone.
           foreground = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0))
           inset = logo.resize((700, 700), Image.Resampling.LANCZOS)
           foreground.alpha_composite(inset, ((1024 - 700) // 2, (1024 - 700) // 2))
           foreground.save("assets/icon-foreground.png")
           Image.new("RGB", (1024, 1024), "#071b35").save("assets/icon-background.png")
-          # Blue splash screen with the same circular HI5TZ artwork and transparent outer corners.
           splash_logo = logo.resize((1024, 1024), Image.Resampling.LANCZOS)
           canvas = Image.new("RGBA", (2732, 2732), "#071b35")
           canvas.alpha_composite(splash_logo, ((2732 - splash_logo.width) // 2, (2732 - splash_logo.height) // 2))
@@ -67,10 +64,8 @@ jobs:
           npm install --no-save @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets
           npx cap add android
           npx @capacitor/assets generate --android
-          # Put Google's Maven Central mirror before Maven Central to avoid transient 429 throttling.
           python3 - <<'PY'
           from pathlib import Path
-          import re
           root = Path("android")
           files = list(root.rglob("*.gradle"))
           replacements = 0
@@ -96,14 +91,30 @@ jobs:
               raise SystemExit("Could not set Android launcher app name")
           p.write_text(s)
           PY
-          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <application#' android/app/src/main/AndroidManifest.xml
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          s = p.read_text()
+          marker = '<application'
+          if marker not in s:
+              raise SystemExit("Generated Android manifest has no application element")
+          permissions = [
+              '    <uses-permission android:name="android.permission.INTERNET" />',
+              '    <uses-permission android:name="android.permission.RECORD_AUDIO" />',
+              '    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />',
+          ]
+          for permission in permissions:
+              if permission not in s:
+                  s = s.replace(marker, permission + '\\n    ' + marker, 1)
+          p.write_text(s)
+          print("Verified INTERNET, RECORD_AUDIO and MODIFY_AUDIO_SETTINGS are declared.")
+          PY
       - name: Optimize and build installable Admin APK
         working-directory: android
         run: |
           chmod +x gradlew
           cat >> app/build.gradle <<'GRADLE'
 
-          // Smaller install package while retaining the Capacitor WebView app.
           android {
               buildTypes {
                   release {
@@ -126,7 +137,6 @@ jobs:
               matches = sorted(root.rglob(name))
               if not matches:
                   raise SystemExit(f"Missing generated Android launcher resource: {name}")
-              # Validate the highest-density resource when available; otherwise validate the first match.
               p = next((x for x in matches if "xxxhdpi" in str(x)), matches[0])
               im = Image.open(p).convert("RGBA")
               if im.width < 100 or im.height < 100 or im.getbbox() is None:

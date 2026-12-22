@@ -1685,6 +1685,7 @@ liveWss.on("connection", async ws => {
   };
   let engineHeartbeat = null;
   let engineReleased = false;
+  let finalizeTimer = null;
   const releaseEngine = () => {
     if (engineHeartbeat) clearInterval(engineHeartbeat);
     engineHeartbeat = null;
@@ -1708,8 +1709,7 @@ liveWss.on("connection", async ws => {
       return;
     }
     if (liveHostProcess === child && child.stdin.writable) {
-      child.stdin.write(data);
-      confirmAudioPipeline();
+      if (!child.stdin.write(data)) ws.pause();
     }
   });
 
@@ -1723,10 +1723,10 @@ liveWss.on("connection", async ws => {
     if (liveHostSocket === ws) liveHostSocket = null;
     releaseEngine();
     child.stdin.end();
-    setTimeout(() => {
+    finalizeTimer = setTimeout(() => {
       if (child.exitCode === null) child.kill("SIGTERM");
       if (readJson(SETTINGS_FILE).autoDj) startAutoDj();
-    }, 1200);
+    }, 4000);
   });
 
   ws.on("error", () => {
@@ -1758,13 +1758,23 @@ liveWss.on("connection", async ws => {
   stopAutoDj();
   const target = "icecast://source:" + encodeURIComponent(password) + "@" + ICECAST_HOST + ":" + ICECAST_PORT + ICECAST_MOUNT;
   child = spawn(ffmpegPath, [
-    "-hide_banner", "-loglevel", "warning", "-f", "webm", "-i", "pipe:0",
+    "-hide_banner", "-loglevel", "info", "-f", "webm", "-i", "pipe:0",
     "-vn", "-af", "highpass=f=35,lowpass=f=16000,afftdn=nf=-35:tn=1,loudnorm=I=-18:TP=-2:LRA=11", "-c:a", "libmp3lame", "-b:a", "128k", "-content_type", "audio/mpeg", "-f", "mp3", target
   ], { stdio: ["pipe", "ignore", "pipe"] });
   liveHostProcess = child;
   engineHeartbeat = process.env.BROADCAST_ENGINE_ENABLED === "true" ? setInterval(() => holdBroadcastEngine().catch(() => {}), 20000) : null;
 
-  child.stderr.on("data", chunk => console.log("Live host:", String(chunk).trim().slice(0, 500)));
+  child.stderr.on("data", chunk => {
+    const output = String(chunk);
+    // Do not print FFmpeg's Icecast URL: it contains the private source password.
+    if (!audioReadySent && /Output #0,\s*mp3/i.test(output)) confirmAudioPipeline();
+    if (/Broken pipe/i.test(output)) console.error("Live host output disconnected from Icecast (broken pipe).");
+    if (/Invalid data|Error while decoding|Conversion failed/i.test(output)) console.error("Live host encoder reported an audio-input or conversion error.");
+  });
+  child.stdin.on("error", err => {
+    console.error("Live microphone input pipe:", err.code || "stream error");
+    if (err.code !== "EPIPE" && ws.readyState === 1) ws.close(1011, "Microphone audio pipeline failed.");
+  });
   child.on("error", err => {
     console.error("Live host process error:", err.message);
     if (liveHostProcess === child) liveHostProcess = null;
@@ -1773,6 +1783,7 @@ liveWss.on("connection", async ws => {
     if (ws.readyState === 1) ws.close(1011, "Broadcast process failed");
   });
   child.on("exit", () => {
+    if (finalizeTimer) clearTimeout(finalizeTimer);
     if (liveHostProcess !== child) return;
     liveHostProcess = null;
     if (liveHostSocket === ws) liveHostSocket = null;
@@ -1785,8 +1796,7 @@ liveWss.on("connection", async ws => {
   // Flush the initial WebM header and any early audio in arrival order.
   for (const chunk of pendingAudio) {
     if (!child.stdin.writable) break;
-    child.stdin.write(chunk);
-    confirmAudioPipeline();
+    if (!child.stdin.write(chunk)) ws.pause();
   }
   pendingAudio = [];
   pendingAudioBytes = 0;

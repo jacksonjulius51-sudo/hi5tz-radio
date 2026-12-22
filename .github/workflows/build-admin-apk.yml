@@ -216,9 +216,15 @@ jobs:
       - name: Publish installable Admin APK for direct website download
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: admin-apk-latest
+          tag_name: admin-apk-20261222-1
           name: HI5TZ Radio Admin APK
+          draft: true
           prerelease: true
           make_latest: false
           files: android/app/build/outputs/apk/release/app-release.apk
           fail_on_unmatched_files: true
+
+      - name: Publish release after APK asset upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit admin-apk-20261222-1 --draft=false

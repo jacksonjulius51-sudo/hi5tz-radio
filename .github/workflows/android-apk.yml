@@ -1,4 +1,7 @@
 name: Build HI5TZ Radio Android APK
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
   push:

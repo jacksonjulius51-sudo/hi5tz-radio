@@ -84,7 +84,8 @@ async function normalizeTrack(track){
 }
 function warmAutoDjFirstTrack(){
  if(warmTrackPromise||!ACTIVE||!config?.autoDj||!config.tracks?.length)return warmTrackPromise;
- const tracks=config.tracks.slice();
+ const priorityId=mode==="Admin track broadcast"?String(config.priorityTrackId||""):"";
+ const tracks=config.tracks.filter(track=>!priorityId||String(track.id)!==priorityId);
  warmTrackPromise=(async()=>{
   for(const track of tracks){
    if(!ACTIVE||!config?.autoDj) return null;
@@ -236,6 +237,9 @@ async function playPriorityTrack(){
   if(String(config?.priorityRequestId||"")!==requestId||slotKey||Date.now()<holdUntil)return;
   const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re","-i",file,"-vn","-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
   processOnAir=c;handledPriorityRequestId=requestId;setMode("Admin track broadcast");
+  // Prepare the next Auto DJ track while the Admin-selected song is playing,
+  // so listeners do not lose the Icecast mount while the next track is decoded.
+  warmAutoDjFirstTrack();
   c.stderr.on("data",b=>handleStreamError(c,"Admin track",b));
   c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;if(track.musicRecordingId){fetch(apiUrl("/internal/broadcast/music-recording-finished"),{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+TOKEN},body:JSON.stringify({requestId}),signal:AbortSignal.timeout(8000)}).catch(e=>log("Music recording broadcast completion sync:",e.message));}setMode("Standby");setTimeout(reconcile,0);});
   c.on("error",e=>{log("Admin track broadcast error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,0);});

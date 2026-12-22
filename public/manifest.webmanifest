@@ -12,7 +12,7 @@
   "categories": ["music", "entertainment", "news"],
   "prefer_related_applications": false,
   "icons": [
-    { "src": "/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
-    { "src": "/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+    { "src": "https://raw.githubusercontent.com/jacksonjulius51-sudo/hi5tz-radio/main/app/src/main/res/drawable-nodpi/file_0000000023d082118746b1edc8c583ca.png", "sizes": "any", "type": "image/png", "purpose": "any" },
+    { "src": "https://raw.githubusercontent.com/jacksonjulius51-sudo/hi5tz-radio/main/app/src/main/res/drawable-nodpi/file_0000000023d082118746b1edc8c583ca.png", "sizes": "any", "type": "image/png", "purpose": "maskable" }
   ]
 }

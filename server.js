@@ -345,7 +345,12 @@ app.post("/api/login", (req, res) => {
       if (err) return res.status(500).json({ error: "Could not start secure session." });
       req.session.admin = true;
       if (typeof recordSecurityEvent === "function") recordSecurityEvent({ type: "login_success", username });
-      res.json({ ok: true, role: "Administrator" });
+      // Persist the regenerated session before telling the Android WebView login succeeded.
+      req.session.save(saveErr => {
+        if (saveErr) return res.status(500).json({ error: "Could not save the secure admin session. Please try again." });
+        res.set("Cache-Control", "no-store");
+        res.json({ ok: true, role: "Administrator" });
+      });
     });
     return;
   }
@@ -358,7 +363,11 @@ app.post("/api/login", (req, res) => {
         if (err) return res.status(500).json({ error: "Could not start secure session." });
         req.session.staffRole = account.role;
         req.session.staffUsername = account.username;
-        res.json({ ok: true, role: account.role });
+        req.session.save(saveErr => {
+          if (saveErr) return res.status(500).json({ error: "Could not save the secure staff session. Please try again." });
+          res.set("Cache-Control", "no-store");
+          res.json({ ok: true, role: account.role });
+        });
       });
       return;
     }

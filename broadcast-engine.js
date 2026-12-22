@@ -129,27 +129,37 @@ async function startAutoDj(){
  autoDjPreparing=true;
  try{
   if(warmTrackPromise) await warmTrackPromise;
-  const ids=config.tracks.map(t=>t.id).join("|");
+  const uniqueTracks=[...new Map(config.tracks.filter(t=>t&&t.id).map(t=>[String(t.id),t])).values()];
+  const ids=uniqueTracks.map(t=>t.id).join("|");
   if(ids!==lastIds||!fs.existsSync(playlist)||Date.now()>playlistRefreshAt){
-   log("Preparing Auto DJ audio in background:",config.tracks.length,"tracks");
-   const normalized=[];let firstIndex=-1;
-   for(let i=0;i<config.tracks.length;i++){
-    if(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId){log("Admin broadcast requested; Auto DJ preparation paused.");setTimeout(reconcile,0);return;}
-    const track=config.tracks[i];
-    log("Auto DJ preparing first playable track:",i+1,"of",config.tracks.length);
-    try{const file=await normalizeTrack(track);normalized.push(file);firstIndex=i;log("First Auto DJ track ready:",String(track.name||track.id));break;}
-    catch(error){log("AutoDJ first-track candidate skipped:",String(track.name||track.id),error.message);}
+   log("Preparing complete shuffled Auto DJ playlist:",uniqueTracks.length,"unique library tracks");
+   const normalized=[],seenFiles=new Set();
+   for(let i=0;i<uniqueTracks.length;i++){
+    if(!ACTIVE||!config?.autoDj||Date.now()<holdUntil||slotKey||processOnAir||
+       (config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId))return;
+    const track=uniqueTracks[i];
+    try{
+     const file=await normalizeTrack(track);
+     const digest=crypto.createHash("sha1").update(fs.readFileSync(file)).digest("hex");
+     if(seenFiles.has(digest)){
+      log("Auto DJ duplicate audio skipped:",String(track.name||track.id));
+      continue;
+     }
+     seenFiles.add(digest);normalized.push(file);
+     log("Auto DJ track prepared:",String(track.name||track.id));
+    }catch(error){log("AutoDJ track skipped:",String(track.name||track.id),error.message);}
    }
-   if(!normalized.length)throw Error("No playable tracks could be prepared; check uploaded audio files and storage links.");
-   fs.writeFileSync(playlist,normalized.map(file=>"file '"+file.replace(/\\/g,"/").replace(/'/g,"'\\''")+"'").join("\n")+"\n");
-   if(!config.autoDj||Date.now()<holdUntil||slotKey||processOnAir)return;
-   log("Starting HI5TZ Auto DJ immediately with its first playable track; preparing the remaining library in background.");
-   launchAutoDjPlaylist();
-   autoDjPreparing=false;
-   setTimeout(()=>prepareRemainingTracks(config.tracks.slice(firstIndex+1),normalized,ids),0);
-   return;
+   if(normalized.length<2)throw Error("At least two different playable music tracks are required to prevent a single song from looping repeatedly.");
+   // Shuffle once per complete library cycle; every unique playable file appears once.
+   for(let i=normalized.length-1;i>0;i--){
+    const j=crypto.randomInt(i+1);[normalized[i],normalized[j]]=[normalized[j],normalized[i]];
+   }
+   fs.writeFileSync(playlist,normalized.map(file=>"file '"+file.replace(/\\\\/g,"/").replace(/'/g,"'\\''")+"'").join("\\n")+"\\n");
+   lastIds=ids;playlistRefreshAt=Date.now()+45*60*1000;
+   log("Shuffled Auto DJ playlist ready:",normalized.length,"different playable tracks; no track repeats within a cycle.");
   }
-  log("Starting Auto DJ:",config.tracks.length,"library tracks");
+  if(!config.autoDj||Date.now()<holdUntil||slotKey||processOnAir)return;
+  log("Starting shuffled Auto DJ:",uniqueTracks.length,"library tracks");
   launchAutoDjPlaylist();
  }catch(error){
   log("AutoDJ preparation failed:",error.message);

@@ -1802,7 +1802,7 @@ app.get("/internal/broadcast/config", async (req,res) => {
   try {
     const settings=readJson(SETTINGS_FILE), base=(process.env.PUBLIC_SITE_URL || "https://hi5tz-radio-website-production.up.railway.app").replace(/\/$/,"");
     const tracks=await Promise.all(readTracks().filter(t=>t.onAir!==false).map(async t=>({id:t.id,name:t.name,url:t.storageKey?await musicObjectUrl(t):base+"/music/"+encodeURIComponent(t.id)})));
-    res.set("Cache-Control","no-store").json({autoDj:!!settings.autoDj,priorityTrackId:settings.priorityTrackId||"",priorityRequestId:settings.priorityRequestId||"",dwEnabled:settings.dwKiswahiliScheduleEnabled!==false,dwStreamUrl:settings.dwKiswahiliStreamUrl||process.env.DW_KISWAHILI_STREAM_URL||"",manualBroadcast:settings.manualBroadcast||null,slots:DW_NEWS_SLOTS,tracks});
+    res.set("Cache-Control","no-store").json({autoDj:!!settings.autoDj,priorityTrackId:settings.priorityTrackId||"",priorityRequestId:settings.priorityRequestId||"",handledPriorityRequestId:externalBroadcastState.priorityRequestId||settings.handledPriorityRequestId||"",dwEnabled:settings.dwKiswahiliScheduleEnabled!==false,dwStreamUrl:settings.dwKiswahiliStreamUrl||process.env.DW_KISWAHILI_STREAM_URL||"",manualBroadcast:settings.manualBroadcast||null,slots:DW_NEWS_SLOTS,tracks});
   } catch(e) { res.status(503).json({error:"Broadcast configuration unavailable"}); }
 });
 app.post("/internal/broadcast/music-recordings", (req,res) => {
@@ -1858,6 +1858,11 @@ app.post("/internal/broadcast/status", (req,res) => {
     if(session){session.endedAt=new Date().toISOString();session.durationSeconds=Math.max(0,Math.round((Date.parse(session.endedAt)-Date.parse(session.startedAt))/1000));session.endReason=String(b.endReason||"Broadcast ended").slice(0,120);writeJson(RADIO_JAMBO_HISTORY_FILE,history);}
   }
   externalBroadcastState={mode:nextMode,autoDjRunning:!!b.autoDjRunning,dwRelayOnAir:!!b.dwRelayOnAir,recordingActive:!!b.recordingActive,musicRecordingActive:!!b.musicRecordingActive,priorityRequestId:String(b.priorityRequestId||"")};
+  if (nextMode === "Admin track broadcast" && b.priorityRequestId) {
+    const settings = readJson(SETTINGS_FILE);
+    settings.handledPriorityRequestId = String(b.priorityRequestId);
+    writeJson(SETTINGS_FILE, settings);
+  }
   res.json({ok:true});
 });
 async function holdBroadcastEngine() {

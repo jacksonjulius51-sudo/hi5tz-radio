@@ -6,7 +6,7 @@ const playerNote = document.querySelector("#player-note");
 const volume = document.querySelector("#volume");
 const shareRadio = document.querySelector("#share-radio");
 let usingLiveStream = false, stationIdSpoken = false, autoDjEnabled = true, listenerWantsPlayback = false;
-let mediaSessionReady = false;
+let mediaSessionReady = false, nativePlaybackActive = false;
 function updateMediaSession() {
   if (!("mediaSession" in navigator)) return;
   try {
@@ -30,11 +30,11 @@ function setupMediaSession() {
   mediaSessionReady = true;
   updateMediaSession();
   const actions = {
-    play: () => { listenerWantsPlayback = true; audio.play().catch(() => {
+    play: () => { listenerWantsPlayback = true; if (window.HI5TZNative && audio.src) { window.HI5TZNative.play(audio.src); return; } audio.play().catch(() => {
       playerNote.textContent = "Tap Play Radio on the page to resume listening.";
     }); },
-    pause: () => { listenerWantsPlayback = false; if (!audio.paused) audio.pause(); },
-    stop: () => { listenerWantsPlayback = false; audio.pause(); },
+    pause: () => { listenerWantsPlayback = false; if (window.HI5TZNative) window.HI5TZNative.pause(); else if (!audio.paused) audio.pause(); },
+    stop: () => { listenerWantsPlayback = false; if (window.HI5TZNative) window.HI5TZNative.pause(); else audio.pause(); },
     nexttrack: () => {},
     previoustrack: () => {}
   };
@@ -245,7 +245,7 @@ if (tuneInLink) tuneInLink.addEventListener("click", () => { tuneIntoRadio(); })
 play.addEventListener("click", () => {
   if (!audio.paused) {
     listenerWantsPlayback = false;
-    if (window.HI5TZNative && typeof window.HI5TZNative.pause === "function") window.HI5TZNative.pause();
+    nativePlaybackActive = false;\n    if (window.HI5TZNative && typeof window.HI5TZNative.pause === "function") window.HI5TZNative.pause();
     else audio.pause();
     stopStationIdLoop();
     return;

@@ -1715,28 +1715,23 @@ liveWss.on("connection", async ws => {
 
   ws.on("close", () => {
     closed = true;
-    if (!child || liveHostProcess !== child) {
-      if (liveHostSocket === ws) liveHostSocket = null;
-      return;
-    }
-    liveHostProcess = null;
     if (liveHostSocket === ws) liveHostSocket = null;
-    releaseEngine();
-    child.stdin.end();
+    if (!child || child.exitCode !== null) return;
+    // Keep the broadcast engine held until FFmpeg has fully closed its Icecast source.
+    if (child.stdin.writable) child.stdin.end();
     finalizeTimer = setTimeout(() => {
       if (child.exitCode === null) child.kill("SIGTERM");
-      if (readJson(SETTINGS_FILE).autoDj) startAutoDj();
     }, 4000);
   });
 
   ws.on("error", () => {
     closed = true;
-    if (child && liveHostProcess === child) {
-      liveHostProcess = null;
-      if (liveHostSocket === ws) liveHostSocket = null;
-      releaseEngine();
-      child.kill("SIGTERM");
-      if (readJson(SETTINGS_FILE).autoDj) setTimeout(startAutoDj, 1500);
+    if (liveHostSocket === ws) liveHostSocket = null;
+    if (child && child.exitCode === null) {
+      if (child.stdin.writable) child.stdin.end();
+      finalizeTimer = setTimeout(() => {
+        if (child.exitCode === null) child.kill("SIGTERM");
+      }, 4000);
     }
   });
 
@@ -1776,20 +1771,20 @@ liveWss.on("connection", async ws => {
     if (err.code !== "EPIPE" && ws.readyState === 1) ws.close(1011, "Microphone audio pipeline failed.");
   });
   child.on("error", err => {
-    console.error("Live host process error:", err.message);
-    if (liveHostProcess === child) liveHostProcess = null;
+    console.error("Live host process error:", err.code || "spawn error");
     if (liveHostSocket === ws) liveHostSocket = null;
-    releaseEngine();
     if (ws.readyState === 1) ws.close(1011, "Broadcast process failed");
   });
-  child.on("exit", () => {
+  child.on("close", () => {
     if (finalizeTimer) clearTimeout(finalizeTimer);
-    if (liveHostProcess !== child) return;
-    liveHostProcess = null;
+    if (liveHostProcess === child) liveHostProcess = null;
     if (liveHostSocket === ws) liveHostSocket = null;
+    // Release Auto DJ only after the microphone encoder and Icecast connection are closed.
     releaseEngine();
     if (ws.readyState === 1) ws.close(1011, "Broadcast ended");
-    if (readJson(SETTINGS_FILE).autoDj) setTimeout(startAutoDj, 1500);
+    if (readJson(SETTINGS_FILE).autoDj && process.env.BROADCAST_ENGINE_ENABLED !== "true") {
+      setTimeout(startAutoDj, 1500);
+    }
   });
   child.stdin.on("drain", () => { if (ws.readyState === 1) ws.resume(); });
 

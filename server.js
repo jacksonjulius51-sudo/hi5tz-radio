@@ -1677,6 +1677,12 @@ liveWss.on("connection", async ws => {
   let closed = false;
   let pendingAudio = [];
   let pendingAudioBytes = 0;
+  let audioReadySent = false;
+  const confirmAudioPipeline = () => {
+    if (audioReadySent || ws.readyState !== 1) return;
+    audioReadySent = true;
+    ws.send(JSON.stringify({ type: "audio-ready" }));
+  };
   let engineHeartbeat = null;
   let engineReleased = false;
   const releaseEngine = () => {
@@ -1701,7 +1707,10 @@ liveWss.on("connection", async ws => {
       pendingAudio.push(data);
       return;
     }
-    if (liveHostProcess === child && child.stdin.writable && !child.stdin.write(data)) ws.pause();
+    if (liveHostProcess === child && child.stdin.writable) {
+      child.stdin.write(data);
+      confirmAudioPipeline();
+    }
   });
 
   ws.on("close", () => {
@@ -1777,6 +1786,7 @@ liveWss.on("connection", async ws => {
   for (const chunk of pendingAudio) {
     if (!child.stdin.writable) break;
     child.stdin.write(chunk);
+    confirmAudioPipeline();
   }
   pendingAudio = [];
   pendingAudioBytes = 0;

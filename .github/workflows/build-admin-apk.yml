@@ -1,5 +1,5 @@
 name: Build HI5TZ Radio Admin APK
-# Rebuild trigger: produce the native Android Admin installer from the latest Admin app source.
+# Rebuild trigger: package the visually verified website HI5TZ logo into the native Admin Android icon and splash assets.
 on:
   workflow_dispatch:
   push:

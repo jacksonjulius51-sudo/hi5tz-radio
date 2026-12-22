@@ -12,7 +12,7 @@ const REDIS_HOST=process.env.REDIS_HOST||"",REDIS_PORT=Number(process.env.REDIS_
 let leader=false,leaseBusy=false,radioJamboFailedKey="",activeRadioJamboKey="";
 const ready=()=>!!(process.env.S3_ENDPOINT&&process.env.S3_BUCKET&&process.env.AWS_ACCESS_KEY_ID&&process.env.AWS_SECRET_ACCESS_KEY);
 const s3=new S3Client({region:process.env.S3_REGION||"auto",endpoint:process.env.S3_ENDPOINT,credentials:ready()?{accessKeyId:process.env.AWS_ACCESS_KEY_ID,secretAccessKey:process.env.AWS_SECRET_ACCESS_KEY}:undefined});
-let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="",playlistRefreshAt=0,autoDjPreparing=false,playlistPreparing=false,handledPriorityRequestId='',refreshing=false,warmTrackPromise=null;
+let config=null,processOnAir=null,recording=null,recordingFile=null,mode="Standby",slotKey=null,holdUntil=0,lastIds="",lastFirstTrackId="",playlistRefreshAt=0,autoDjPreparing=false,playlistPreparing=false,handledPriorityRequestId='',refreshing=false,warmTrackPromise=null;
 const playlist="/tmp/hi5tz-autodj-playlist.txt",normalizedDir="/tmp/hi5tz-autodj-normalized",target=()=>"icecast://source:"+encodeURIComponent(PASSWORD)+"@"+HOST+":"+ICECAST_PORT+MOUNT;
 const log=(...x)=>console.log(new Date().toISOString(),...x),auth=req=>!!TOKEN&&req.headers.authorization==="Bearer "+TOKEN;
 function redisCommand(parts){return new Promise((resolve,reject)=>{if(!REDIS_HOST)return reject(new Error("REDIS_HOST is not configured"));const socket=net.createConnection({host:REDIS_HOST,port:REDIS_PORT});let data="",done=false;const finish=(err,value)=>{if(done)return;done=true;socket.destroy();err?reject(err):resolve(value);};const args=parts.map(v=>String(v));const payload="*"+args.length+"\r\n"+args.map(v=>"$"+Buffer.byteLength(v)+"\r\n"+v+"\r\n").join("");socket.setTimeout(2500,()=>finish(new Error("Redis command timed out")));socket.once("error",e=>finish(e));socket.once("connect",()=>socket.write(payload));socket.on("data",chunk=>{data+=chunk.toString();const end=data.indexOf("\r\n");if(end<0)return;const line=data.slice(0,end);if(line.startsWith("+"))finish(null,line.slice(1));else if(line.startsWith("-"))finish(new Error("Redis: "+line.slice(1)));else if(line.startsWith(":"))finish(null,Number(line.slice(1)));else if(line.startsWith("$")){const n=Number(line.slice(1));if(n===-1)finish(null,null);else if(data.length>=end+2+n+2)finish(null,data.slice(end+2,end+2+n));}});});}
@@ -102,9 +102,9 @@ function launchAutoDjFirstTrack(file){
  c.on("error",e=>{log("AutoDJ first-track error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,4000);});
 }
 function launchAutoDjPlaylist(){
- const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re","-stream_loop","-1","-f","concat","-safe","0","-i",playlist,"-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
+ const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re","-f","concat","-safe","0","-i",playlist,"-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
  processOnAir=c;setMode("Auto DJ");c.stderr.on("data",b=>handleStreamError(c,"AutoDJ",b));
- c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;setMode("Standby");setTimeout(reconcile,0);});
+ c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;lastIds="";playlistRefreshAt=0;setMode("Standby");log("Auto DJ queue completed; preparing a new shuffled cycle.");setTimeout(reconcile,0);});
  c.on("error",e=>{log("AutoDJ error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,4000);});
 }
 async function fileDigest(file){
@@ -136,12 +136,10 @@ async function prepareRemainingTracks(tracks,normalized,ids){
    log("Auto DJ needs at least two different playable music tracks; single-track looping is disabled.");
    return;
   }
-  const first=normalized.shift();
   for(let i=normalized.length-1;i>0;i--){const j=crypto.randomInt(i+1);[normalized[i],normalized[j]]=[normalized[j],normalized[i]];}
-  normalized.push(first);
   fs.writeFileSync(playlist,normalized.map(file=>"file '"+file.replace(/\\/g,"/").replace(/'/g,"'\\''")+"'").join("\n")+"\n");
   lastIds=ids;playlistRefreshAt=Date.now()+45*60*1000;
-  log("Shuffled Auto DJ queue ready:",normalized.length,"different tracks; the first track will not repeat until the others have played.");
+  log("Shuffled Auto DJ queue ready:",normalized.length,"remaining different tracks; the next cycle will choose a fresh opening track.");
   if(!processOnAir&&config?.autoDj)setTimeout(startAutoDj,300);
  }catch(error){log("Background Auto DJ preparation failed:",error.message);}
  finally{playlistPreparing=false;if(!processOnAir&&(config?.autoDj||(config?.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId))){log("Playlist preparation finished while broadcast is idle; restarting the on-air scheduler.");setTimeout(reconcile,1500);}}
@@ -156,7 +154,10 @@ async function startAutoDj(){
   if(ids!==lastIds||!fs.existsSync(playlist)||Date.now()>playlistRefreshAt){
    log("Preparing Auto DJ first track while the rest of the library loads:",uniqueTracks.length,"tracks");
    let firstFile=null,firstIndex=-1;
-   for(let i=0;i<uniqueTracks.length;i++){
+   const candidateOrder=uniqueTracks.map((_,i)=>i);
+   for(let i=candidateOrder.length-1;i>0;i--){const j=crypto.randomInt(i+1);[candidateOrder[i],candidateOrder[j]]=[candidateOrder[j],candidateOrder[i]];}
+   if(candidateOrder.length>1&&uniqueTracks[candidateOrder[0]].id===lastFirstTrackId){[candidateOrder[0],candidateOrder[1]]=[candidateOrder[1],candidateOrder[0]];}
+   for(const i of candidateOrder){
     if(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId){log("Admin broadcast requested; Auto DJ preparation paused.");setTimeout(reconcile,0);return;}
     const track=uniqueTracks[i];
     try{firstFile=await normalizeTrack(track);firstIndex=i;log("First Auto DJ track ready:",String(track.name||track.id));break;}
@@ -165,7 +166,8 @@ async function startAutoDj(){
    if(!firstFile)throw Error("No playable tracks could be prepared; check uploaded audio files and storage links.");
    fs.writeFileSync(playlist,"");
    if(!config.autoDj||Date.now()<holdUntil||slotKey||processOnAir)return;
-   log("Starting HI5TZ Auto DJ with its first track; preparing the shuffled remaining queue in the background.");
+   lastFirstTrackId=uniqueTracks[firstIndex].id;
+   log("Starting HI5TZ Auto DJ with a randomized opening track; preparing the remaining queue in the background.");
    launchAutoDjFirstTrack(firstFile);
    autoDjPreparing=false;
    setTimeout(()=>prepareRemainingTracks(uniqueTracks.filter((_,i)=>i!==firstIndex),[firstFile],ids),0);

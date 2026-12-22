@@ -56,12 +56,11 @@ jobs:
           foreground.alpha_composite(inset, ((1024 - 700) // 2, (1024 - 700) // 2))
           foreground.save("assets/icon-foreground.png")
           Image.new("RGB", (1024, 1024), "#071b35").save("assets/icon-background.png")
-          # Blue splash screen with the same original HI5TZ artwork.
-          splash_logo = Image.open("public/histz-logo.jpg").convert("RGB")
-          splash_logo.thumbnail((1024, 1024), Image.Resampling.LANCZOS)
-          canvas = Image.new("RGB", (2732, 2732), "#071b35")
-          canvas.paste(splash_logo, ((2732 - splash_logo.width) // 2, (2732 - splash_logo.height) // 2))
-          canvas.save("assets/splash.png")
+          # Blue splash screen with the same circular HI5TZ artwork and transparent outer corners.
+          splash_logo = logo.resize((1024, 1024), Image.Resampling.LANCZOS)
+          canvas = Image.new("RGBA", (2732, 2732), "#071b35")
+          canvas.alpha_composite(splash_logo, ((2732 - splash_logo.width) // 2, (2732 - splash_logo.height) // 2))
+          canvas.convert("RGB").save("assets/splash.png")
           PY
       - name: Generate Android app project
         run: |

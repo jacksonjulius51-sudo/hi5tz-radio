@@ -214,9 +214,14 @@ async function loadStationTools(){
   const [music,tracks,calendar,announcements,audience,overview]=await Promise.all([
    api("/api/music/playlists"),api("/api/tracks"),api("/api/admin/calendar"),api("/api/announcements"),api("/api/audience"),api("/api/admin/operations/overview")
   ]);
-  const active=$("#active-playlist"), previous=music.activePlaylistId||"";
-  active.innerHTML='<option value="">All eligible library music</option>'+(music.playlists||[]).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");
+  const active=$("#active-playlist"), previous=music.activePlaylistId||"", playlists=music.playlists||[];
+  active.innerHTML='<option value="">All eligible library music</option>'+playlists.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");
   active.value=previous;
+  $("#saved-playlist-count").textContent=playlists.length;
+  $("#saved-playlists").innerHTML=playlists.length?playlists.map(p=>{
+   const selected=p.id===previous, count=(p.trackIds||[]).length;
+   return '<div class="saved-playlist-card"><div class="saved-playlist-info"><b>'+esc(p.name)+'</b><small>'+count+' '+(count===1?'song':'songs')+' · '+(selected?'Currently active':'Saved playlist')+'</small></div><div class="saved-playlist-actions">'+(selected?'<span class="playlist-active-tag">ON AIR QUEUE</span>':'<button type="button" class="quiet" data-playlist-activate="'+esc(p.id)+'">Use for Auto DJ</button>')+'<button type="button" class="quiet playlist-delete" data-playlist-delete="'+esc(p.id)+'">Delete</button></div></div>';
+  }).join(''): '<div class="empty-playlists">No playlists saved yet. Select songs above and create your first playlist.</div>';
   $("#repeat-mode").value=music.repeatMode||"normal";
   $("#playlist-track-picks").innerHTML=tracks.map(t=>'<label class="pick-item"><input type="checkbox" value="'+esc(t.id)+'"> <span>'+esc(t.name)+'</span></label>').join("")||'<small>No tracks uploaded yet.</small>';
   $("#calendar-list").innerHTML=(calendar||[]).filter(x=>Date.parse(x.start)>=Date.now()-86400000).slice(0,8).map(x=>'<div class="tool-list-item"><span><b>'+esc(x.title)+'</b><small>'+esc(x.kind)+' · '+new Date(x.start).toLocaleString()+'</small></span></div>').join("")||'<small>No upcoming programme entries.</small>';

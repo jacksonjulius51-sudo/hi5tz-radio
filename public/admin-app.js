@@ -1,4 +1,84 @@
 const $=s=>document.querySelector(s);let refreshTimer=null,liveSocket=null,liveStream=null,mediaRecorder=null;
+let micContext=null,micNodes=null,micGateTimer=null,micMeterTimer=null,micSettings={noise:"standard",gain:1.25,warmth:2,clarity:3,compression:4};
+const micPresets={
+ modern:{gain:1.25,warmth:2,clarity:3,compression:4},
+ classic:{gain:1.3,warmth:4,clarity:1,compression:3.5},
+ clean:{gain:1.15,warmth:0,clarity:2,compression:2.5}
+};
+function syncMicControls(){
+ const fields={gain:"mic-gain",warmth:"mic-warmth",clarity:"mic-clarity",compression:"mic-compression"};
+ for(const [key,id] of Object.entries(fields)){const el=$( "#"+id );if(el)el.value=key==="gain"?Math.round(micSettings.gain*100):micSettings[key];}
+ $("#mic-noise").value=micSettings.noise;
+ $("#mic-gain-value").textContent=Math.round(micSettings.gain*100)+"%";
+ $("#mic-warmth-value").textContent=(micSettings.warmth>0?"+":"")+micSettings.warmth+" dB";
+ $("#mic-clarity-value").textContent=(micSettings.clarity>0?"+":"")+micSettings.clarity+" dB";
+ $("#mic-compression-value").textContent=micSettings.compression.toFixed(1)+"×";
+}
+function applyMicSettings(){
+ if(!micNodes)return;
+ micNodes.voiceGain.gain.setTargetAtTime(micSettings.gain,micContext.currentTime,.04);
+ micNodes.warmth.gain.setTargetAtTime(micSettings.warmth,micContext.currentTime,.04);
+ micNodes.clarity.gain.setTargetAtTime(micSettings.clarity,micContext.currentTime,.04);
+ micNodes.compressor.ratio.setTargetAtTime(micSettings.compression,micContext.currentTime,.04);
+ micNodes.gateThreshold=micSettings.noise==="strong"?.035:micSettings.noise==="standard"?.012:0;
+}
+function setupMicControls(){
+ const preset=$("#mic-preset");
+ if(!preset)return;
+ syncMicControls();
+ preset.addEventListener("change",()=>{
+  const p=micPresets[preset.value];
+  if(p)Object.assign(micSettings,p);
+  syncMicControls();applyMicSettings();
+ });
+ const bind=(id,key,convert=v=>Number(v))=>$("#"+id).addEventListener("input",e=>{
+  micSettings[key]=convert(e.target.value);preset.value="custom";syncMicControls();applyMicSettings();
+ });
+ bind("mic-gain","gain",v=>Number(v)/100);
+ bind("mic-warmth","warmth");bind("mic-clarity","clarity");bind("mic-compression","compression");
+ $("#mic-noise").addEventListener("change",e=>{micSettings.noise=e.target.value;applyMicSettings();});
+}
+function buildMicProcessing(inputStream){
+ const Ctx=window.AudioContext||window.webkitAudioContext;
+ if(!Ctx)throw Error("This device does not support the HI5TZ audio studio processor.");
+ micContext=new Ctx();
+ const source=micContext.createMediaStreamSource(inputStream);
+ const highpass=micContext.createBiquadFilter();highpass.type="highpass";highpass.frequency.value=75;highpass.Q.value=.7;
+ const warmth=micContext.createBiquadFilter();warmth.type="lowshelf";warmth.frequency.value=160;warmth.gain.value=micSettings.warmth;
+ const clarity=micContext.createBiquadFilter();clarity.type="peaking";clarity.frequency.value=2800;clarity.Q.value=1;clarity.gain.value=micSettings.clarity;
+ const air=micContext.createBiquadFilter();air.type="highshelf";air.frequency.value=8500;air.gain.value=1;
+ const compressor=micContext.createDynamicsCompressor();compressor.threshold.value=-22;compressor.knee.value=18;compressor.ratio.value=micSettings.compression;compressor.attack.value=.006;compressor.release.value=.18;
+ const voiceGain=micContext.createGain();voiceGain.gain.value=micSettings.gain;
+ const gate=micContext.createGain();gate.gain.value=1;
+ const limiter=micContext.createDynamicsCompressor();limiter.threshold.value=-5;limiter.knee.value=0;limiter.ratio.value=12;limiter.attack.value=.003;limiter.release.value=.12;
+ const analyser=micContext.createAnalyser();analyser.fftSize=512;
+ const destination=micContext.createMediaStreamDestination();
+ source.connect(highpass);highpass.connect(warmth);warmth.connect(clarity);clarity.connect(air);air.connect(compressor);compressor.connect(voiceGain);voiceGain.connect(gate);gate.connect(limiter);limiter.connect(analyser);analyser.connect(destination);
+ micNodes={warmth,clarity,compressor,voiceGain,gate,analyser,gateThreshold:micSettings.noise==="strong"?.035:micSettings.noise==="standard"?.012:0};
+ applyMicSettings();
+ const samples=new Uint8Array(analyser.fftSize);
+ micGateTimer=setInterval(()=>{
+  if(!micNodes||!micContext)return;
+  analyser.getByteTimeDomainData(samples);
+  let sum=0;for(let i=0;i<samples.length;i++){const v=(samples[i]-128)/128;sum+=v*v;}
+  const rms=Math.sqrt(sum/samples.length);
+  const threshold=micNodes.gateThreshold;
+  const target=threshold&&rms<threshold?Math.max(.08,rms/Math.max(threshold,.001)) :1;
+  gate.gain.setTargetAtTime(target,micContext.currentTime,target<gate.gain.value?.035:.09);
+  const level=Math.min(100,Math.round(rms*330));
+  $("#mic-level-fill").style.width=level+"%";
+  $("#mic-level-text").textContent=level>88?"HOT":level>2?"SIGNAL":"QUIET";
+ },65);
+ return destination.stream;
+}
+function cleanupMicProcessing(){
+ if(micGateTimer)clearInterval(micGateTimer);micGateTimer=null;
+ if(micMeterTimer)clearInterval(micMeterTimer);micMeterTimer=null;
+ micNodes=null;
+ if(micContext){micContext.close().catch(()=>{});micContext=null;}
+ $("#mic-level-fill").style.width="0%";$("#mic-level-text").textContent="WAITING";
+ $("#mic-audio-state").textContent="PROCESSOR READY";
+}
 const api=async(url,opts={})=>{const headers={...(opts.headers||{})};if(opts.body&&!(opts.body instanceof FormData))headers["Content-Type"]="application/json";const r=await fetch(url,{...opts,headers,credentials:"same-origin"});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||"Request failed");return d};
 const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3000)};
 const setStatus=(id,on,onText="ON AIR",offText="OFF AIR")=>{const e=$(id);if(!e)return;e.textContent=on?onText:offText;e.classList.toggle("on",!!on)};
@@ -47,21 +127,26 @@ async function startLive(){
     if (!navigator.mediaDevices?.getUserMedia) {
       throw Error("Microphone capture is not supported by this Android WebView.");
     }
-    // Request the Android runtime permission through the native Capacitor bridge
-    // before WebView getUserMedia. The native plugin is registered in MainActivity.
-    const microphonePermission = window.Capacitor?.Plugins?.MicrophonePermission;
-    if (microphonePermission?.request) await microphonePermission.request();
+    // Ask the Android WebView bridge for runtime RECORD_AUDIO permission when running in the APK.
+    if(window.HI5TZNative?.requestMicrophonePermission){
+      await new Promise((resolve,reject)=>{
+        const callback="__hi5tzMicPermission_"+Date.now();
+        window[callback]=result=>{delete window[callback];result?resolve():reject(Error("Microphone permission was not granted."));};
+        window.HI5TZNative.requestMicrophonePermission(callback);
+      });
+    }
     if (!window.MediaRecorder) throw Error("This Android WebView does not support microphone recording. Update the HI5TZ Radio Admin app.");
     liveStream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      audio: { echoCancellation: true, noiseSuppression: micSettings.noise!=="off", autoGainControl: false, channelCount: 1 }
     });
+    const processedStream=buildMicProcessing(liveStream);
     const token = await api("/api/live/token", { method: "POST", body: "{}" });
     const proto = location.protocol === "https:" ? "wss:" : "ws:";
     liveSocket = new WebSocket(proto + "//" + location.host + "/api/live?token=" + encodeURIComponent(token.token));
     liveSocket.binaryType = "arraybuffer";
     liveSocket.onopen = () => {
       const mime = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? "audio/webm;codecs=opus" : "audio/webm";
-      mediaRecorder = new MediaRecorder(liveStream, { mimeType: mime, audioBitsPerSecond: 64000 });
+      mediaRecorder = new MediaRecorder(processedStream, { mimeType: mime, audioBitsPerSecond: 96000 });
       mediaRecorder.ondataavailable = event => {
         if (event.data.size && liveSocket?.readyState === 1) liveSocket.send(event.data);
       };
@@ -101,12 +186,14 @@ async function startLive(){
     toast(error.message || "Microphone permission is required.");
   }
 }
-function cleanupMic(){try{if(mediaRecorder&&mediaRecorder.state!=="inactive")mediaRecorder.stop();}catch{}mediaRecorder=null;if(liveStream){liveStream.getTracks().forEach(t=>t.stop());liveStream=null;}}
+function cleanupMic(){try{if(mediaRecorder&&mediaRecorder.state!=="inactive")mediaRecorder.stop();}catch{}mediaRecorder=null;cleanupMicProcessing();if(liveStream){liveStream.getTracks().forEach(t=>t.stop());liveStream=null;}}
 async function stopLive(){const socket=liveSocket;const recorder=mediaRecorder;if(recorder&&recorder.state!=="inactive"){await new Promise(resolve=>{let settled=false;const finish=()=>{if(settled)return;settled=true;resolve();};recorder.addEventListener("stop",finish,{once:true});recorder.addEventListener("error",finish,{once:true});try{recorder.stop();}catch{finish();}setTimeout(finish,2000);});}if(socket&&socket.readyState===1)socket.close(1000,"Broadcast ended by station administrator.");if(liveSocket===socket)liveSocket=null;cleanupMic();$("#live-toggle").textContent="GO LIVE";setStatus("#live-badge",false);$("#live-note").textContent="Live broadcast stopped.";toast("Live broadcast stop requested.");}
 $("#live-toggle").onclick=()=>liveSocket?stopLive():startLive();
 document.querySelectorAll("[data-scroll]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.scroll)?.scrollIntoView({behavior:"smooth"}));
 function tick(){const f=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Dar_es_Salaam",hour:"2-digit",minute:"2-digit",second:"2-digit"});$("#clock").textContent=f.format(new Date());}tick();setInterval(tick,1000);
 api("/api/status").then(s=>{if(s.admin){$("#login").hidden=true;$("#studio").hidden=false;$("#logout").hidden=false;load();refreshTimer=setInterval(load,12000);}}).catch(()=>{});
+
+setupMicControls();
 
 // Keep the complete administration interface inside the Android Admin app WebView.
 const fullAdminToggle=$("#full-admin-toggle");

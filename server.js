@@ -510,7 +510,7 @@ app.put("/api/music/automation", requireAdmin, (req,res) => {
   settings.repeatMode=mode;writeJson(SETTINGS_FILE,settings);scheduleAutoDjRestart();
   res.json({ok:true,repeatMode:mode,activePlaylistId:activeId});
 });
-app.put("/api/music/playlists/active", requireAdmin, (req,res) => {
+app.put("/api/music/active-playlist", requireAdmin, (req,res) => {
   const id=String(req.body?.playlistId||""),settings=readJson(SETTINGS_FILE);
   if(id&&!readPlaylists().some(x=>x.id===id))return res.status(404).json({error:"Playlist not found."});
   if(id){

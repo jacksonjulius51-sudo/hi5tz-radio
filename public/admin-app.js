@@ -53,7 +53,7 @@ function buildMicProcessing(inputStream){
  const limiter=micContext.createDynamicsCompressor();limiter.threshold.value=-5;limiter.knee.value=0;limiter.ratio.value=12;limiter.attack.value=.003;limiter.release.value=.12;
  const analyser=micContext.createAnalyser();analyser.fftSize=512;
  const destination=micContext.createMediaStreamDestination();
- source.connect(highpass);highpass.connect(warmth);warmth.connect(clarity);clarity.connect(air);air.connect(compressor);compressor.connect(voiceGain);voiceGain.connect(gate);gate.connect(limiter);limiter.connect(analyser);analyser.connect(destination);
+ source.connect(highpass);highpass.connect(warmth);warmth.connect(clarity);clarity.connect(air);air.connect(compressor);compressor.connect(voiceGain);voiceGain.connect(analyser);analyser.connect(gate);gate.connect(limiter);limiter.connect(destination);
  micNodes={warmth,clarity,compressor,voiceGain,gate,analyser,gateThreshold:micSettings.noise==="strong"?.035:micSettings.noise==="standard"?.012:0};
  applyMicSettings();
  const samples=new Uint8Array(analyser.fftSize);

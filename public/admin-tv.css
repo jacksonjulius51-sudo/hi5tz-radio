@@ -5,7 +5,7 @@
 .tv-live-indicator{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #39d69b;margin-right:9px}
 .tv-access-tag,.tv-source-label,.tv-count{font-size:9px;letter-spacing:.12em;color:var(--gold);font-weight:800}
 .tv-tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 0;scrollbar-width:thin}
-.tv-tab{flex:0 0 auto;border:1px solid #345572;border-radius:999px;background:#0a2038;color:#c6d8e8;padding:9px 14px;font:800 10px/1.2 inherit;cursor:pointer}
+.tv-tab{flex:0 0 auto;border:1px solid #345572;border-radius:999px;background:#0a2038;color:#c6d8e8;padding:9px 14px;font:800 10px/1.2 system-ui,sans-serif;cursor:pointer}
 .tv-tab[aria-selected=true]{background:linear-gradient(110deg,#1689e8,#2361c7);border-color:#55a9ef;color:white;box-shadow:0 5px 18px #0878dc35}
 .tv-viewer{min-height:180px;border:1px solid #34516c;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#17436b,#061326 70%);display:flex;align-items:center;justify-content:center;gap:22px;padding:25px;text-align:left}
 .tv-screen-mark{font-size:27px;font-weight:950;letter-spacing:.06em;color:#fff;border:1px solid #426481;border-radius:12px;padding:14px 16px;box-shadow:0 0 35px #1689e833}.tv-screen-mark span{color:var(--gold)}

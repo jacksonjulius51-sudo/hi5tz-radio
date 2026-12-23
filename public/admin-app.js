@@ -36,7 +36,7 @@ function setupMicControls(){
  });
  bind("mic-gain","gain",v=>Number(v)/100);
  bind("mic-warmth","warmth");bind("mic-clarity","clarity");bind("mic-compression","compression");
- $("#mic-noise").addEventListener("change",e=>{micSettings.noise=e.target.value;applyMicSettings();});
+ $("#mic-noise").addEventListener("change",e=>{micSettings.noise=e.target.value;applyMicSettings();const track=liveStream?.getAudioTracks?.()[0];if(track?.applyConstraints)track.applyConstraints({noiseSuppression:micSettings.noise!=="off",echoCancellation:true}).catch(()=>{});});
 }
 function buildMicProcessing(inputStream){
  const Ctx=window.AudioContext||window.webkitAudioContext;
@@ -127,8 +127,11 @@ async function startLive(){
     if (!navigator.mediaDevices?.getUserMedia) {
       throw Error("Microphone capture is not supported by this Android WebView.");
     }
-    // Ask the Android WebView bridge for runtime RECORD_AUDIO permission when running in the APK.
-    if(window.HI5TZNative?.requestMicrophonePermission){
+    // Capacitor Admin APK: request Android RECORD_AUDIO permission through its registered plugin.
+    // Legacy native WebView builds use the small JavaScript permission bridge as a fallback.
+    if(window.Capacitor?.Plugins?.MicrophonePermission?.request){
+      await window.Capacitor.Plugins.MicrophonePermission.request();
+    } else if(window.HI5TZNative?.requestMicrophonePermission){
       await new Promise((resolve,reject)=>{
         const callback="__hi5tzMicPermission_"+Date.now();
         window[callback]=result=>{delete window[callback];result?resolve():reject(Error("Microphone permission was not granted."));};
@@ -140,6 +143,7 @@ async function startLive(){
       audio: { echoCancellation: true, noiseSuppression: micSettings.noise!=="off", autoGainControl: false, channelCount: 1 }
     });
     const processedStream=buildMicProcessing(liveStream);
+    await micContext.resume();
     const token = await api("/api/live/token", { method: "POST", body: "{}" });
     const proto = location.protocol === "https:" ? "wss:" : "ws:";
     liveSocket = new WebSocket(proto + "//" + location.host + "/api/live?token=" + encodeURIComponent(token.token));

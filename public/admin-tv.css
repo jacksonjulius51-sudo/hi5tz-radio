@@ -33,3 +33,25 @@
 
 .tv-licensing-status{margin:12px 0;padding:14px 16px;border:1px solid #345572;border-radius:12px;background:linear-gradient(110deg,#102f50,#091d34)}
 .tv-empty-state{grid-column:1/-1;border:1px dashed #45617b;border-radius:12px;padding:22px;text-align:center;background:#091d34}
+
+
+/* HI5TZ TV channel administration */
+.tv-admin-manager{margin-top:22px;padding:17px;border:1px solid #34516c;border-radius:14px;background:linear-gradient(145deg,#0b223b,#07182b)}
+.tv-manager-heading,.tv-manager-list-head,.tv-review-title,.tv-review-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tv-manager-heading h3{margin:4px 0;font-size:19px}.tv-manager-heading p{max-width:650px;margin:5px 0 0;font-size:11px}
+.tv-channel-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0;padding:15px;border:1px solid #294764;border-radius:11px;background:#091b30}
+.tv-channel-form label{display:flex;flex-direction:column;gap:6px;font-size:10px;font-weight:800;color:#c5d5e5}
+.tv-channel-form input,.tv-channel-form select,.tv-review-region input,.tv-review-region select{width:100%;min-width:0;padding:10px;border:1px solid #345572;border-radius:8px;background:#07172b;color:#fff;font:12px system-ui,sans-serif}
+.tv-form-wide{grid-column:1/-1}.tv-manager-warning{margin:0;color:#e9c77d;font-size:10px;line-height:1.6}
+.tv-manager-list-head{margin:18px 0 10px;font-size:12px}
+.tv-manager-list{display:grid;gap:10px}
+.tv-review-card{padding:14px;border:1px solid #294764;border-radius:11px;background:#0a1d32;min-width:0}
+.tv-review-title b{display:block;font-size:14px}.tv-review-title small{display:block;margin-top:4px;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.tv-review-title a,.tv-evidence-link{color:var(--gold);font-size:10px;font-weight:800;text-decoration:none}
+.tv-review-meta{margin:10px 0 5px;color:#b6c9da;font-size:10px;line-height:1.5}
+.tv-review-checks{display:grid;gap:8px;margin-top:12px}
+.tv-review-region{display:grid;grid-template-columns:36px 68px minmax(90px,1fr) 90px auto;align-items:center;gap:7px;padding:8px;border-radius:8px;background:#07172b}
+.tv-review-region>b{font-size:11px;color:var(--gold)}.tv-review-status{font-size:9px;text-transform:uppercase;color:#b6c9da}
+.tv-review-region input,.tv-review-region select{padding:8px;font-size:10px}.tv-review-region button{padding:8px;font-size:9px;white-space:nowrap}
+.tv-review-actions{justify-content:flex-start;margin-top:12px}.tv-review-actions button{font-size:9px}
+@media(max-width:620px){.tv-channel-form{grid-template-columns:1fr}.tv-form-wide{grid-column:auto}.tv-review-region{grid-template-columns:34px 62px minmax(0,1fr);}.tv-review-region input{grid-column:1/-1}.tv-review-region select{grid-column:1/2}.tv-review-region button{grid-column:2/-1}.tv-manager-heading{align-items:flex-start;flex-direction:column}.tv-review-title{align-items:flex-start;flex-direction:column}}

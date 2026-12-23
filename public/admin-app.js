@@ -105,7 +105,8 @@ $("#login-form").addEventListener("submit",async e=>{
     error.textContent="";
     if(refreshTimer)clearInterval(refreshTimer);
     await load();
-    refreshTimer=setInterval(load,12000);
+    await loadStationTools();
+    refreshTimer=setInterval(()=>{load();loadStationTools();},12000);
   }catch(err){
     error.textContent=err.message||"Sign-in failed. Please try again.";
   }finally{
@@ -196,7 +197,7 @@ async function stopLive(){const socket=liveSocket;const recorder=mediaRecorder;i
 $("#live-toggle").onclick=()=>liveSocket?stopLive():startLive();
 document.querySelectorAll("[data-scroll]").forEach(b=>b.onclick=()=>document.getElementById(b.dataset.scroll)?.scrollIntoView({behavior:"smooth"}));
 function tick(){const f=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Dar_es_Salaam",hour:"2-digit",minute:"2-digit",second:"2-digit"});$("#clock").textContent=f.format(new Date());}tick();setInterval(tick,1000);
-api("/api/status").then(s=>{if(s.admin){$("#login").hidden=true;$("#studio").hidden=false;$("#logout").hidden=false;load();refreshTimer=setInterval(load,12000);}}).catch(()=>{});
+api("/api/status").then(s=>{if(s.admin){$("#login").hidden=true;$("#studio").hidden=false;$("#logout").hidden=false;load();loadStationTools();refreshTimer=setInterval(()=>{load();loadStationTools();},12000);}}).catch(()=>{});
 
 setupMicControls();
 
@@ -205,3 +206,33 @@ const fullAdminToggle=$("#full-admin-toggle");
 if(fullAdminToggle){fullAdminToggle.onclick=()=>{const panel=$("#full-admin-content");const opening=panel.hidden;panel.hidden=!opening;fullAdminToggle.textContent=opening?"Close controls ↑":"Open controls ↓";fullAdminToggle.setAttribute("aria-expanded",String(opening));if(opening)panel.scrollIntoView({behavior:"smooth",block:"start"});};}
 
 // Native Android Admin APK build refresh.
+
+
+/* HI5TZ Admin station tools: playlist automation, programme planner, announcements and health. */
+async function loadStationTools(){
+ try{
+  const [music,tracks,calendar,announcements,audience,overview]=await Promise.all([
+   api("/api/music/playlists"),api("/api/tracks"),api("/api/admin/calendar"),api("/api/announcements"),api("/api/audience"),api("/api/admin/operations/overview")
+  ]);
+  const active=$("#active-playlist"), previous=music.activePlaylistId||"";
+  active.innerHTML='<option value="">All eligible library music</option>'+(music.playlists||[]).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");
+  active.value=previous;
+  $("#repeat-mode").value=music.repeatMode||"normal";
+  $("#playlist-track-picks").innerHTML=tracks.map(t=>'<label class="pick-item"><input type="checkbox" value="'+esc(t.id)+'"> <span>'+esc(t.name)+'</span></label>').join("")||'<small>No tracks uploaded yet.</small>';
+  $("#calendar-list").innerHTML=(calendar||[]).filter(x=>Date.parse(x.start)>=Date.now()-86400000).slice(0,8).map(x=>'<div class="tool-list-item"><span><b>'+esc(x.title)+'</b><small>'+esc(x.kind)+' · '+new Date(x.start).toLocaleString()+'</small></span></div>').join("")||'<small>No upcoming programme entries.</small>';
+  $("#announcement-list").innerHTML=(announcements||[]).map(x=>'<div class="tool-list-item"><span>'+esc(x.text)+'<small>'+new Date(x.createdAt).toLocaleString()+'</small></span><button class="quiet" data-announcement-delete="'+esc(x.id)+'" type="button">Delete</button></div>').join("")||'<small>No published announcements.</small>';
+  $("#tool-stream-health").textContent=overview.streamStatus||"Unknown";
+  $("#tool-listeners").textContent=overview.listenerCount==null?"Not reported":Number(overview.listenerCount).toLocaleString();
+  $("#tool-countries").textContent=Object.keys(audience.total?.countries||{}).length.toString();
+  const sources=Object.entries(audience.total?.sources||{}).sort((a,b)=>b[1]-a[1]);
+  $("#tool-referrer").textContent=sources[0]?.[0]||"Not available";
+  $("#tool-health-note").textContent=overview.streamHealthNote||"No health detail available.";
+ }catch(e){$("#tool-health-note").textContent=e.message;}
+}
+$("#tools-refresh")?.addEventListener("click",loadStationTools);
+$("#active-playlist")?.addEventListener("change",async e=>{try{await api("/api/music/active-playlist",{method:"PUT",body:JSON.stringify({playlistId:e.target.value})});toast("Active Auto DJ playlist updated.");await loadStationTools();}catch(err){toast(err.message);}});
+$("#repeat-mode")?.addEventListener("change",async e=>{try{await api("/api/music/automation",{method:"PUT",body:JSON.stringify({repeatMode:e.target.value})});toast("Playback repeat mode saved.");}catch(err){toast(err.message);await loadStationTools();}});
+$("#playlist-create")?.addEventListener("click",async()=>{const name=$("#playlist-name").value.trim(),trackIds=[...$("#playlist-track-picks").querySelectorAll("input:checked")].map(x=>x.value);try{await api("/api/music/playlists",{method:"POST",body:JSON.stringify({name,trackIds})});$("#playlist-name").value="";toast("Playlist created.");await loadStationTools();}catch(e){$("#playlist-status").textContent=e.message;}});
+$("#calendar-add")?.addEventListener("click",async()=>{const title=$("#calendar-title").value.trim(),local=$("#calendar-start").value;if(!title||!local){toast("Enter a programme title and date/time.");return;}try{await api("/api/admin/calendar",{method:"POST",body:JSON.stringify({title,kind:$("#calendar-kind").value,start:new Date(local).toISOString(),notes:$("#calendar-notes").value})});$("#calendar-title").value="";$("#calendar-notes").value="";toast("Programme added to calendar.");await loadStationTools();}catch(e){toast(e.message);}});
+$("#announcement-add")?.addEventListener("click",async()=>{const text=$("#announcement-text").value.trim();if(!text)return toast("Write an announcement first.");try{await api("/api/announcements",{method:"POST",body:JSON.stringify({text})});$("#announcement-text").value="";toast("Announcement published.");await loadStationTools();}catch(e){toast(e.message);}});
+$("#announcement-list")?.addEventListener("click",async e=>{const b=e.target.closest("[data-announcement-delete]");if(!b)return;try{await api("/api/announcements/"+encodeURIComponent(b.dataset.announcementDelete),{method:"DELETE"});await loadStationTools();toast("Announcement deleted.");}catch(err){toast(err.message);}});

@@ -64,7 +64,7 @@ function buildMicProcessing(inputStream){
   const rms=Math.sqrt(sum/samples.length);
   const threshold=micNodes.gateThreshold;
   const target=threshold&&rms<threshold?Math.max(.08,rms/Math.max(threshold,.001)) :1;
-  gate.gain.setTargetAtTime(target,micContext.currentTime,target<gate.gain.value?.035:.09);
+  gate.gain.setTargetAtTime(target,micContext.currentTime,target < gate.gain.value ? .035 : .09);
   const level=Math.min(100,Math.round(rms*330));
   $("#mic-level-fill").style.width=level+"%";
   $("#mic-level-text").textContent=level>88?"HOT":level>2?"SIGNAL":"QUIET";
@@ -151,6 +151,7 @@ async function startLive(){
         if (event.data.size && liveSocket?.readyState === 1) liveSocket.send(event.data);
       };
       mediaRecorder.start(250);
+      $("#mic-audio-state").textContent = "PROCESSING LIVE AUDIO";
       $("#live-toggle").textContent = "ENDING LIVE…";
       $("#live-note").textContent = "Microphone connected. Waiting for the station audio pipeline…";
     };

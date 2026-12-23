@@ -103,7 +103,7 @@ function warmAutoDjFirstTrack(){
  return warmTrackPromise;
 }
 function launchAutoDjFirstTrack(file){
- const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re",...(config?.repeatMode==="repeat-one"||config?.repeatMode==="repeat-all"?["-stream_loop","-1"]:[]),"-i",file,"-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
+ const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re","-i",file,"-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
  processOnAir=c;setMode("Auto DJ");c.stderr.on("data",b=>handleStreamError(c,"AutoDJ",b));
  c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;setMode("Standby");setTimeout(reconcile,0);});
  c.on("error",e=>{log("AutoDJ first-track error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,4000);});
@@ -314,7 +314,7 @@ async function playQueuedTrack(){
   processOnAir=c;setMode("Admin Play Next");
   c.stderr.on("data",b=>handleStreamError(c,"Admin Play Next",b));
   const complete=()=>fetch(apiUrl("/internal/broadcast/queue/complete"),{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+TOKEN},body:JSON.stringify({trackId:track.id}),signal:AbortSignal.timeout(10000)}).then(r=>{if(!r.ok)throw Error("Queue completion HTTP "+r.status);}).catch(e=>log("Play Next queue completion sync failed:",e.message));
-  c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;complete();setMode("Standby");setTimeout(reconcile,0);});
+  c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;complete().finally(()=>{setMode("Standby");refresh().catch(err=>log("Queue refresh after playback:",err.message));});});
   c.on("error",e=>{log("Admin Play Next broadcast error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,4000);});
  }catch(e){log("Admin Play Next preparation failed; keeping the queue item for retry:",e.message);setTimeout(reconcile,10000);}
  finally{autoDjPreparing=false;}

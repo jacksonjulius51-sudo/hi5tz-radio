@@ -120,3 +120,17 @@ footer{border-top:1px solid rgba(232,196,109,.15);padding-top:16px}
 .tool-metrics small{display:block;color:#91a9bf;font-size:9px}
 .tool-metrics b{display:block;margin-top:6px;color:#f2d78d;font-size:13px;overflow-wrap:anywhere}
 @media(max-width:650px){.tool-grid{grid-template-columns:1fr}}
+
+.saved-playlists-heading{display:flex;align-items:center;gap:8px;margin-top:16px}
+.playlist-count{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 5px;border-radius:20px;background:rgba(232,196,109,.15);color:#f2d78d;font-size:10px}
+.saved-playlists{display:grid;gap:8px;margin-top:8px}
+.saved-playlist-card{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;border:1px solid rgba(232,196,109,.17);border-radius:9px;background:rgba(0,0,0,.2)}
+.saved-playlist-info{min-width:0;display:grid;gap:4px}
+.saved-playlist-info b{color:#f2d78d;font-size:12px;overflow-wrap:anywhere}
+.saved-playlist-info small{color:#91a9bf;font-size:9px}
+.saved-playlist-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.saved-playlist-actions button{font-size:9px;padding:7px 9px}
+.playlist-active-tag{color:#9fe0b1;font-size:9px;font-weight:800;letter-spacing:.06em;white-space:nowrap}
+.playlist-delete{color:#f0a6a6!important}
+.empty-playlists{padding:13px;border:1px dashed rgba(232,196,109,.2);border-radius:9px;color:#91a9bf;font-size:10px;line-height:1.5}
+@media(max-width:430px){.saved-playlist-card{align-items:flex-start;flex-direction:column}.saved-playlist-actions{justify-content:flex-start}}

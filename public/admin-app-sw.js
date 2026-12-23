@@ -1,4 +1,4 @@
-const CACHE="hi5tz-admin-shell-v5";
+const CACHE="hi5tz-admin-shell-v6";
 const SHELL=["/admin-app.html","/admin-app.css","/admin-app.js","/admin-app.webmanifest","/histz-logo.jpg"];
 self.addEventListener("install",event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));

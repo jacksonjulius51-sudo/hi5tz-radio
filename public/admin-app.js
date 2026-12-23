@@ -199,6 +199,52 @@ document.querySelectorAll("[data-scroll]").forEach(b=>b.onclick=()=>document.get
 function tick(){const f=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Dar_es_Salaam",hour:"2-digit",minute:"2-digit",second:"2-digit"});$("#clock").textContent=f.format(new Date());}tick();setInterval(tick,1000);
 api("/api/status").then(s=>{if(s.admin){$("#login").hidden=true;$("#studio").hidden=false;$("#logout").hidden=false;load();loadStationTools();refreshTimer=setInterval(()=>{load();loadStationTools();},12000);}}).catch(()=>{});
 
+
+/* Collapsible Admin App feature sections: all start closed on every app launch. */
+function setupFeatureSections(){
+ const addToggle=(host,contentNodes,label)=>{
+  if(!host||host.querySelector(":scope > .feature-collapse-toggle"))return;
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="quiet feature-collapse-toggle";
+  button.textContent="Open "+label+" ↓";
+  button.setAttribute("aria-expanded","false");
+  button.addEventListener("click",()=>{
+   const opening=button.getAttribute("aria-expanded")!=="true";
+   contentNodes.forEach(node=>{node.hidden=!opening;});
+   button.setAttribute("aria-expanded",String(opening));
+   button.textContent=(opening?"Close ":"Open ")+label+(opening?" ↑":" ↓");
+  });
+  host.append(button);
+  contentNodes.forEach(node=>{node.hidden=true;});
+ };
+ document.querySelectorAll(".control-card").forEach(card=>{
+  const title=card.querySelector(".card-title");
+  if(!title)return;
+  const content=[...card.children].filter(node=>node!==title&& !node.classList.contains("card-icon"));
+  addToggle(title,content,card.querySelector("h3")?.textContent.trim()||"feature");
+ });
+ document.querySelectorAll(".studio-panel").forEach(panel=>{
+  const heading=panel.querySelector(":scope > .section-heading");
+  if(!heading)return;
+  const content=[...panel.children].filter(node=>node!==heading);
+  addToggle(heading,content,heading.querySelector("h2")?.textContent.trim()||"section");
+ });
+ const consolePanel=document.querySelector(".hero-console");
+ if(consolePanel){
+  const heading=consolePanel.querySelector(".console-top");
+  const content=[...consolePanel.children].filter(node=>node!==heading);
+  addToggle(heading,content,"On-Air Monitor");
+ }
+ const library=$("#music-library-content"),libraryButton=$("#music-library-toggle");
+ if(library&&libraryButton){
+  library.hidden=true;
+  libraryButton.textContent="Open library";
+  libraryButton.setAttribute("aria-expanded","false");
+ }
+}
+setupFeatureSections();
+
 setupMicControls();
 
 // Keep the complete administration interface inside the Android Admin app WebView.

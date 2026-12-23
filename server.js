@@ -581,17 +581,33 @@ app.put("/api/tracks/:id", requireAdmin, (req, res) => {
   scheduleAutoDjRestart();
   res.json({ ok: true, track: { id: track.id, onAir: track.onAir !== false } });
 });
+app.delete("/api/tracks", requireAdmin, async (req, res) => {
+  const ids = req.body && req.body.ids;
+  if (!Array.isArray(ids) || !ids.length || ids.length > 200 || ids.some(id => typeof id !== "string") || new Set(ids).size !== ids.length) return res.status(400).json({ error: "Select between 1 and 200 unique songs to delete." });
+  const tracks = readTracks(), settings = readJson(SETTINGS_FILE);
+  if (settings.priorityTrackId && ids.includes(settings.priorityTrackId)) return res.status(409).json({ error: "A selected song is queued for an Admin broadcast. Wait until it finishes before deleting it." });
+  const selected = tracks.filter(t => ids.includes(t.id));
+  if (selected.length !== ids.length) return res.status(404).json({ error: "One or more songs were not found. Refresh the library and try again." });
+  const deleted = [], failed = [];
+  for (const track of selected) {
+    try {
+      if (track.storageKey) await s3.send(new DeleteObjectCommand({ Bucket: process.env.S3_BUCKET, Key: track.storageKey }));
+      else await fs.promises.unlink(path.join(MUSIC_DIR, track.filename)).catch(error => { if (error.code !== "ENOENT") throw error; });
+      deleted.push(track.id);
+    } catch (error) { console.error("Music deletion failed:", error.message); failed.push(track.id); }
+  }
+  if (deleted.length) { saveTracks(tracks.filter(t => !deleted.includes(t.id))); scheduleAutoDjRestart(); }
+  res.status(failed.length ? 502 : 200).json({ ok: failed.length === 0, deletedCount: deleted.length, failedCount: failed.length, error: failed.length ? deleted.length + " deleted; " + failed.length + " failed. Retry after refreshing." : undefined });
+});
 app.delete("/api/tracks/:id", requireAdmin, async (req, res) => {
-  const tracks = readTracks();
-  const track = tracks.find(t => t.id === req.params.id);
+  const tracks = readTracks(), track = tracks.find(t => t.id === req.params.id);
   if (!track) return res.status(404).json({ error: "Track not found" });
+  if (readJson(SETTINGS_FILE).priorityTrackId === track.id) return res.status(409).json({ error: "This song is queued for an Admin broadcast and cannot be deleted until that request finishes." });
   try {
     if (track.storageKey) await s3.send(new DeleteObjectCommand({ Bucket: process.env.S3_BUCKET, Key: track.storageKey }));
-    else fs.unlink(path.join(MUSIC_DIR, track.filename), () => {});
-    saveTracks(tracks.filter(t => t.id !== track.id));
-    scheduleAutoDjRestart();
-    res.json({ ok: true });
-  } catch (error) { res.status(502).json({ error: "Could not delete audio from cloud storage." }); }
+    else await fs.promises.unlink(path.join(MUSIC_DIR, track.filename)).catch(error => { if (error.code !== "ENOENT") throw error; });
+    saveTracks(tracks.filter(t => t.id !== track.id)); scheduleAutoDjRestart(); res.json({ ok: true });
+  } catch (error) { console.error("Music deletion failed:", error.message); res.status(502).json({ error: "Could not delete the audio file. The song remains in the library." }); }
 });
 app.get("/music/:id", async (req, res) => {
   const onlineTrack = readTracks().find(t => t.id === req.params.id && t.onlineSourceUrl);

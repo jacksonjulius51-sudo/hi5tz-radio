@@ -1655,15 +1655,43 @@ const recordSecurityEvent = (event) => {
     writeJson(SECURITY_FILE, rows.slice(0, 200));
   } catch (error) { console.error("Security event log:", error.message); }
 };
-app.get("/api/admin/operations/overview", requireAdmin, (req,res) => {
+app.get("/api/admin/operations/overview", requireAdmin, async (req,res) => {
   const mode = liveHostProcess ? "Live presenter" : (externalBroadcastState.mode || (dwBroadcastProcess ? "Scheduled DW relay" : autoDjProcess ? "Auto DJ" : "Standby"));
-  res.json({
+  let streamConnected = false, listenerCount = null, currentTrack = null;
+  let streamStatus = "UNAVAILABLE";
+  let streamHealthNote = "The Icecast status endpoint could not be reached.";
+  try {
+    const statusUrl = "http://" + ICECAST_HOST + ":" + ICECAST_PORT + "/status-json.xsl";
+    const response = await fetch(statusUrl, { signal: AbortSignal.timeout(5000), headers: { "cache-control": "no-cache" } });
+    if (!response.ok) throw new Error("Icecast status returned HTTP " + response.status);
+    const payload = await response.json();
+    const rawSources = payload?.icestats?.source;
+    const sources = Array.isArray(rawSources) ? rawSources : (rawSources ? [rawSources] : []);
+    const source = sources.find(item => String(item.listenurl || item.mount || "").includes(ICECAST_MOUNT)) || (sources.length === 1 ? sources[0] : null);
+    if (source) {
+      streamConnected = true;
+      listenerCount = Number.isFinite(Number(source.listeners)) ? Number(source.listeners) : null;
+      currentTrack = String(source.title || "").trim() || null;
+      streamStatus = "SOURCE CONNECTED";
+      streamHealthNote = "Icecast confirms an active source on the station stream.";
+    } else {
+      streamStatus = "NO SOURCE";
+      streamHealthNote = "Icecast is reachable, but no source is connected to the station stream.";
+    }
+  } catch (error) {
+    streamHealthNote = "Could not verify the Icecast source: " + String(error.message || "status unavailable").slice(0, 180);
+  }
+  res.set("Cache-Control", "no-store").json({
     mode, autoDjEnabled: !!readJson(SETTINGS_FILE).autoDj,
     autoDjRunning: externalBroadcastState.autoDjRunning || !!autoDjProcess, livePresenterOnAir: !!liveHostProcess,
     dwRelayOnAir: externalBroadcastState.dwRelayOnAir || !!dwBroadcastProcess, serverUptimeSeconds: Math.floor(process.uptime()),
     streamUrl: process.env.LIVE_STREAM_URL || "https://hi5tz-radio-icecast-stream-production.up.railway.app/stream",
-    listenerCount: null,
-    listenerCountNote: "Live listener count is not currently exposed by the connected Icecast status endpoint."
+    streamConnected, streamStatus, streamHealthNote, listenerCount,
+    listenerCountNote: listenerCount === null ? "Icecast did not provide a listener count." : "Live connections reported by Icecast.",
+    currentTrack,
+    currentTrackNote: currentTrack ? "Track metadata reported by Icecast." : "The current stream source is not publishing song metadata.",
+    nextTrack: null,
+    nextTrackNote: "The broadcast engine does not currently publish its upcoming track title."
   });
 });
 app.get("/api/admin/calendar", requireAdmin, (req,res) => res.json(readJson(CALENDAR_FILE)));

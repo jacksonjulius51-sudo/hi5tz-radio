@@ -30,3 +30,6 @@
 #tv-search{width:min(100%,340px);background:#091d34;color:#fff;border:1px solid #345572;border-radius:9px;padding:10px 12px;font:12px system-ui,sans-serif;outline:none}
 #tv-search:focus{border-color:var(--gold)}
 @media(max-width:560px){.tv-intro{align-items:flex-start;flex-direction:column}.tv-viewer{min-height:0;aspect-ratio:16/9}.tv-viewer video{min-height:0}.tv-channel-grid{grid-template-columns:1fr}.tv-channel-card p{min-height:0}.tv-tabs{margin-right:-5px}.tv-player-actions{align-items:flex-start}.tv-player-tools{gap:6px}#tv-quality{max-width:105px}.tv-quality-label{font-size:8px}.tv-screen-placeholder{gap:8px}.tv-screen-mark{font-size:21px;padding:9px 12px}}
+
+.tv-licensing-status{margin:12px 0;padding:14px 16px;border:1px solid #345572;border-radius:12px;background:linear-gradient(110deg,#102f50,#091d34)}
+.tv-empty-state{grid-column:1/-1;border:1px dashed #45617b;border-radius:12px;padding:22px;text-align:center;background:#091d34}

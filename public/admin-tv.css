@@ -17,3 +17,15 @@
 .tv-channel-card h4{font-size:15px;margin:12px 0 4px}.tv-channel-card p{font-size:11px;color:var(--muted);min-height:34px;line-height:1.5}.tv-open{width:100%;margin-top:7px}
 .tv-legal-note{font-size:10px;line-height:1.6;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
 @media(max-width:560px){.tv-intro{align-items:flex-start;flex-direction:column}.tv-viewer{flex-direction:column;text-align:center;gap:10px;min-height:170px}.tv-channel-grid{grid-template-columns:1fr}.tv-channel-card p{min-height:0}.tv-tabs{margin-right:-5px}}
+
+
+/* In-app TV player */
+.tv-viewer{position:relative;display:block;min-height:0;padding:0;overflow:hidden;aspect-ratio:16/9;background:#020914}
+.tv-screen-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#17436b,#061326 70%)}
+.tv-screen-placeholder[hidden],.tv-viewer iframe[hidden]{display:none}
+.tv-screen-placeholder>b{font-size:15px;color:#fff}.tv-screen-placeholder>p{max-width:480px;margin:0;color:var(--muted);font-size:11px;line-height:1.6}
+.tv-viewer iframe{display:block;width:100%;height:100%;min-height:220px;border:0;background:#020914}
+.tv-player-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 2px 2px}
+#tv-playing-label{font-size:9px;letter-spacing:.12em;font-weight:800;color:var(--gold)}
+#tv-stop{padding:7px 12px;font-size:10px}
+@media(max-width:560px){.tv-viewer{min-height:0;aspect-ratio:16/9}.tv-viewer iframe{min-height:0}.tv-screen-placeholder{gap:8px}.tv-screen-mark{font-size:21px;padding:9px 12px}}

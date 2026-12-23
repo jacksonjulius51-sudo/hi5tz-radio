@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "updatedAt": null,
+  "policy": {
+    "rightsRequired": "licensed",
+    "playbackTerritories": [
+      "TZ",
+      "US"
+    ],
+    "targetChannels": 300,
+    "publishRule": "Only channels with documented distribution rights and successful playback verification in both territories may be published."
+  },
+  "categories": [
+    {
+      "id": "sports",
+      "label": "Sports",
+      "channels": []
+    },
+    {
+      "id": "movies",
+      "label": "Movies",
+      "channels": []
+    },
+    {
+      "id": "entertainment",
+      "label": "Entertainment",
+      "channels": []
+    },
+    {
+      "id": "news",
+      "label": "News",
+      "channels": []
+    },
+    {
+      "id": "kids",
+      "label": "Kids & Family",
+      "channels": []
+    },
+    {
+      "id": "documentary",
+      "label": "Documentaries",
+      "channels": []
+    },
+    {
+      "id": "music",
+      "label": "Music",
+      "channels": []
+    },
+    {
+      "id": "african",
+      "label": "African & Swahili",
+      "channels": []
+    }
+  ]
+}

@@ -109,11 +109,12 @@ function launchAutoDjFirstTrack(file){
  c.on("error",e=>{log("AutoDJ first-track error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,4000);});
 }
 function launchAutoDjPlaylist(){
- if(!autoDjRemainingFiles.length&&fs.existsSync(playlist)){
-  autoDjRemainingFiles=fs.readFileSync(playlist,"utf8").split(/\r?\n/).map(line=>line.match(/^file '(.*)'$/)?.[1]).filter(Boolean);
- }
  const file=autoDjRemainingFiles.shift();
- if(!file){lastIds="";playlistRefreshAt=0;setMode("Standby");setTimeout(reconcile,0);return;}
+ if(!file){
+  lastIds="";playlistRefreshAt=0;
+  try{fs.writeFileSync(playlist,"");}catch{}
+  setMode("Standby");setTimeout(reconcile,0);return;
+ }
  // Play one file per encoder process. This creates safe song boundaries where
  // the server-backed Admin Up Next queue can take control without cutting a song.
  const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re","-i",file,"-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});

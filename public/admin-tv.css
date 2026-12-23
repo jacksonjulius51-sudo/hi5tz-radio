@@ -1,0 +1,19 @@
+
+/* HI5TZ Admin TV & Entertainment Centre */
+.tv-intro{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:17px 18px;border:1px solid #34516c;border-radius:13px;background:linear-gradient(110deg,#102f50,#091d34)}
+.tv-intro b{font-size:13px;letter-spacing:.08em}.tv-intro p{margin:5px 0 0;color:var(--muted);font-size:11px}
+.tv-live-indicator{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px #39d69b;margin-right:9px}
+.tv-access-tag,.tv-source-label,.tv-count{font-size:9px;letter-spacing:.12em;color:var(--gold);font-weight:800}
+.tv-tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 0;scrollbar-width:thin}
+.tv-tab{flex:0 0 auto;border:1px solid #345572;border-radius:999px;background:#0a2038;color:#c6d8e8;padding:9px 14px;font:800 10px/1.2 inherit;cursor:pointer}
+.tv-tab[aria-selected=true]{background:linear-gradient(110deg,#1689e8,#2361c7);border-color:#55a9ef;color:white;box-shadow:0 5px 18px #0878dc35}
+.tv-viewer{min-height:180px;border:1px solid #34516c;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#17436b,#061326 70%);display:flex;align-items:center;justify-content:center;gap:22px;padding:25px;text-align:left}
+.tv-screen-mark{font-size:27px;font-weight:950;letter-spacing:.06em;color:#fff;border:1px solid #426481;border-radius:12px;padding:14px 16px;box-shadow:0 0 35px #1689e833}.tv-screen-mark span{color:var(--gold)}
+.tv-screen-copy{max-width:420px}.tv-screen-copy b{font-size:15px}.tv-screen-copy p{font-size:11px;line-height:1.6;color:var(--muted)}
+.tv-category-heading{display:flex;justify-content:space-between;align-items:end;margin:22px 0 12px}.tv-category-heading h3{margin:3px 0 0;font-size:18px}
+.tv-channel-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.tv-channel-card{border:1px solid var(--line);border-radius:12px;padding:15px;background:linear-gradient(145deg,#102b48,#091c32);min-width:0}
+.tv-channel-top{display:flex;align-items:center;justify-content:space-between}.tv-channel-number{font:800 11px ui-monospace,monospace;color:var(--gold);background:#193a58;border-radius:7px;padding:5px 8px}
+.tv-channel-card h4{font-size:15px;margin:12px 0 4px}.tv-channel-card p{font-size:11px;color:var(--muted);min-height:34px;line-height:1.5}.tv-open{width:100%;margin-top:7px}
+.tv-legal-note{font-size:10px;line-height:1.6;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:16px}
+@media(max-width:560px){.tv-intro{align-items:flex-start;flex-direction:column}.tv-viewer{flex-direction:column;text-align:center;gap:10px;min-height:170px}.tv-channel-grid{grid-template-columns:1fr}.tv-channel-card p{min-height:0}.tv-tabs{margin-right:-5px}}

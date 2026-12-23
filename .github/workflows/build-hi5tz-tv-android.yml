@@ -13,6 +13,11 @@ permissions:
 jobs:
   build-tv-apk:
     runs-on: ubuntu-latest
+    env:
+      TV_RELEASE_KEYSTORE_BASE64: ${{ secrets.TV_RELEASE_KEYSTORE_BASE64 }}
+      TV_RELEASE_STORE_PASSWORD: ${{ secrets.TV_RELEASE_STORE_PASSWORD }}
+      TV_RELEASE_KEY_ALIAS: ${{ secrets.TV_RELEASE_KEY_ALIAS }}
+      TV_RELEASE_KEY_PASSWORD: ${{ secrets.TV_RELEASE_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
 
@@ -36,24 +41,19 @@ jobs:
           if-no-files-found: error
 
       - name: Prepare release signing key
-        if: ${{ secrets.TV_RELEASE_KEYSTORE_BASE64 != '' && secrets.TV_RELEASE_STORE_PASSWORD != '' && secrets.TV_RELEASE_KEY_ALIAS != '' && secrets.TV_RELEASE_KEY_PASSWORD != '' }}
-        env:
-          TV_RELEASE_KEYSTORE_BASE64: ${{ secrets.TV_RELEASE_KEYSTORE_BASE64 }}
+        if: ${{ env.TV_RELEASE_KEYSTORE_BASE64 != '' && env.TV_RELEASE_STORE_PASSWORD != '' && env.TV_RELEASE_KEY_ALIAS != '' && env.TV_RELEASE_KEY_PASSWORD != '' }}
         run: |
           echo "$TV_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/hi5tz-tv-release.jks"
           chmod 600 "$RUNNER_TEMP/hi5tz-tv-release.jks"
 
       - name: Build signed HI5TZ TV release APK
-        if: ${{ secrets.TV_RELEASE_KEYSTORE_BASE64 != '' && secrets.TV_RELEASE_STORE_PASSWORD != '' && secrets.TV_RELEASE_KEY_ALIAS != '' && secrets.TV_RELEASE_KEY_PASSWORD != '' }}
+        if: ${{ env.TV_RELEASE_KEYSTORE_BASE64 != '' && env.TV_RELEASE_STORE_PASSWORD != '' && env.TV_RELEASE_KEY_ALIAS != '' && env.TV_RELEASE_KEY_PASSWORD != '' }}
         env:
           TV_RELEASE_KEYSTORE_PATH: ${{ runner.temp }}/hi5tz-tv-release.jks
-          TV_RELEASE_STORE_PASSWORD: ${{ secrets.TV_RELEASE_STORE_PASSWORD }}
-          TV_RELEASE_KEY_ALIAS: ${{ secrets.TV_RELEASE_KEY_ALIAS }}
-          TV_RELEASE_KEY_PASSWORD: ${{ secrets.TV_RELEASE_KEY_PASSWORD }}
         run: gradle -p hi5tz-tv-android assembleRelease
 
       - name: Upload signed HI5TZ TV release APK
-        if: ${{ secrets.TV_RELEASE_KEYSTORE_BASE64 != '' && secrets.TV_RELEASE_STORE_PASSWORD != '' && secrets.TV_RELEASE_KEY_ALIAS != '' && secrets.TV_RELEASE_KEY_PASSWORD != '' }}
+        if: ${{ env.TV_RELEASE_KEYSTORE_BASE64 != '' && env.TV_RELEASE_STORE_PASSWORD != '' && env.TV_RELEASE_KEY_ALIAS != '' && env.TV_RELEASE_KEY_PASSWORD != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: HI5TZ-TV-Signed-Release

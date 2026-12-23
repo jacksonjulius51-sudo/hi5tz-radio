@@ -40,11 +40,18 @@ jobs:
           path: hi5tz-tv-android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
-      - name: Prepare release signing key
+      - name: Prepare and validate release signing key
         if: ${{ env.TV_RELEASE_KEYSTORE_BASE64 != '' && env.TV_RELEASE_STORE_PASSWORD != '' && env.TV_RELEASE_KEY_ALIAS != '' && env.TV_RELEASE_KEY_PASSWORD != '' }}
+        shell: bash
         run: |
-          echo "$TV_RELEASE_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/hi5tz-tv-release.jks"
-          chmod 600 "$RUNNER_TEMP/hi5tz-tv-release.jks"
+          set -euo pipefail
+          KEYSTORE="$RUNNER_TEMP/hi5tz-tv-release.jks"
+          # Remove whitespace/newlines introduced when copying the Base64 secret.
+          printf '%s' "$TV_RELEASE_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode --ignore-garbage > "$KEYSTORE"
+          chmod 600 "$KEYSTORE"
+          test -s "$KEYSTORE"
+          keytool -list -keystore "$KEYSTORE" -storepass "$TV_RELEASE_STORE_PASSWORD" -alias "$TV_RELEASE_KEY_ALIAS" >/dev/null
+          echo "Release keystore decoded and validated."
 
       - name: Build signed HI5TZ TV release APK
         if: ${{ env.TV_RELEASE_KEYSTORE_BASE64 != '' && env.TV_RELEASE_STORE_PASSWORD != '' && env.TV_RELEASE_KEY_ALIAS != '' && env.TV_RELEASE_KEY_PASSWORD != '' }}

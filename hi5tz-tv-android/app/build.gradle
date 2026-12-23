@@ -13,4 +13,25 @@ android {
         versionCode 1
         versionName '1.0.0'
     }
+
+    signingConfigs {
+        release {
+            def keystorePath = System.getenv('TV_RELEASE_KEYSTORE_PATH')
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storePassword System.getenv('TV_RELEASE_STORE_PASSWORD')
+                keyAlias System.getenv('TV_RELEASE_KEY_ALIAS')
+                keyPassword System.getenv('TV_RELEASE_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (System.getenv('TV_RELEASE_KEYSTORE_PATH')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
 }

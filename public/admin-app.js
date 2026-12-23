@@ -254,13 +254,15 @@ if(fullAdminToggle){fullAdminToggle.onclick=()=>{const panel=$("#full-admin-cont
 // Native Android Admin APK build refresh.
 
 
-/* HI5TZ Admin station tools: playlist automation, programme planner, announcements and health. */\nlet musicCache=[];
+/* HI5TZ Admin station tools: playlist automation, programme planner, announcements and health. */
+let musicCache=[];
 async function loadStationTools(){
  try{
   const [music,tracks,calendar,announcements,audience,overview]=await Promise.all([
    api("/api/music/playlists"),api("/api/tracks"),api("/api/admin/calendar"),api("/api/announcements"),api("/api/audience"),api("/api/admin/operations/overview")
   ]);
-  const active=$("#active-playlist"), previous=music.activePlaylistId||"", playlists=music.playlists||[];\n  musicCache=playlists;
+  const active=$("#active-playlist"), previous=music.activePlaylistId||"", playlists=music.playlists||[];
+  musicCache=playlists;
   active.innerHTML='<option value="">All eligible library music</option>'+playlists.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+'</option>').join("");
   active.value=previous;
   $("#saved-playlist-count").textContent=playlists.length;

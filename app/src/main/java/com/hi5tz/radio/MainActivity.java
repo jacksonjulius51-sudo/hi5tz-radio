@@ -1,11 +1,14 @@
 package com.hi5tz.radio;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.graphics.Color;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -19,6 +22,8 @@ public class MainActivity extends Activity {
     private WebView webView;
     private MediaController mediaController;
     private ListenableFuture<MediaController> controllerFuture;
+    private static final int MIC_PERMISSION_REQUEST = 5107;
+    private String pendingMicCallback;
     private static final String SITE = "https://hi5tz-radio-website-production.up.railway.app/";
 
     @Override public void onCreate(Bundle state) {
@@ -31,7 +36,21 @@ public class MainActivity extends Activity {
         webView.getSettings().setDomStorageEnabled(true);
         webView.getSettings().setMediaPlaybackRequiresUserGesture(true);
         webView.addJavascriptInterface(new RadioBridge(), "HI5TZNative");
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(PermissionRequest request) {
+                runOnUiThread(() -> {
+                    boolean trustedOrigin = request.getOrigin() != null
+                            && "hi5tz-radio-website-production.up.railway.app".equals(request.getOrigin().getHost());
+                    boolean hasMicPermission = checkSelfPermission(Manifest.permission.RECORD_AUDIO)
+                            == PackageManager.PERMISSION_GRANTED;
+                    if (trustedOrigin && hasMicPermission) {
+                        request.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
+                    } else {
+                        request.deny();
+                    }
+                });
+            }
+        });
         webView.setWebViewClient(new WebViewClient());
         setContentView(webView);
         webView.loadUrl(SITE);
@@ -47,9 +66,35 @@ public class MainActivity extends Activity {
             if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(intent);
             else startService(intent);
         }
+        @JavascriptInterface public void requestMicrophonePermission(String callbackName) {
+            if (callbackName == null || !callbackName.matches("[A-Za-z0-9_$]{1,100}")) return;
+            runOnUiThread(() -> {
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                    notifyMicPermission(callbackName, true);
+                } else {
+                    pendingMicCallback = callbackName;
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, MIC_PERMISSION_REQUEST);
+                }
+            });
+        }
         @JavascriptInterface public void pause() {
             Intent intent = new Intent(MainActivity.this, PlaybackService.class).setAction(PlaybackService.ACTION_PAUSE);
             startService(intent);
+        }
+    }
+
+    private void notifyMicPermission(String callbackName, boolean granted) {
+        if (webView == null) return;
+        webView.evaluateJavascript("window['" + callbackName + "'] && window['" + callbackName + "'](" + granted + ")", null);
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == MIC_PERMISSION_REQUEST && pendingMicCallback != null) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            String callback = pendingMicCallback;
+            pendingMicCallback = null;
+            notifyMicPermission(callback, granted);
         }
     }
 

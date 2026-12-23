@@ -645,7 +645,7 @@ app.delete("/api/tracks", requireAdmin, async (req, res) => {
       deleted.push(track.id);
     } catch (error) { console.error("Music deletion failed:", error.message); failed.push(track.id); }
   }
-  if (deleted.length) { saveTracks(tracks.filter(t => !deleted.includes(t.id))); scheduleAutoDjRestart(); }
+  if (deleted.length) { saveTracks(tracks.filter(t => !deleted.includes(t.id))); pruneMusicPlaylists(deleted); scheduleAutoDjRestart(); }
   res.status(failed.length ? 502 : 200).json({ ok: failed.length === 0, deletedCount: deleted.length, failedCount: failed.length, error: failed.length ? deleted.length + " deleted; " + failed.length + " failed. Retry after refreshing." : undefined });
 });
 app.delete("/api/tracks/:id", requireAdmin, async (req, res) => {
@@ -655,7 +655,7 @@ app.delete("/api/tracks/:id", requireAdmin, async (req, res) => {
   try {
     if (track.storageKey) await s3.send(new DeleteObjectCommand({ Bucket: process.env.S3_BUCKET, Key: track.storageKey }));
     else await fs.promises.unlink(path.join(MUSIC_DIR, track.filename)).catch(error => { if (error.code !== "ENOENT") throw error; });
-    saveTracks(tracks.filter(t => t.id !== track.id)); scheduleAutoDjRestart(); res.json({ ok: true });
+    saveTracks(tracks.filter(t => t.id !== track.id)); pruneMusicPlaylists([track.id]); scheduleAutoDjRestart(); res.json({ ok: true });
   } catch (error) { console.error("Music deletion failed:", error.message); res.status(502).json({ error: "Could not delete the audio file. The song remains in the library." }); }
 });
 app.get("/music/:id", async (req, res) => {
@@ -687,6 +687,14 @@ const PLAYLISTS_FILE = path.join(__dirname, "storage", "music-playlists.json");
 if (!fs.existsSync(PLAYLISTS_FILE)) fs.writeFileSync(PLAYLISTS_FILE, "[]");
 const readPlaylists = () => readJson(PLAYLISTS_FILE);
 const savePlaylists = rows => writeJson(PLAYLISTS_FILE, rows);
+function pruneMusicPlaylists(deletedIds) {
+  const rows=readPlaylists();
+  rows.forEach(item=>{item.trackIds=(item.trackIds||[]).filter(id=>!deletedIds.includes(id));});
+  savePlaylists(rows);
+  const settings=readJson(SETTINGS_FILE),active=rows.find(item=>item.id===settings.activePlaylistId);
+  if(settings.activePlaylistId&&(!active||!active.trackIds.length)){settings.activePlaylistId="";settings.repeatMode="normal";writeJson(SETTINGS_FILE,settings);}
+}
+
 const validTrackIds = ids => Array.isArray(ids) && ids.length > 0 && ids.length <= 500 &&
   new Set(ids).size === ids.length && ids.every(id => typeof id === "string" && readTracks().some(track => track.id === id));
 

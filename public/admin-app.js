@@ -258,8 +258,8 @@ if(fullAdminToggle){fullAdminToggle.onclick=()=>{const panel=$("#full-admin-cont
 let musicCache=[];
 async function loadStationTools(){
  try{
-  const [music,tracks,calendar,announcements,audience,overview]=await Promise.all([
-   api("/api/music/playlists"),api("/api/tracks"),api("/api/admin/calendar"),api("/api/announcements"),api("/api/audience"),api("/api/admin/operations/overview")
+  const [music,tracks,calendar,announcements,audience,overview,queueData]=await Promise.all([
+   api("/api/music/playlists"),api("/api/tracks"),api("/api/admin/calendar"),api("/api/announcements"),api("/api/audience"),api("/api/admin/operations/overview"),api("/api/admin/broadcast/queue")
   ]);
   const active=$("#active-playlist"), previous=music.activePlaylistId||"", playlists=music.playlists||[];
   musicCache=playlists;
@@ -271,11 +271,15 @@ async function loadStationTools(){
    const selected=p.id===previous, ids=p.trackIds||[], count=ids.length;
    const songRows=ids.map(id=>{
     const track=trackById.get(id);if(!track)return "";
-    return '<div class="playlist-track-row"><span><b>'+esc(track.name)+'</b><small>'+(track.artist?esc(track.artist)+' · ':'')+(track.onAir===false?'OFF AIR':'ON AIR')+'</small></span><div class="playlist-track-actions"><button type="button" class="secondary" data-playlist-track-play="'+esc(track.id)+'">PLAY NOW</button><button type="button" class="quiet" data-playlist-track-remove="'+esc(p.id)+'" data-track-id="'+esc(track.id)+'" '+(count<=1?'disabled title="A playlist must contain at least one song"':'')+'>REMOVE</button></div></div>';
+    return '<div class="playlist-track-row"><span><b>'+esc(track.name)+'</b><small>'+(track.artist?esc(track.artist)+' · ':'')+(track.onAir===false?'OFF AIR':'ON AIR')+'</small></span><div class="playlist-track-actions"><button type="button" class="secondary" data-playlist-track-play="'+esc(track.id)+'">PLAY NOW</button><button type="button" class="quiet" data-playlist-track-next="'+esc(track.id)+'">PLAY NEXT</button><button type="button" class="quiet" data-playlist-move="up" data-playlist-id="'+esc(p.id)+'" data-track-id="'+esc(track.id)+'" '+(ids.indexOf(id)===0?'disabled':'')+'>↑</button><button type="button" class="quiet" data-playlist-move="down" data-playlist-id="'+esc(p.id)+'" data-track-id="'+esc(track.id)+'" '+(ids.indexOf(id)===count-1?'disabled':'')+'>↓</button><button type="button" class="quiet" data-playlist-track-remove="'+esc(p.id)+'" data-track-id="'+esc(track.id)+'" '+(count<=1?'disabled title="A playlist must contain at least one song"':'')+'>REMOVE</button></div></div>';
    }).join('');
    return '<div class="saved-playlist-card"><div class="saved-playlist-info"><b>'+esc(p.name)+'</b><small>'+count+' '+(count===1?'song':'songs')+' · '+(selected?'Currently active':'Saved playlist')+'</small></div><div class="saved-playlist-actions">'+(selected?'<span class="playlist-active-tag">ON AIR QUEUE</span>':'<button type="button" class="quiet" data-playlist-activate="'+esc(p.id)+'">Use for Auto DJ</button>')+'<button type="button" class="quiet playlist-delete" data-playlist-delete="'+esc(p.id)+'">Delete playlist</button></div><div class="playlist-track-list">'+(songRows||'<small class="muted">No available songs in this playlist.</small>')+'</div></div>';
   }).join(''): '<div class="empty-playlists">No playlists saved yet. Select songs above and create your first playlist.</div>';
   $("#repeat-mode").value=music.repeatMode||"normal";
+  const queuePick=$("#queue-track-pick");
+  queuePick.innerHTML='<option value="">Choose a song to add…</option>'+tracks.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>').join('');
+  const queued=queueData.queue||[];
+  $("#up-next-queue").innerHTML=queued.length?queued.map((t,i)=>'<div class="queue-track-row"><span class="queue-position">'+(i+1)+'</span><span class="queue-track-name"><b>'+esc(t.name)+'</b><small>'+(t.artist?esc(t.artist)+' · ':'')+(i===0?'NEXT TO PLAY':'UPCOMING')+'</small></span><div class="queue-track-actions"><button type="button" class="quiet" data-queue-move="up" data-queue-id="'+esc(t.id)+'" '+(i===0?'disabled':'')+'>↑</button><button type="button" class="quiet" data-queue-move="down" data-queue-id="'+esc(t.id)+'" '+(i===queued.length-1?'disabled':'')+'>↓</button><button type="button" class="quiet" data-queue-remove="'+esc(t.id)+'">REMOVE</button></div></div>').join(''):'<div class="empty-playlists">No songs waiting. Add music to Up Next.</div>';
   $("#playlist-track-picks").innerHTML=tracks.map(t=>'<label class="pick-item"><input type="checkbox" value="'+esc(t.id)+'"> <span>'+esc(t.name)+'</span></label>').join("")||'<small>No tracks uploaded yet.</small>';
   $("#calendar-list").innerHTML=(calendar||[]).filter(x=>Date.parse(x.start)>=Date.now()-86400000).slice(0,8).map(x=>'<div class="tool-list-item"><span><b>'+esc(x.title)+'</b><small>'+esc(x.kind)+' · '+new Date(x.start).toLocaleString()+'</small></span></div>').join("")||'<small>No upcoming programme entries.</small>';
   $("#announcement-list").innerHTML=(announcements||[]).map(x=>'<div class="tool-list-item"><span>'+esc(x.text)+'<small>'+new Date(x.createdAt).toLocaleString()+'</small></span><button class="quiet" data-announcement-delete="'+esc(x.id)+'" type="button">Delete</button></div>').join("")||'<small>No published announcements.</small>';
@@ -300,7 +304,26 @@ $("#tracks").addEventListener("click",async e=>{
  try{await api("/api/tracks/"+encodeURIComponent(del.dataset.deleteTrack),{method:"DELETE"});toast("Song permanently deleted from the music library.");await Promise.all([load(),loadStationTools()]);}
  catch(err){toast(err.message);del.disabled=false;}
 });
+$("#queue-add")?.addEventListener("click",async()=>{
+ const trackId=$("#queue-track-pick").value;if(!trackId)return toast("Choose a song first.");
+ const button=$("#queue-add");button.disabled=true;
+ try{const d=await api("/api/admin/broadcast/queue",{method:"POST",body:JSON.stringify({trackId})});toast(d.message||"Added to Up Next.");await loadStationTools();}
+ catch(err){toast(err.message);}finally{button.disabled=false;}
+});
+$("#up-next-queue")?.addEventListener("click",async e=>{
+ const remove=e.target.closest("[data-queue-remove]");
+ if(remove){remove.disabled=true;try{await api("/api/admin/broadcast/queue/"+encodeURIComponent(remove.dataset.queueRemove),{method:"DELETE"});toast("Song removed from Up Next.");await loadStationTools();}catch(err){toast(err.message);remove.disabled=false;}return;}
+ const move=e.target.closest("[data-queue-move]");if(!move)return;
+ const queue=(await api("/api/admin/broadcast/queue")).queue||[],index=queue.findIndex(t=>t.id===move.dataset.queueId),target=index+(move.dataset.queueMove==="up"?-1:1);
+ if(index<0||target<0||target>=queue.length)return;
+ [queue[index],queue[target]]=[queue[target],queue[index]];
+ move.disabled=true;try{await api("/api/admin/broadcast/queue",{method:"PUT",body:JSON.stringify({ids:queue.map(t=>t.id)})});toast("Up Next order saved.");await loadStationTools();}catch(err){toast(err.message);move.disabled=false;}
+});
 $("#saved-playlists").addEventListener("click",async e=>{
+ const next=e.target.closest("[data-playlist-track-next]");
+ if(next){next.disabled=true;try{const d=await api("/api/admin/broadcast/queue",{method:"POST",body:JSON.stringify({trackId:next.dataset.playlistTrackNext})});toast(d.message||"Added to Up Next.");await loadStationTools();}catch(err){toast(err.message);}finally{next.disabled=false;}return;}
+ const move=e.target.closest("[data-playlist-move]");
+ if(move){const playlist=musicCache.find(p=>p.id===move.dataset.playlistId);if(!playlist)return;const ids=[...(playlist.trackIds||[])],index=ids.indexOf(move.dataset.trackId),target=index+(move.dataset.playlistMove==="up"?-1:1);if(index<0||target<0||target>=ids.length)return;[ids[index],ids[target]]=[ids[target],ids[index]];move.disabled=true;try{await api("/api/music/playlists/"+encodeURIComponent(playlist.id),{method:"PUT",body:JSON.stringify({trackIds:ids})});toast("Playlist order saved.");await loadStationTools();}catch(err){toast(err.message);move.disabled=false;}return;}
  const play=e.target.closest("[data-playlist-track-play]");
  if(play){play.disabled=true;try{const d=await api("/api/admin/broadcast/track",{method:"POST",body:JSON.stringify({trackId:play.dataset.playlistTrackPlay})});toast(d.message||"Selected song sent to the broadcast engine.");}catch(err){toast(err.message);}finally{play.disabled=false;}return;}
  const remove=e.target.closest("[data-playlist-track-remove]");

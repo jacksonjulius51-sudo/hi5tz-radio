@@ -169,6 +169,7 @@ async function startAutoDj(){
   }
   // Use the track decoded during the Admin broadcast immediately at handover.
   // This avoids a second download/transcode after the Admin song ends.
+  if(config.repeatMode==="repeat-all"&&warmTrackFile){warmTrackFile=null;warmTrackId="";}
   if(warmTrackFile&&fs.existsSync(warmTrackFile)){
    const file=warmTrackFile,warmedId=warmTrackId;
    warmTrackFile=null;warmTrackId="";
@@ -371,12 +372,12 @@ async function refresh(){
  try{
   do{
    refreshAgain=false;
-   const previous=config?.tracks?.map(t=>t.id).join("|")||"",oldAuto=!!config?.autoDj,oldRepeat=config?.repeatMode||"normal",oldPriority=config?.priorityRequestId||"",oldManual=config?.manualBroadcast?.requestId||"";
+   const previous=config?.tracks?.map(t=>t.id).join("|")||"",oldAuto=!!config?.autoDj,oldRepeat=config?.repeatMode||"normal",oldPlaylist=config?.activePlaylistId||"",oldPriority=config?.priorityRequestId||"",oldManual=config?.manualBroadcast?.requestId||"";
    await getConfig();
    const next=config.tracks?.map(t=>t.id).join("|")||"",newPriority=config.priorityRequestId||"",newManual=config?.manualBroadcast?.requestId||"";
    if(ACTIVE&&processOnAir&&newManual!==oldManual&&mode!=="Scheduled DW relay"&&mode!=="Scheduled Radio Jambo relay"){stopMain("Admin changed the broadcast source");slotKey=null;setMode("Standby");}
    else if(ACTIVE&&processOnAir&&newPriority!==oldPriority&&mode!=="Auto DJ"&&mode!=="Scheduled DW relay"&&mode!=="Scheduled Radio Jambo relay"){stopMain("Admin selected a track for broadcast");setMode("Standby");}
-   else if(ACTIVE&&processOnAir&&mode==="Auto DJ"&&(previous!==next||oldAuto!==!!config.autoDj||oldRepeat!==(config.repeatMode||"normal"))){stopMain("Playlist updated");setMode("Standby");}
+   else if(ACTIVE&&processOnAir&&mode==="Auto DJ"&&(previous!==next||oldAuto!==!!config.autoDj||oldRepeat!==(config.repeatMode||"normal")||oldPlaylist!==(config.activePlaylistId||""))){stopMain("Playlist updated");setMode("Standby");}
    reconcile();
   }while(refreshAgain);
  }catch(e){log("Config refresh failed; retrying in 5 seconds:",e.message);if(configRetryTimer)clearTimeout(configRetryTimer);configRetryTimer=setTimeout(()=>{configRetryTimer=null;refresh();},5000);}

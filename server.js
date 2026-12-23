@@ -2015,8 +2015,10 @@ app.get("/internal/broadcast/config", async (req,res) => {
 app.post("/internal/broadcast/queue/complete", (req,res) => {
   if (!process.env.BROADCAST_ENGINE_TOKEN || req.get("authorization") !== "Bearer " + process.env.BROADCAST_ENGINE_TOKEN) return res.status(401).json({error:"Unauthorized"});
   const trackId=String(req.body?.trackId||""),settings=readJson(SETTINGS_FILE),queue=Array.isArray(settings.upNextQueue)?settings.upNextQueue:[];
-  if(trackId&&queue[0]===trackId){settings.upNextQueue=queue.slice(1);writeJson(SETTINGS_FILE,settings);}
-  res.json({ok:true,removed:!!trackId&&queue[0]===trackId});
+  const next=trackId?queue.filter(id=>id!==trackId):queue;
+  const removed=next.length!==queue.length;
+  if(removed){settings.upNextQueue=next;writeJson(SETTINGS_FILE,settings);}
+  res.json({ok:true,removed});
 });
 app.post("/internal/broadcast/music-recordings", (req,res) => {
   if (!process.env.BROADCAST_ENGINE_TOKEN || req.get("authorization") !== "Bearer " + process.env.BROADCAST_ENGINE_TOKEN) return res.status(401).json({error:"Unauthorized"});

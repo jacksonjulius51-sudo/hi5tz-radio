@@ -70,7 +70,7 @@ public class MainActivity extends Activity {
                          keyCode == KeyEvent.KEYCODE_DPAD_LEFT ? "ArrowLeft" :
                          keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ? "ArrowRight" : "Enter";
             webView.evaluateJavascript(
-                "(function(){var k=new KeyboardEvent('keydown',{key:'" + key + "',bubbles:true});document.dispatchEvent(k);})();",
+                "(function(){var k='" + key + "';var q='a,button,input,select,video,[tabindex]:not([tabindex=\\\"-1\\\"])';var els=Array.from(document.querySelectorAll(q)).filter(function(x){var r=x.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(x).visibility!=='hidden';});var cur=document.activeElement;if(k==='Enter'){if(cur&&cur!==document.body){if(cur.tagName==='VIDEO'){if(cur.paused)cur.play();else cur.pause();}else cur.click();}return;}var a=cur&&cur!==document.body?cur:els[0];if(!a){return;}var ar=a.getBoundingClientRect(),ax=ar.left+ar.width/2,ay=ar.top+ar.height/2,best=null,score=Infinity;els.forEach(function(x){if(x===a)return;var r=x.getBoundingClientRect(),dx=r.left+r.width/2-ax,dy=r.top+r.height/2-ay,forward=(k==='ArrowRight'?dx:k==='ArrowLeft'?-dx:k==='ArrowDown'?dy:-dy);if(forward<=0)return;var cross=(k==='ArrowLeft'||k==='ArrowRight'?Math.abs(dy):Math.abs(dx));var s=forward+cross*2;if(s<score){score=s;best=x;}});if(best)best.focus();})();",
                 null
             );
             return true;

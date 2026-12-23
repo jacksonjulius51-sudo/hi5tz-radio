@@ -103,13 +103,13 @@ function warmAutoDjFirstTrack(){
  return warmTrackPromise;
 }
 function launchAutoDjFirstTrack(file){
- const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re","-i",file,"-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
+ const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re",...(config?.repeatMode==="repeat-one"||config?.repeatMode==="repeat-all"?["-stream_loop","-1"]:[]),"-i",file,"-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
  processOnAir=c;setMode("Auto DJ");c.stderr.on("data",b=>handleStreamError(c,"AutoDJ",b));
  c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;setMode("Standby");setTimeout(reconcile,0);});
  c.on("error",e=>{log("AutoDJ first-track error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,4000);});
 }
 function launchAutoDjPlaylist(){
- const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re","-f","concat","-safe","0","-i",playlist,"-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
+ const c=spawn(FFMPEG,["-hide_banner","-loglevel","warning","-re",...(config?.repeatMode==="repeat-all"?["-stream_loop","-1"]:[]),"-f","concat","-safe","0","-i",playlist,"-c:a","copy","-content_type","audio/mpeg","-f","mp3",target()],{stdio:["ignore","ignore","pipe"]});
  processOnAir=c;setMode("Auto DJ");c.stderr.on("data",b=>handleStreamError(c,"AutoDJ",b));
  c.on("exit",()=>{if(processOnAir!==c)return;processOnAir=null;lastIds="";playlistRefreshAt=0;setMode("Standby");log("Auto DJ queue completed; preparing a new shuffled cycle.");setTimeout(reconcile,0);});
  c.on("error",e=>{log("AutoDJ error:",e.message);if(processOnAir===c)processOnAir=null;setMode("Standby");setTimeout(reconcile,4000);});
@@ -137,13 +137,13 @@ async function prepareRemainingTracks(tracks,normalized,ids){
     seenFiles.add(digest);normalized.push(file);log("Auto DJ track prepared:",String(track.name||track.id));
    }catch(error){log("AutoDJ track skipped:",String(track.name||track.id),error.message);}
   }
-  if(normalized.length<2){
+  if(normalized.length<2&&config?.repeatMode!=="repeat-all"){
    fs.writeFileSync(playlist,"");
    lastIds=ids;playlistRefreshAt=Date.now()+5*60*1000;
    log("Auto DJ needs at least two different playable music tracks; single-track looping is disabled.");
    return;
   }
-  for(let i=normalized.length-1;i>0;i--){const j=crypto.randomInt(i+1);[normalized[i],normalized[j]]=[normalized[j],normalized[i]];}
+  if(config?.repeatMode==="shuffle"){for(let i=normalized.length-1;i>0;i--){const j=crypto.randomInt(i+1);[normalized[i],normalized[j]]=[normalized[j],normalized[i]];}}
   fs.writeFileSync(playlist,normalized.map(file=>"file '"+file.replace(/\\/g,"/").replace(/'/g,"'\\''")+"'").join("\n")+"\n");
   lastIds=ids;playlistRefreshAt=Date.now()+45*60*1000;
   log("Shuffled Auto DJ queue ready:",normalized.length,"remaining different tracks; the next cycle will choose a fresh opening track.");
@@ -158,6 +158,15 @@ async function startAutoDj(){
   if(warmTrackPromise)await warmTrackPromise;
   const uniqueTracks=[...new Map(config.tracks.filter(t=>t&&t.id).map(t=>[String(t.id),t])).values()];
   const ids=uniqueTracks.map(t=>t.id).join("|");
+  if(config.repeatMode==="repeat-one"){
+   const track=uniqueTracks[0];if(!track)return;
+   const file=await normalizeTrack(track);
+   if(!config.autoDj||Date.now()<holdUntil||slotKey||processOnAir)return;
+   lastFirstTrackId=track.id;lastIds=ids;log("Repeat One active:",String(track.name||track.id));launchAutoDjFirstTrack(file);return;
+  }
+  if(config.repeatMode==="repeat-all"&&uniqueTracks.length>1&&(ids!==lastIds||!fs.existsSync(playlist)||Date.now()>playlistRefreshAt)){
+   autoDjPreparing=false;setTimeout(()=>prepareRemainingTracks(uniqueTracks,[],ids),0);return;
+  }
   // Use the track decoded during the Admin broadcast immediately at handover.
   // This avoids a second download/transcode after the Admin song ends.
   if(warmTrackFile&&fs.existsSync(warmTrackFile)){
@@ -175,7 +184,7 @@ async function startAutoDj(){
    log("Preparing Auto DJ first track while the rest of the library loads:",uniqueTracks.length,"tracks");
    let firstFile=null,firstIndex=-1;
    const candidateOrder=uniqueTracks.map((_,i)=>i);
-   for(let i=candidateOrder.length-1;i>0;i--){const j=crypto.randomInt(i+1);[candidateOrder[i],candidateOrder[j]]=[candidateOrder[j],candidateOrder[i]];}
+   if(config.repeatMode==="shuffle"){for(let i=candidateOrder.length-1;i>0;i--){const j=crypto.randomInt(i+1);[candidateOrder[i],candidateOrder[j]]=[candidateOrder[j],candidateOrder[i]];}}
    if(candidateOrder.length>1&&uniqueTracks[candidateOrder[0]].id===lastFirstTrackId){[candidateOrder[0],candidateOrder[1]]=[candidateOrder[1],candidateOrder[0]];}
    for(const i of candidateOrder){
     if(config.priorityRequestId&&config.priorityRequestId!==handledPriorityRequestId){log("Admin broadcast requested; Auto DJ preparation paused.");setTimeout(reconcile,0);return;}
@@ -362,12 +371,12 @@ async function refresh(){
  try{
   do{
    refreshAgain=false;
-   const previous=config?.tracks?.map(t=>t.id).join("|")||"",oldAuto=!!config?.autoDj,oldPriority=config?.priorityRequestId||"",oldManual=config?.manualBroadcast?.requestId||"";
+   const previous=config?.tracks?.map(t=>t.id).join("|")||"",oldAuto=!!config?.autoDj,oldRepeat=config?.repeatMode||"normal",oldPriority=config?.priorityRequestId||"",oldManual=config?.manualBroadcast?.requestId||"";
    await getConfig();
    const next=config.tracks?.map(t=>t.id).join("|")||"",newPriority=config.priorityRequestId||"",newManual=config?.manualBroadcast?.requestId||"";
    if(ACTIVE&&processOnAir&&newManual!==oldManual&&mode!=="Scheduled DW relay"&&mode!=="Scheduled Radio Jambo relay"){stopMain("Admin changed the broadcast source");slotKey=null;setMode("Standby");}
    else if(ACTIVE&&processOnAir&&newPriority!==oldPriority&&mode!=="Auto DJ"&&mode!=="Scheduled DW relay"&&mode!=="Scheduled Radio Jambo relay"){stopMain("Admin selected a track for broadcast");setMode("Standby");}
-   else if(ACTIVE&&processOnAir&&mode==="Auto DJ"&&(previous!==next||oldAuto!==!!config.autoDj)){stopMain("Playlist updated");setMode("Standby");}
+   else if(ACTIVE&&processOnAir&&mode==="Auto DJ"&&(previous!==next||oldAuto!==!!config.autoDj||oldRepeat!==(config.repeatMode||"normal"))){stopMain("Playlist updated");setMode("Standby");}
    reconcile();
   }while(refreshAgain);
  }catch(e){log("Config refresh failed; retrying in 5 seconds:",e.message);if(configRetryTimer)clearTimeout(configRetryTimer);configRetryTimer=setTimeout(()=>{configRetryTimer=null;refresh();},5000);}

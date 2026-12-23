@@ -250,6 +250,18 @@ app.get("/sitemap.xml", (req, res) => {
   res.type("application/xml").send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + urls + "</urlset>");
 });
 app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "public", "admin.html")));
+
+// HI5TZ TV catalogue is stored in Railway's persistent storage, not in a deploy-only asset.
+const TV_CATALOG_FILE = path.join(__dirname, "storage", "tv-catalog.json");
+const TV_PUBLIC_CATALOG = path.join(__dirname, "public", "tv-catalog.json");
+if (!fs.existsSync(TV_CATALOG_FILE)) {
+  fs.copyFileSync(TV_PUBLIC_CATALOG, TV_CATALOG_FILE);
+}
+const readTvCatalog = () => JSON.parse(fs.readFileSync(TV_CATALOG_FILE, "utf8"));
+const writeTvCatalog = value => fs.writeFileSync(TV_CATALOG_FILE, JSON.stringify(value, null, 2));
+app.get("/tv-catalog.json", (req, res) => {
+  res.set("Cache-Control", "no-store").json(readTvCatalog());
+});
 app.use(express.static(path.join(__dirname, "public")));
 
 const readTracks = () => JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
@@ -296,6 +308,67 @@ seedOriginalDemoTrack();
 app.get("/api/seo", (req, res) => res.set("Cache-Control", "no-store").json(readSeo()));
 const requireAdmin = (req, res, next) =>
   (req.session.admin || req.session.staffRole) ? next() : res.status(401).json({ error: "Admin login required" });
+
+// HI5TZ TV channel intake and rights-review workflow. New entries remain drafts until
+// an administrator records separate playback evidence for TZ and US and approves them.
+const TV_CATEGORIES = ["sports","movies","entertainment","news","kids","documentary","music","african"];
+const isHttpsUrl = value => { try { return new URL(String(value || "")).protocol === "https:"; } catch { return false; } };
+app.get("/api/admin/tv/catalog", requireAdmin, (req,res) => {
+  res.set("Cache-Control","no-store").json(readTvCatalog());
+});
+app.post("/api/admin/tv/channels", requireAdmin, (req,res) => {
+  const body=req.body||{};
+  const name=String(body.name||"").trim().slice(0,100);
+  const category=String(body.category||"");
+  const streamUrl=String(body.streamUrl||"").trim();
+  const language=String(body.language||"").trim().slice(0,60);
+  const quality=String(body.quality||"Adaptive").trim().slice(0,40);
+  const rightsHolder=String(body.rightsHolder||"").trim().slice(0,160);
+  const licensee=String(body.licensee||"").trim().slice(0,160);
+  const licenseEvidence=String(body.licenseEvidence||"").trim();
+  if(!name||!TV_CATEGORIES.includes(category)||!isHttpsUrl(streamUrl)||!language||!rightsHolder||!licensee||!isHttpsUrl(licenseEvidence))
+    return res.status(400).json({error:"Complete all fields and provide HTTPS stream and written-rights evidence links."});
+  const catalog=readTvCatalog(),group=catalog.categories.find(x=>x.id===category);
+  if(!group)return res.status(400).json({error:"Unknown channel category."});
+  const item={id:crypto.randomUUID(),name,category,streamUrl,language,quality,rightsHolder,licensee,licenseEvidence,
+    territories:["TZ","US"],status:"draft",rightsStatus:"pending",playbackChecks:{TZ:{status:"pending"},US:{status:"pending"}},
+    createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+  group.channels.push(item);writeTvCatalog(catalog);
+  res.status(201).json({ok:true,channel:item,message:"Channel saved as a draft. It is not visible to viewers until rights and playback checks are approved."});
+});
+app.put("/api/admin/tv/channels/:id/check", requireAdmin, (req,res) => {
+  const region=String(req.body?.region||"").toUpperCase();
+  const result=String(req.body?.result||"");
+  const evidenceUrl=String(req.body?.evidenceUrl||"").trim();
+  const note=String(req.body?.note||"").trim().slice(0,300);
+  if(!["TZ","US"].includes(region)||!["passed","failed"].includes(result)||!isHttpsUrl(evidenceUrl))
+    return res.status(400).json({error:"Choose TZ or US, a test result, and an HTTPS link to the playback-test evidence."});
+  const catalog=readTvCatalog(),group=catalog.categories.find(x=>(x.channels||[]).some(y=>y.id===req.params.id));
+  const item=group?.channels.find(y=>y.id===req.params.id);
+  if(!item)return res.status(404).json({error:"Channel not found."});
+  item.playbackChecks=item.playbackChecks||{};
+  item.playbackChecks[region]={status:result,verifiedAt:new Date().toISOString(),evidenceUrl,note};
+  item.status="draft";item.rightsStatus="pending";item.updatedAt=new Date().toISOString();
+  writeTvCatalog(catalog);
+  res.json({ok:true,channel:item,message:region+" playback evidence recorded. Approval is still required."});
+});
+app.put("/api/admin/tv/channels/:id/approve", requireAdmin, (req,res) => {
+  const catalog=readTvCatalog(),group=catalog.categories.find(x=>(x.channels||[]).some(y=>y.id===req.params.id));
+  const item=group?.channels.find(y=>y.id===req.params.id);
+  if(!item)return res.status(404).json({error:"Channel not found."});
+  const rightsComplete=item.rightsHolder&&item.licensee&&isHttpsUrl(item.licenseEvidence)&&isHttpsUrl(item.streamUrl);
+  const testsPassed=["TZ","US"].every(code=>item.playbackChecks?.[code]?.status==="passed"&&item.playbackChecks?.[code]?.verifiedAt&&isHttpsUrl(item.playbackChecks?.[code]?.evidenceUrl));
+  if(!rightsComplete||!testsPassed)return res.status(409).json({error:"Approval blocked. Written distribution rights and successful, evidenced playback checks for both Tanzania and the USA are required."});
+  item.status="approved";item.rightsStatus="licensed";item.updatedAt=new Date().toISOString();
+  writeTvCatalog(catalog);
+  res.json({ok:true,channel:item,message:"Channel approved and published to HI5TZ TV."});
+});
+app.delete("/api/admin/tv/channels/:id", requireAdmin, (req,res) => {
+  const catalog=readTvCatalog();let removed=false;
+  for(const group of catalog.categories){const before=(group.channels||[]).length;group.channels=(group.channels||[]).filter(x=>x.id!==req.params.id);if(group.channels.length!==before)removed=true;}
+  if(!removed)return res.status(404).json({error:"Channel not found."});
+  writeTvCatalog(catalog);res.json({ok:true});
+});
 
 const STAFF_ACCOUNTS_FILE = path.join(__dirname, "storage", "staff-accounts.json");
 if (!fs.existsSync(STAFF_ACCOUNTS_FILE)) fs.writeFileSync(STAFF_ACCOUNTS_FILE, "[]");

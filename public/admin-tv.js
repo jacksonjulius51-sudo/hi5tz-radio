@@ -4,45 +4,16 @@
   if (!root || root.dataset.ready === "1") return;
   root.dataset.ready = "1";
 
-  // Browser-playable public streams. HI5TZ does not host, proxy, record or re-broadcast them.
-  const catalog = {
-    world: [
-      {name:"DW English",region:"Germany",language:"English",quality:"Adaptive HD",url:"https://dwamdstream102.akamaized.net/hls/live/2015525/dwstream102/index.m3u8"},
-      {name:"DW Arabic",region:"Germany",language:"Arabic",quality:"Adaptive HD",url:"https://dwamdstream103.akamaized.net/hls/live/2015526/dwstream103/index.m3u8"},
-      {name:"Al Jazeera English",region:"Qatar",language:"English",quality:"Adaptive HD",url:"https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8"},
-      {name:"Al Jazeera Arabic",region:"Qatar",language:"Arabic",quality:"Adaptive HD",url:"https://live-hls-web-aja.getaj.net/AJA/index.m3u8"},
-      {name:"CGTN English",region:"China",language:"English",quality:"Adaptive HD",url:"https://news.cgtn.com/resource/live/english/cgtn-news.m3u8"},
-      {name:"CGTN Arabic",region:"China",language:"Arabic",quality:"Adaptive HD",url:"https://news.cgtn.com/resource/live/arabic/cgtn-a.m3u8"}
-    ],
-    local: [
-      {name:"TBC1",region:"Tanzania",language:"Swahili",quality:"Up to 1080p",url:"https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_67aeec90584911f1ab60174d68f7c06e/index.fmp4.m3u8"},
-      {name:"TBC1 · Backup feed",region:"Tanzania",language:"Swahili",quality:"Adaptive",url:"https://tbc.maintek.co/LiveApp/streams/YF43nTzH0duMyUA2130641323343587.m3u8"},
-      {name:"TBC2",region:"Tanzania",language:"Swahili",quality:"Up to 1080p",url:"https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_44ed95e05b6d11f18d5d85805abbdd6f/index.m3u8"},
-      {name:"Tanzania Safari Channel",region:"Tanzania",language:"Swahili / English",quality:"1080p",url:"https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_12bb7dc0590211f1951119e8afeb4224/index.m3u8"}
-    ],
-    movies: [
-      {name:"Duck and Cover (1951)",region:"Public-domain archive",language:"English",quality:"MP4",type:"file",url:"https://archive.org/download/ArcherProductionsInc/DuckandC1951.mp4"},
-      {name:"Big Buck Bunny",region:"Blender open movie",language:"No dialogue",quality:"MP4",type:"file",url:"https://download.blender.org/peach/bigbuckbunny_movies/BigBuckBunny_320x180.mp4"},
-      {name:"Sintel · Blender Open Movie",region:"Blender open movie",language:"English",quality:"MP4",type:"file",url:"https://download.blender.org/durian/movies/sintel-2048-stereo.mp4"}
-    ],
-    sports: [
-      {name:"Red Bull TV",region:"International",language:"Multiple",quality:"Adaptive HD",url:"https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8"},
-      {name:"FIFA+ English",region:"International",language:"English",quality:"Adaptive",url:"https://a62dad94.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/UmFrdXRlblRWLWV1X0ZJRkFQbHVzRW5nbGlzaF9ITFM/playlist.m3u8"},
-      {name:"FIFA+ Women",region:"International",language:"English",quality:"Adaptive",url:"https://cffda8ff.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9GSUZBUGx1c3dvbWVuX0hMUw/playlist.m3u8"},
-      {name:"FUEL TV",region:"International",language:"English",quality:"Adaptive HD",url:"https://amg01074-fueltv-fueltvemeaen-rakuten-b6j62.amagi.tv/hls/amagi_hls_data_rakutenAA-fueltvemeaen/CDN/master.m3u8"},
-      {name:"DF1",region:"Germany",language:"German",quality:"Adaptive HD",url:"https://dbjwcot8t7nyd.cloudfront.net/out/v1/9d068a9428444b458324ad77b5a0a4b8/index.m3u8"}
-    ],
-    music: [
-      {name:"DELUXE MUSIC",region:"Germany",language:"Music",quality:"Adaptive HD",url:"https://sdn-global-live-streaming-packager-cache.3qsdn.com/13456/13456_264_live.m3u8"},
-      {name:"DELUXE MUSIC Dance",region:"Germany",language:"Dance",quality:"Adaptive HD",url:"https://sdn-global-live-streaming-packager-cache.3qsdn.com/64733/64733_264_live.m3u8"},
-      {name:"DELUXE MUSIC Rap",region:"Germany",language:"Hip-hop / Rap",quality:"Adaptive HD",url:"https://sdn-global-live-streaming-packager-cache.3qsdn.com/65183/65183_264_live.m3u8"},
-      {name:"DELUXE MUSIC Flashback",region:"Germany",language:"Classic hits",quality:"Adaptive HD",url:"https://sdn-global-live-streaming-packager-cache.3qsdn.com/65185/65185_264_live.m3u8"},
-      {name:"FOLX Music Television",region:"Europe",language:"Music",quality:"Adaptive HD",url:"https://cdne.folxplay.tv/folx-trz/streams/ch-4/master.m3u8"},
-      {name:"One 1 Music TV",region:"Europe",language:"Music",quality:"Adaptive HD",url:"https://cdne.folxplay.tv/fxt/streams/ch-3/master.m3u8"}
-    ]
+  // Catalogue entries are loaded from tv-catalog.json and filtered by strict rights checks.
+  const catalog = {sports:[],movies:[],entertainment:[],news:[],kids:[],documentary:[],music:[],african:[]};
+  const labels = {sports:"Sports",movies:"Movies",entertainment:"Entertainment",news:"News",kids:"Kids & Family",documentary:"Documentaries",music:"Music",african:"African & Swahili"};
+  const isLicensedAndVerified = item => {
+    if (!item || item.status !== "approved" || item.rightsStatus !== "licensed") return false;
+    if (!item.licenseEvidence || !item.licensee || !item.rightsHolder || !/^https:\/\//i.test(item.streamUrl || "")) return false;
+    return ["TZ","US"].every(code => item.territories?.includes(code) &&
+      item.playbackChecks?.[code]?.status === "passed" && item.playbackChecks?.[code]?.verifiedAt);
   };
-  const labels = {world:"International HD",local:"Tanzanian TV",movies:"Movies",sports:"Sports",music:"Music TV"};
-  let active="world", hls=null, activeItem=null, loadPromise=null, generation=0;
+  let active="sports", hls=null, activeItem=null, loadPromise=null, generation=0;
   const safe = value => String(value || "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   function loadHls(){
     if(window.Hls) return Promise.resolve(window.Hls);
@@ -68,7 +39,7 @@
   function stop(){
     reset();
     root.querySelector("#tv-screen-title").textContent="Choose a channel to watch";
-    root.querySelector("#tv-screen-note").textContent="Every listed channel and film plays in this screen. Select a card below to start.";
+    root.querySelector("#tv-screen-note").textContent="Only channels licensed and playback-verified for Tanzania and the USA appear here.";
     status("PLAYER STANDBY");
   }
   async function play(item){
@@ -79,7 +50,7 @@
     root.querySelector("#tv-screen-placeholder").hidden=true;
     video.hidden=false;
     root.querySelector("#tv-screen-title").textContent=item.name;
-    root.querySelector("#tv-screen-note").textContent="Connecting directly to the public stream…";
+    root.querySelector("#tv-screen-note").textContent="Connecting to the licensed broadcaster feed…";
     status("CONNECTING · "+item.name.toUpperCase());
     video.onplaying=()=>{if(run===generation)status("PLAYING · "+item.name.toUpperCase());};
     video.onerror=()=>{
@@ -136,17 +107,17 @@
     <div class="tv-channel-toolbar"><input id="tv-search" type="search" placeholder="Search channels and films…" aria-label="Search channels and films"><span id="tv-count" class="tv-count"></span></div>
     <div class="tv-category-heading"><div><span class="studio-kicker">PLAYABLE CHANNELS</span><h3 id="tv-category-title">International HD</h3></div></div>
     <div class="tv-channel-grid" id="tv-channel-grid"></div>
-    <p class="tv-legal-note">Video plays directly from each listed public stream or film host; HI5TZ does not host, proxy, record or re-broadcast it. Channel availability, rights and regional access are controlled by the source. HD quality depends on the broadcaster and your internet connection. Subscription-only channels are not included.</p>`;
+    <p class="tv-legal-note">Video plays directly from each listed HI5TZ only publishes feeds covered by written distribution rights and verified in both Tanzania and the USA. Public URLs and consumer subscriptions are not redistribution licences.</p>`;
   function render(){
     const query=root.querySelector("#tv-search").value.trim().toLowerCase();
-    const items=catalog[active].filter(item=>[item.name,item.region,item.language,item.quality].join(" ").toLowerCase().includes(query));
+    const items=(catalog[active] || []).filter(item=>isLicensedAndVerified(item) && [item.name,item.region,item.language,item.quality].join(" ").toLowerCase().includes(query));
     root.querySelectorAll("[data-tv-tab]").forEach(button=>button.setAttribute("aria-selected",String(button.dataset.tvTab===active)));
     root.querySelector("#tv-category-title").textContent=labels[active];
-    root.querySelector("#tv-count").textContent=items.length+" playable titles";
+    root.querySelector("#tv-count").textContent=items.length+" approved channels";
     root.querySelector("#tv-channel-grid").innerHTML=items.map(item=>{
       const index=catalog[active].indexOf(item);
       return '<article class="tv-channel-card"><div class="tv-channel-top"><span class="tv-channel-number">'+String(index+1).padStart(2,"0")+'</span><span class="tv-source-label">'+safe(item.quality)+'</span></div><h4>'+safe(item.name)+'</h4><p>'+safe(item.region)+" · "+safe(item.language)+'</p><button type="button" class="secondary tv-open" data-tv-open="'+index+'">▶ Play in Admin TV</button></article>';
-    }).join("")||'<p class="muted">No channels match your search.</p>';
+    }).join("")||'<p class="muted">No licensed and verified channels are available in this category yet.</p>';
   }
   root.addEventListener("click",event=>{
     const tab=event.target.closest("[data-tv-tab]");
@@ -157,5 +128,26 @@
   });
   root.querySelector("#tv-search").addEventListener("input",render);
   root.querySelector("#tv-quality").addEventListener("change",event=>{if(hls)hls.currentLevel=Number(event.target.value);});
+  fetch("/tv-catalog.json?v=1", {cache:"no-store"})
+    .then(response => { if (!response.ok) throw new Error("Catalogue unavailable"); return response.json(); })
+    .then(data => {
+      for (const category of (data.categories || [])) {
+        if (Object.prototype.hasOwnProperty.call(catalog, category.id) && Array.isArray(category.channels)) {
+          catalog[category.id] = category.channels.filter(isLicensedAndVerified).map(item => ({
+            ...item, url:item.streamUrl, region:(item.territories || []).join(" / "), language:item.language || "Multiple", quality:item.quality || "Adaptive"
+          }));
+        }
+      }
+      render();
+      const total=Object.values(catalog).reduce((sum,items)=>sum+items.length,0);
+      const intro=root.querySelector(".tv-intro p");
+      if(intro) intro.textContent=total+" licensed channels approved for Tanzania and the USA · Target 300+";
+      const heading=root.querySelector(".tv-category-heading .studio-kicker");
+      if(heading) heading.textContent="RIGHTS-CLEARED CHANNELS";
+    })
+    .catch(() => {
+      root.querySelector("#tv-channel-grid").innerHTML='<p class="muted">The licensed channel catalogue could not be loaded. No public fallback streams are displayed.</p>';
+      root.querySelector("#tv-count").textContent="Catalogue unavailable";
+    });
   render();
 })();

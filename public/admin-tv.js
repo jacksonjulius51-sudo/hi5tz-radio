@@ -108,6 +108,72 @@
     <div class="tv-category-heading"><div><span class="studio-kicker">PLAYABLE CHANNELS</span><h3 id="tv-category-title">International HD</h3></div></div>
     <div class="tv-channel-grid" id="tv-channel-grid"></div>
     <p class="tv-legal-note">HI5TZ only publishes feeds covered by written distribution rights and verified in both Tanzania and the USA. Public URLs and consumer subscriptions are not redistribution licences.</p>`;
+  // Administrator-only channel intake and approval workspace.
+  root.insertAdjacentHTML("beforeend", `
+    <section class="tv-admin-manager" aria-labelledby="tv-admin-heading">
+      <div class="tv-manager-heading"><div><span class="studio-kicker">CHANNEL OPERATIONS</span><h3 id="tv-admin-heading">Channel management</h3><p class="muted">Add a channel as a private draft, record real playback tests in both territories, then approve it for viewers.</p></div><button type="button" class="secondary" id="tv-manager-refresh">Refresh list</button></div>
+      <form id="tv-channel-form" class="tv-channel-form">
+        <label>Channel name<input name="name" maxlength="100" required placeholder="e.g. HI5TZ Sports"></label>
+        <label>Category<select name="category" required><option value="sports">Sports</option><option value="movies">Movies</option><option value="entertainment">Entertainment</option><option value="news">News</option><option value="kids">Kids & Family</option><option value="documentary">Documentaries</option><option value="music">Music</option><option value="african">African & Swahili</option></select></label>
+        <label>Language<input name="language" maxlength="60" required placeholder="e.g. English, Swahili"></label>
+        <label>Stream URL (HTTPS)<input name="streamUrl" type="url" required placeholder="https://broadcaster.example/live.m3u8"></label>
+        <label>Rights holder<input name="rightsHolder" maxlength="160" required placeholder="Legal broadcaster / distributor"></label>
+        <label>HI5TZ licensee<input name="licensee" maxlength="160" required placeholder="Name of licensed entity"></label>
+        <label class="tv-form-wide">Written distribution-rights evidence (HTTPS)<input name="licenseEvidence" type="url" required placeholder="https://.../distribution-agreement-or-rights-letter"></label>
+        <label>Quality label<input name="quality" maxlength="40" value="Adaptive"></label>
+        <p class="tv-form-wide tv-manager-warning">New channels stay hidden from viewers until written rights are documented and playback is tested successfully in Tanzania and the USA. A link alone is not proof of redistribution rights.</p>
+        <div class="tv-form-wide"><button class="primary" type="submit">Save channel as draft</button><span id="tv-form-status" class="tool-status" role="status"></span></div>
+      </form>
+      <div class="tv-manager-list-head"><b>Saved channel submissions</b><span id="tv-manager-count" class="muted">Loading…</span></div>
+      <div id="tv-manager-list" class="tv-manager-list"><p class="muted">Loading submissions…</p></div>
+    </section>`);
+  const managerApi=async(url,options={})=>{
+    const response=await fetch(url,{credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json",...(options.headers||{})},...options});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||"Channel management request failed.");
+    return data;
+  };
+  const managerEsc=value=>safe(value);
+  async function loadManager(){
+    const list=root.querySelector("#tv-manager-list");
+    try{
+      const data=await managerApi("/api/admin/tv/catalog");
+      const entries=(data.categories||[]).flatMap(group=>(group.channels||[]).map(item=>({...item,category:group.id})));
+      root.querySelector("#tv-manager-count").textContent=entries.length+" submissions · "+entries.filter(x=>x.status==="approved").length+" published";
+      list.innerHTML=entries.length?entries.map(item=>{
+        const checks=["TZ","US"].map(region=>{
+          const check=item.playbackChecks?.[region]||{};
+          return '<div class="tv-review-region"><b>'+region+'</b><span class="tv-review-status">'+managerEsc(check.status||"pending")+'</span><input type="url" data-evidence="'+region+'" placeholder="'+region+' test evidence URL" aria-label="'+region+' playback evidence URL"><select data-result="'+region+'" aria-label="'+region+' playback result"><option value="passed">Passed</option><option value="failed">Failed</option></select><button type="button" class="secondary tv-record-check" data-region="'+region+'" data-id="'+managerEsc(item.id)+'">Record test</button></div>';
+        }).join("");
+        return '<article class="tv-review-card" data-channel="'+managerEsc(item.id)+'"><div class="tv-review-title"><span><b>'+managerEsc(item.name)+'</b><small>'+managerEsc(item.category)+' · '+managerEsc(item.language)+' · '+managerEsc(item.status)+'</small></span><a href="'+managerEsc(item.streamUrl)+'" target="_blank" rel="noopener">Open stream ↗</a></div><div class="tv-review-meta">Rights holder: '+managerEsc(item.rightsHolder)+' · Licensee: '+managerEsc(item.licensee)+'</div><a class="tv-evidence-link" href="'+managerEsc(item.licenseEvidence)+'" target="_blank" rel="noopener">View rights evidence ↗</a><div class="tv-review-checks">'+checks+'</div><div class="tv-review-actions"><button type="button" class="primary tv-approve" data-id="'+managerEsc(item.id)+'" '+(item.status==="approved"?"disabled":"")+'>Approve & publish</button><button type="button" class="secondary tv-delete" data-id="'+managerEsc(item.id)+'">Delete submission</button></div></article>';
+      }).join(""):'<div class="tv-empty-state"><b>No channel submissions yet.</b><p>Add a licensed channel above to begin the review process.</p></div>';
+    }catch(error){list.innerHTML='<p class="muted">'+managerEsc(error.message)+' Sign in with the station administrator account to manage channels.</p>';root.querySelector("#tv-manager-count").textContent="Sign-in required";}
+  }
+  root.querySelector("#tv-channel-form").addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,button=form.querySelector('button[type="submit"]'),status=root.querySelector("#tv-form-status");
+    const body=Object.fromEntries(new FormData(form).entries());button.disabled=true;status.textContent="Saving draft…";
+    try{const result=await managerApi("/api/admin/tv/channels",{method:"POST",body:JSON.stringify(body)});status.textContent=result.message;form.reset();form.elements.quality.value="Adaptive";await loadManager();}
+    catch(error){status.textContent=error.message;}finally{button.disabled=false;}
+  });
+  root.querySelector("#tv-manager-refresh").addEventListener("click",loadManager);
+  root.querySelector("#tv-manager-list").addEventListener("click",async event=>{
+    const card=event.target.closest("[data-channel]");if(!card)return;
+    const id=card.dataset.channel;
+    const check=event.target.closest(".tv-record-check");
+    if(check){
+      const region=check.dataset.region,evidenceUrl=card.querySelector('[data-evidence="'+region+'"]').value.trim(),result=card.querySelector('[data-result="'+region+'"]').value;
+      if(!evidenceUrl)return alert("Add an HTTPS link to the actual "+region+" playback test evidence first.");
+      check.disabled=true;
+      try{await managerApi("/api/admin/tv/channels/"+encodeURIComponent(id)+"/check",{method:"PUT",body:JSON.stringify({region,result,evidenceUrl,note:"Manually tested by station administrator"})});await loadManager();}
+      catch(error){alert(error.message);check.disabled=false;}return;
+    }
+    const approve=event.target.closest(".tv-approve");
+    if(approve){approve.disabled=true;try{const result=await managerApi("/api/admin/tv/channels/"+encodeURIComponent(id)+"/approve",{method:"PUT",body:"{}"});alert(result.message);await loadManager();}catch(error){alert(error.message);approve.disabled=false;}return;}
+    const del=event.target.closest(".tv-delete");
+    if(del){if(!confirm("Delete this channel submission?"))return;del.disabled=true;try{await managerApi("/api/admin/tv/channels/"+encodeURIComponent(id),{method:"DELETE"});await loadManager();}catch(error){alert(error.message);del.disabled=false;}}
+  });
+  loadManager();
+
   function render(){
     const query=root.querySelector("#tv-search").value.trim().toLowerCase();
     const items=(catalog[active] || []).filter(item=>isLicensedAndVerified(item) && [item.name,item.region,item.language,item.quality].join(" ").toLowerCase().includes(query));

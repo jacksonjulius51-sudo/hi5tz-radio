@@ -100,3 +100,23 @@ footer{border-top:1px solid rgba(232,196,109,.15);padding-top:16px}
 .mic-level-track i{display:block;width:0;height:100%;border-radius:8px;background:linear-gradient(90deg,#39d69b,#e8c46d,#ff6576);transition:width .09s}
 .mic-footnote{display:block;margin-top:9px;color:#8fa8bf;font-size:9px;line-height:1.5}
 @media(max-width:430px){.mic-control-grid{grid-template-columns:1fr}.mic-studio{padding:11px}}
+
+/* Additional Admin station tools */
+.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tool-card{min-width:0;padding:16px;border:1px solid rgba(232,196,109,.2);border-radius:13px;background:linear-gradient(145deg,rgba(5,20,36,.85),rgba(13,42,68,.7))}
+.tool-card h3{margin:0 0 7px;color:#f2d78d;font-size:14px}
+.tool-label{display:block;margin:10px 0;color:#cbd9e7;font-size:10px}
+.tool-input{display:block;width:100%;box-sizing:border-box;margin-top:5px;padding:10px;border:1px solid #345572;border-radius:8px;background:#071a2d;color:#f3f7fb;font:inherit;font-size:12px}
+.tool-subhead{margin:14px 0 6px;color:#e8c46d;font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.pick-list{max-height:170px;overflow:auto;margin:8px 0;padding:8px;border:1px solid rgba(255,255,255,.1);border-radius:8px}
+.pick-item{display:flex;align-items:center;gap:8px;padding:5px;color:#cbd9e7;font-size:11px}
+.pick-item input{accent-color:#e8c46d}
+.tool-status{margin-top:9px;color:#9bb0c5;font-size:10px;line-height:1.5}
+.tool-list{display:grid;gap:7px;margin-top:12px}
+.tool-list-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;border-radius:8px;background:rgba(0,0,0,.2);color:#e8edf4;font-size:11px}
+.tool-list-item small{display:block;margin-top:4px;color:#91a9bf;font-size:9px}
+.tool-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+.tool-metrics>div{padding:11px;border-radius:8px;background:rgba(0,0,0,.22)}
+.tool-metrics small{display:block;color:#91a9bf;font-size:9px}
+.tool-metrics b{display:block;margin-top:6px;color:#f2d78d;font-size:13px;overflow-wrap:anywhere}
+@media(max-width:650px){.tool-grid{grid-template-columns:1fr}}

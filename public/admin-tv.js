@@ -100,14 +100,14 @@
     }
   }
   root.innerHTML=`
-    <div class="tv-intro"><div><span class="tv-live-indicator"></span><b>HI5TZ TV & ENTERTAINMENT</b><p>All channels and films play directly inside this Admin TV player.</p></div><span class="tv-access-tag">ADMIN ACCESS</span></div>
+    <div class="tv-intro"><div><span class="tv-live-indicator"></span><b>HI5TZ TV & ENTERTAINMENT</b><p>Licensed channels for Tanzania and the USA, played inside the HI5TZ TV player.</p></div><span class="tv-access-tag">ADMIN ACCESS</span></div>
     <div class="tv-tabs" role="tablist" aria-label="TV categories">${Object.entries(labels).map(([key,label])=>'<button type="button" class="tv-tab" role="tab" data-tv-tab="'+key+'" aria-selected="'+(key===active)+'">'+label+'</button>').join("")}</div>
-    <div class="tv-viewer" id="tv-viewer"><div class="tv-screen-placeholder" id="tv-screen-placeholder"><div class="tv-screen-mark">HI5TZ <span>TV</span></div><b id="tv-screen-title">Choose a channel to watch</b><p id="tv-screen-note">Every listed channel and film plays in this screen. Select a card below to start.</p></div><video id="tv-video" controls playsinline preload="none" hidden></video></div>
+    <div class="tv-viewer" id="tv-viewer"><div class="tv-screen-placeholder" id="tv-screen-placeholder"><div class="tv-screen-mark">HI5TZ <span>TV</span></div><b id="tv-screen-title">Choose a channel to watch</b><p id="tv-screen-note">Only approved, licensed and verified channels will appear here.</p></div><video id="tv-video" controls playsinline preload="none" hidden></video></div>
     <div class="tv-player-actions"><span id="tv-playing-label">PLAYER STANDBY</span><div class="tv-player-tools"><label class="tv-quality-label">QUALITY <select id="tv-quality"><option value="-1">Auto quality</option></select></label><button type="button" class="secondary" id="tv-stop">Stop</button></div></div>
     <div class="tv-channel-toolbar"><input id="tv-search" type="search" placeholder="Search channels and films…" aria-label="Search channels and films"><span id="tv-count" class="tv-count"></span></div>
     <div class="tv-category-heading"><div><span class="studio-kicker">PLAYABLE CHANNELS</span><h3 id="tv-category-title">International HD</h3></div></div>
     <div class="tv-channel-grid" id="tv-channel-grid"></div>
-    <p class="tv-legal-note">Video plays directly from each listed HI5TZ only publishes feeds covered by written distribution rights and verified in both Tanzania and the USA. Public URLs and consumer subscriptions are not redistribution licences.</p>`;
+    <p class="tv-legal-note">HI5TZ only publishes feeds covered by written distribution rights and verified in both Tanzania and the USA. Public URLs and consumer subscriptions are not redistribution licences.</p>`;
   function render(){
     const query=root.querySelector("#tv-search").value.trim().toLowerCase();
     const items=(catalog[active] || []).filter(item=>isLicensedAndVerified(item) && [item.name,item.region,item.language,item.quality].join(" ").toLowerCase().includes(query));

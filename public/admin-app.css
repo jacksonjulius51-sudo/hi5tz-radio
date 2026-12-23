@@ -134,3 +134,8 @@ footer{border-top:1px solid rgba(232,196,109,.15);padding-top:16px}
 .playlist-delete{color:#f0a6a6!important}
 .empty-playlists{padding:13px;border:1px dashed rgba(232,196,109,.2);border-radius:9px;color:#91a9bf;font-size:10px;line-height:1.5}
 @media(max-width:430px){.saved-playlist-card{align-items:flex-start;flex-direction:column}.saved-playlist-actions{justify-content:flex-start}}
+
+/* Expand/collapse controls for every Admin App feature. */
+.feature-collapse-toggle{margin-left:auto;white-space:nowrap;flex:0 0 auto}
+.card-title,.section-heading,.console-top{flex-wrap:wrap}
+.feature-collapse-toggle[aria-expanded="true"]{border-color:rgba(232,196,109,.5);color:var(--gold-soft)}

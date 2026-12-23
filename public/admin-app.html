@@ -34,6 +34,10 @@
  <article class="tool-card"><h3>♫ Playlist automation</h3><p class="muted">Choose the playlist Auto DJ should use and set its playback repeat behaviour.</p>
  <label class="tool-label">Active playlist<select id="active-playlist" class="mic-select"><option value="">All eligible library music</option></select></label>
  <label class="tool-label">Playback mode<select id="repeat-mode" class="mic-select"><option value="normal">Normal</option><option value="shuffle">Shuffle</option><option value="repeat-all">Repeat all</option><option value="repeat-one">Repeat one</option></select></label>
+ <div class="tool-subhead">LIVE UP NEXT QUEUE</div>
+ <p class="muted">Songs here play after the song currently on air finishes. Reorder this queue without interrupting the current broadcast.</p>
+ <div class="queue-add-row"><select id="queue-track-pick" class="mic-select"><option value="">Choose a song to add…</option></select><button id="queue-add" class="primary" type="button">ADD TO QUEUE</button></div>
+ <div id="up-next-queue" class="saved-playlists" aria-live="polite"><div class="empty-playlists">Loading Up Next queue…</div></div>
  <div class="tool-subhead">Create a playlist from selected songs</div><input id="playlist-name" class="tool-input" maxlength="80" placeholder="e.g. Evening Drive"><div id="playlist-track-picks" class="pick-list">Loading tracks…</div><button id="playlist-create" class="primary" type="button">Create playlist</button><div id="playlist-status" class="tool-status" role="status"></div>
  <div class="tool-subhead saved-playlists-heading">Saved playlists <span id="saved-playlist-count" class="playlist-count">0</span></div>
  <div id="saved-playlists" class="saved-playlists" aria-live="polite"><div class="empty-playlists">Your created playlists will appear here.</div></div></article>
@@ -49,4 +53,4 @@
 <div class="section-heading"><div><span class="studio-kicker">ENTERTAINMENT CENTRE</span><h2>Live TV &amp; Entertainment</h2></div><span class="status-badge">CHANNEL DIRECTORY</span></div>
 <div id="hi5tz-tv-content"><p class="muted">Loading TV directory…</p></div>
 </section>
-<footer>HI5TZ RADIO ADMIN <span>CLASSIC SOUND · MODERN CONTROL</span></footer></section></main><div id="toast" role="status" aria-live="polite"></div><script src="/admin-app.js?v=20261223-music-controls1"></script><script src="/admin-tv.js?v=3"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/admin-app-sw.js',{updateViaCache:'none'}).catch(()=>{});</script></body></html>
+<footer>HI5TZ RADIO ADMIN <span>CLASSIC SOUND · MODERN CONTROL</span></footer></section></main><div id="toast" role="status" aria-live="polite"></div><script src="/admin-app.js?v=20261223-upnext1"></script><script src="/admin-tv.js?v=3"></script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/admin-app-sw.js',{updateViaCache:'none'}).catch(()=>{});</script></body></html>

@@ -61,6 +61,7 @@
     if (hls) { try { hls.destroy(); } catch (_) {} hls = null; }
     if (video) { video.pause(); video.removeAttribute("src"); video.load(); video.hidden = true; }
     root.querySelector("#tv-screen-placeholder").hidden = false;
+    root.querySelector("#tv-official-link").hidden = true;
     root.querySelector("#tv-quality").innerHTML = '<option value="-1">Auto quality</option>';
     activeItem = null;
   }

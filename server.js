@@ -473,6 +473,55 @@ app.post("/api/live/stop", requireAdmin, (req, res) => {
 
 // Online catalogue integrations are intentionally disabled. Use the station's own authorised music library.
 app.get("/api/tracks", requireAdmin, (req, res) => res.set("Cache-Control", "no-store").json(readTracks().map(t => ({ id: t.id, name: t.name, artist: t.artist || t.metadata?.artist || "", album: t.album || t.metadata?.album || "", size: t.size, url: t.url, onAir: t.onAir !== false }))));
+
+app.get("/api/music/playlists", requireAdmin, (req,res) => {
+  const settings=readJson(SETTINGS_FILE);
+  res.set("Cache-Control","no-store").json({playlists:readPlaylists(),activePlaylistId:settings.activePlaylistId||"",repeatMode:settings.repeatMode||"normal"});
+});
+app.post("/api/music/playlists", requireAdmin, (req,res) => {
+  const name=String(req.body?.name||"").trim().slice(0,80),trackIds=req.body?.trackIds;
+  if(!name)return res.status(400).json({error:"Enter a playlist name."});
+  if(!Array.isArray(trackIds)||!trackIds.length||trackIds.length>500||new Set(trackIds).size!==trackIds.length||!trackIds.every(id=>readTracks().some(t=>t.id===id)))return res.status(400).json({error:"Select at least one valid song for the playlist."});
+  const rows=readPlaylists(),item={id:crypto.randomUUID(),name,trackIds,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+  rows.push(item);savePlaylists(rows);res.status(201).json({ok:true,playlist:item});
+});
+app.put("/api/music/playlists/:id", requireAdmin, (req,res) => {
+  const rows=readPlaylists(),item=rows.find(x=>x.id===req.params.id);
+  if(!item)return res.status(404).json({error:"Playlist not found."});
+  if(typeof req.body?.name==="string"){const name=req.body.name.trim().slice(0,80);if(!name)return res.status(400).json({error:"Playlist name cannot be empty."});item.name=name;}
+  if(req.body?.trackIds!==undefined){
+    const ids=req.body.trackIds;
+    if(!Array.isArray(ids)||!ids.length||ids.length>500||new Set(ids).size!==ids.length||!ids.every(id=>readTracks().some(t=>t.id===id)))return res.status(400).json({error:"Select at least one valid song for the playlist."});
+    item.trackIds=ids;
+  }
+  item.updatedAt=new Date().toISOString();savePlaylists(rows);scheduleAutoDjRestart();res.json({ok:true,playlist:item});
+});
+app.delete("/api/music/playlists/:id", requireAdmin, (req,res) => {
+  const rows=readPlaylists();if(!rows.some(x=>x.id===req.params.id))return res.status(404).json({error:"Playlist not found."});
+  savePlaylists(rows.filter(x=>x.id!==req.params.id));
+  const settings=readJson(SETTINGS_FILE);if(settings.activePlaylistId===req.params.id){settings.activePlaylistId="";writeJson(SETTINGS_FILE,settings);}
+  scheduleAutoDjRestart();res.json({ok:true});
+});
+app.put("/api/music/automation", requireAdmin, (req,res) => {
+  const settings=readJson(SETTINGS_FILE),mode=String(req.body?.repeatMode||"");
+  if(!["normal","shuffle","repeat-all","repeat-one"].includes(mode))return res.status(400).json({error:"Choose Normal, Shuffle, Repeat All or Repeat One."});
+  const activeId=settings.activePlaylistId||"",playlist=readPlaylists().find(x=>x.id===activeId);
+  if(mode!=="normal"&&!playlist)return res.status(409).json({error:"Create and activate a playlist before choosing a repeat mode."});
+  settings.repeatMode=mode;writeJson(SETTINGS_FILE,settings);scheduleAutoDjRestart();
+  res.json({ok:true,repeatMode:mode,activePlaylistId:activeId});
+});
+app.put("/api/music/playlists/active", requireAdmin, (req,res) => {
+  const id=String(req.body?.playlistId||""),settings=readJson(SETTINGS_FILE);
+  if(id&&!readPlaylists().some(x=>x.id===id))return res.status(404).json({error:"Playlist not found."});
+  if(id){
+    const playlist=readPlaylists().find(x=>x.id===id),tracks=readTracks();
+    playlist.trackIds.forEach(trackId=>{const track=tracks.find(t=>t.id===trackId);if(track)track.onAir=true;});
+    saveTracks(tracks);
+  }
+  settings.activePlaylistId=id;writeJson(SETTINGS_FILE,settings);scheduleAutoDjRestart();
+  res.json({ok:true,activePlaylistId:id});
+});
+
 app.get("/api/audience", requireAdmin, (req, res) => {
   const stats = JSON.parse(fs.readFileSync(ANALYTICS_FILE, "utf8"));
   const today = new Date().toISOString().slice(0, 10);
@@ -634,6 +683,13 @@ for (const [f, initial] of [[NEWS_FILE, "[]"], [SHOWS_FILE, "[]"], [SETTINGS_FIL
 }
 const readJson = f => JSON.parse(fs.readFileSync(f, "utf8"));
 const writeJson = (f, value) => fs.writeFileSync(f, JSON.stringify(value, null, 2));
+const PLAYLISTS_FILE = path.join(__dirname, "storage", "music-playlists.json");
+if (!fs.existsSync(PLAYLISTS_FILE)) fs.writeFileSync(PLAYLISTS_FILE, "[]");
+const readPlaylists = () => readJson(PLAYLISTS_FILE);
+const savePlaylists = rows => writeJson(PLAYLISTS_FILE, rows);
+const validTrackIds = ids => Array.isArray(ids) && ids.length > 0 && ids.length <= 500 &&
+  new Set(ids).size === ids.length && ids.every(id => typeof id === "string" && readTracks().some(track => track.id === id));
+
 
 function beginDwTrafficSession(slot, slotKey) {
   const data = readJson(DW_TRAFFIC_FILE);
@@ -1912,8 +1968,12 @@ app.get("/internal/broadcast/config", async (req,res) => {
   if (!process.env.BROADCAST_ENGINE_TOKEN || req.get("authorization") !== "Bearer " + process.env.BROADCAST_ENGINE_TOKEN) return res.status(401).json({error:"Unauthorized"});
   try {
     const settings=readJson(SETTINGS_FILE), base=(process.env.PUBLIC_SITE_URL || "https://hi5tz-radio-website-production.up.railway.app").replace(/\/$/,"");
-    const tracks=readTracks().filter(t=>t.onAir!==false).map(t=>({id:t.id,name:t.name,url:base+"/music/"+encodeURIComponent(t.id)}));
-    res.set("Cache-Control","no-store").json({autoDj:!!settings.autoDj,priorityTrackId:settings.priorityTrackId||"",priorityRequestId:settings.priorityRequestId||"",priorityRequestAt:settings.priorityRequestAt||null,handledPriorityRequestId:externalBroadcastState.priorityRequestId||settings.handledPriorityRequestId||(!settings.priorityRequestAt?settings.priorityRequestId:""),dwEnabled:settings.dwKiswahiliScheduleEnabled!==false,dwStreamUrl:settings.dwKiswahiliStreamUrl||process.env.DW_KISWAHILI_STREAM_URL||"",manualBroadcast:settings.manualBroadcast||null,slots:DW_NEWS_SLOTS,tracks});
+    const activePlaylist=readPlaylists().find(p=>p.id===(settings.activePlaylistId||""))||null;
+    let sourceTracks=readTracks().filter(t=>t.onAir!==false);
+    if(activePlaylist){const byId=new Map(sourceTracks.map(t=>[t.id,t]));sourceTracks=activePlaylist.trackIds.map(id=>byId.get(id)).filter(Boolean);}
+    if(settings.repeatMode==="repeat-one"&&sourceTracks.length>1)sourceTracks=sourceTracks.slice(0,1);
+    const tracks=sourceTracks.map(t=>({id:t.id,name:t.name,url:base+"/music/"+encodeURIComponent(t.id)}));
+    res.set("Cache-Control","no-store").json({autoDj:!!settings.autoDj,repeatMode:settings.repeatMode||"normal",activePlaylistId:settings.activePlaylistId||"",priorityTrackId:settings.priorityTrackId||"",priorityRequestId:settings.priorityRequestId||"",priorityRequestAt:settings.priorityRequestAt||null,handledPriorityRequestId:externalBroadcastState.priorityRequestId||settings.handledPriorityRequestId||(!settings.priorityRequestAt?settings.priorityRequestId:""),dwEnabled:settings.dwKiswahiliScheduleEnabled!==false,dwStreamUrl:settings.dwKiswahiliStreamUrl||process.env.DW_KISWAHILI_STREAM_URL||"",manualBroadcast:settings.manualBroadcast||null,slots:DW_NEWS_SLOTS,tracks});
   } catch(e) { res.status(503).json({error:"Broadcast configuration unavailable"}); }
 });
 app.post("/internal/broadcast/music-recordings", (req,res) => {

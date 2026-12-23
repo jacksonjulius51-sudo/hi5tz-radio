@@ -944,7 +944,9 @@ function startDwBroadcast(slot, slotKey) {
     "-content_type", "audio/mpeg", "-f", "mp3", target
   ], { stdio: ["ignore", "ignore", "pipe"] });
   dwBroadcastProcess = child;
-  // Do not archive a full relay feed: it may contain speech and adverts. Music-only capture needs reliable segment detection.
+  // DW archive policy: retain the complete scheduled programme, including presenters, news and adverts.
+  // Recording is stored in object storage and automatically expires after 12 hours.
+  startDwRecording(sourceUrl, slot, slotKey);
   beginDwTrafficSession(slot, slotKey);
   startDwTrafficPolling();
   child.stderr.on("data", chunk => console.log("DW relay:", String(chunk).trim().slice(0, 500)));

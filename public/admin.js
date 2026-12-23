@@ -286,31 +286,34 @@ async function refreshControlRoomMonitor(){
       api("/api/admin/operations/overview"),
       api("/api/settings")
     ]);
-    const live=!!(overview.livePresenterOnAir||overview.autoDjRunning||overview.dwRelayOnAir);
+    const live=!!(overview.streamConnected);
     const mode=overview.mode||"Standby";
     set("#monitor-mode",mode);
-    set("#monitor-mode-note",live?"A broadcast source is active.":"No active broadcast source reported.");
+    set("#monitor-mode-note",live?"Icecast source is connected.":(overview.streamStatus||"No source verified."));
     set("#monitor-autodj",overview.autoDjRunning?"ON AIR":(overview.autoDjEnabled?"ENABLED · IDLE":"OFF"));
-    set("#monitor-autodj-note",overview.autoDjRunning?"Server reports Auto DJ running.":(overview.autoDjEnabled?"Enabled, but no running process is reported.":"Auto DJ is disabled."));
+    set("#monitor-autodj-note",overview.autoDjRunning?"Broadcast engine reports Auto DJ running.":(overview.autoDjEnabled?"Enabled, but no Auto DJ source is reported.":"Auto DJ is disabled."));
     set("#monitor-presenter",overview.livePresenterOnAir?"ON AIR":"OFF AIR");
     set("#monitor-relay",overview.dwRelayOnAir?"ON AIR":"NOT ACTIVE");
     set("#monitor-listeners",overview.listenerCount===null||overview.listenerCount===undefined?"Unavailable":Number(overview.listenerCount).toLocaleString());
-    set("#monitor-listener-note",overview.listenerCountNote||"Live listener count supplied by stream server.");
+    set("#monitor-listener-note",overview.listenerCountNote||"Live connections reported by Icecast.");
+    set("#monitor-current-track",overview.currentTrack||"Song metadata unavailable");
+    set("#monitor-current-track-note",overview.currentTrackNote||"Waiting for stream metadata.");
+    set("#monitor-next-track",overview.nextTrack||"Not reported");
+    set("#monitor-next-track-note",overview.nextTrackNote||"Upcoming track is not currently exposed by the broadcast engine.");
     const seconds=Math.max(0,Number(overview.serverUptimeSeconds||0));
     const hours=Math.floor(seconds/3600),minutes=Math.floor((seconds%3600)/60);
     set("#monitor-uptime",hours+"h "+minutes+"m");
     set("#monitor-stream-url",overview.streamUrl||"Stream URL not configured");
     const pill=$("#monitor-health-pill");
     const diag=$("#monitor-diagnostic");
-    if(pill){pill.className="monitor-pill "+(live?"is-live":(overview.autoDjEnabled?"is-warning":""));pill.textContent=live?"BROADCAST ACTIVE":(overview.autoDjEnabled?"CHECK REQUIRED":"STANDBY");}
+    if(pill){pill.className="monitor-pill "+(live?"is-live":(overview.autoDjEnabled?"is-warning":""));pill.textContent=live?"STREAM VERIFIED":(overview.autoDjEnabled?"SOURCE NOT VERIFIED":"STREAM OFFLINE");}
     if(diag){
-      if(overview.livePresenterOnAir)diag.textContent="A live presenter session is reported by the station server.";
-      else if(overview.dwRelayOnAir)diag.textContent="Scheduled external relay is reported on air.";
-      else if(overview.autoDjRunning)diag.textContent="Auto DJ process is running. The website monitor cannot independently verify what listeners hear.";
-      else if(overview.autoDjEnabled)diag.textContent="Auto DJ is enabled but its running process is not reported. Check the Android Admin app and broadcast engine.";
-      else diag.textContent="No broadcast source is currently reported on air. Check the Android Admin app if this is unexpected.";
+      if(live)diag.textContent="Icecast confirms a connected source. Listener count and any published song metadata are read from the live stream server.";
+      else if(overview.livePresenterOnAir||overview.dwRelayOnAir||overview.autoDjRunning)diag.textContent="The broadcast engine reports an active mode, but Icecast does not currently confirm a connected source. Check the stream connection.";
+      else if(overview.autoDjEnabled)diag.textContent="Auto DJ is enabled, but no Icecast source is connected. Check the broadcast engine.";
+      else diag.textContent="No source is connected to the Icecast stream.";
     }
-    set("#monitor-stream-health",live?"Broadcast process reports an active source; end-to-end listener playback is not independently verified here.":"No active source is currently reported by the station process.");
+    set("#monitor-stream-health",(overview.streamStatus||"STATUS UNAVAILABLE")+" · "+(overview.streamHealthNote||"No stream health details."));
     set("#monitor-updated","Last checked: "+new Date().toLocaleString());
   }catch(error){
     const pill=$("#monitor-health-pill");

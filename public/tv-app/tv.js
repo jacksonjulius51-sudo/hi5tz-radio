@@ -51,4 +51,27 @@ $("#search").addEventListener("input",()=>{shownLimit=PAGE_SIZE;render()});
 loadChannelLogos();fetch("/tv-catalog.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("catalogue unavailable (HTTP "+r.status+")");return r.json()}).then(data=>{channels=(data.categories||[]).flatMap(c=>(c.channels||[]).map(x=>({...x,category:x.category||c.id}))).filter(permitted).map((x,i)=>({...x,appId:String(x.id||"channel")+"-"+i}));if(channels.length){render();return}$("#player-note").textContent="No channel has yet passed all HD, Tanzania playback, and rights checks. The separate test bench can measure candidate playback without marking candidates as approved.";$("#player-status").textContent="HD APPROVAL PENDING";return fetch("/tv-candidates.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("test candidates unavailable");return r.json()}).then(doc=>{const seen=new Set();const order={TZ:0,KE:1,UG:2,RW:3,BI:4,CD:5};testCandidates=(doc.candidates||[]).filter(x=>x&&/^https:\/\//i.test(x.streamUrl||"")&&!seen.has(x.streamUrl)&&seen.add(x.streamUrl)).sort((a,b)=>{const ar=Math.min(...(a.territories||[]).map(t=>order[t]??9),9),br=Math.min(...(b.territories||[]).map(t=>order[t]??9),9);return ar-br}).map((x,i)=>({...x,appId:"test-"+String(x.id||"candidate")+"-"+i,isTestCandidate:true}));channels=testCandidates;render();$("#player-note").textContent="Test bench loaded. Tap a candidate to test actual playback. A successful picture is not rights approval; the player reports the decoded resolution.";$("#player-status").textContent="TEST BENCH · NOT VERIFIED"})}).catch(e=>{channels=[];testCandidates=[];render();$("#player-note").textContent="The channel catalogue or test bench could not be loaded. "+e.message;$("#player-status").textContent="CATALOGUE ERROR"});
 let installPrompt=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#install").hidden=false});$("#install").onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("#install").hidden=true};
 if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/tv-app/sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
+
+/* Keep the active player pinned to the viewport while the channel library scrolls. */
+const pinnedStage=document.querySelector(".sticky-stage");
+let stageObserver=null;
+function syncPinnedStage(){
+  if(!pinnedStage)return;
+  if(document.body.classList.contains("watching-channel")){
+    const h=Math.ceil(pinnedStage.getBoundingClientRect().height);
+    document.body.style.paddingTop=h+"px";
+    document.body.style.setProperty("--sticky-stage-height",h+"px");
+  }else{
+    document.body.style.paddingTop="";
+    document.body.style.removeProperty("--sticky-stage-height");
+  }
+}
+if(pinnedStage&&"ResizeObserver"in window){
+  stageObserver=new ResizeObserver(syncPinnedStage);
+  stageObserver.observe(pinnedStage);
+}
+const watchingObserver=new MutationObserver(syncPinnedStage);
+watchingObserver.observe(document.body,{attributes:true,attributeFilter:["class"]});
+window.addEventListener("resize",syncPinnedStage,{passive:true});
+syncPinnedStage();
 })();

@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - "hi5tz-tv-android/**"
+      - "public/tv-app/**"
+      - "public/tv-catalog.json"
       - ".github/workflows/hi5tz-tv-android-emulator-smoke.yml"
 
 permissions:
@@ -30,6 +32,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.11.1"
+
+      - name: Validate television player JavaScript
+        run: node --check public/tv-app/tv.js
 
       - name: Build Android debug APK
         run: gradle -p hi5tz-tv-android assembleDebug

@@ -1,4 +1,4 @@
-name: Hide unverified HI5TZ TV release
+name: Hide unverified HI5TZ TV releases
 
 on:
   push:
@@ -11,15 +11,24 @@ permissions:
   contents: write
 
 jobs:
-  hide-release:
+  hide-releases:
     runs-on: ubuntu-latest
     steps:
-      - name: Move unverified release to draft
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: hi5tz-tv-3b0efe6251879900aa5766bd1f2fb4828721b725
-          name: HI5TZ TV Android — Testing Only
-          body: This build is not approved for public installation. The HI5TZ TV app is still undergoing Android installation, real video playback, and regional availability checks. Do not distribute or install this test build.
-          draft: true
-          prerelease: true
-          make_latest: false
+      - name: Move all unverified HI5TZ TV releases to drafts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t release_ids < <(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].id')
+          if [ "${#release_ids[@]}" -eq 0 ]; then
+            echo "No published releases to hide."
+            exit 0
+          fi
+          for release_id in "${release_ids[@]}"; do
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$release_id" \
+              -F draft=true \
+              -F prerelease=true \
+              -f make_latest=false \
+              --jq '"Moved " + .tag_name + " to draft; public=" + ((.draft|not)|tostring)'
+          done

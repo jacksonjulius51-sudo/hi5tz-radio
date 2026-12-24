@@ -278,8 +278,12 @@ function syncPublishedTvCatalog() {
       groups.set(incoming.id, target);
     }
     if (!Array.isArray(target.channels)) target.channels = [];
+    // Never expose feeds explicitly identified as geo-blocked. The public
+    // directory's "*" territory marker is not proof of Tanzania availability.
+    target.channels = target.channels.filter(channel => !/geo.?blocked/i.test(String(channel.name || "")));
     const known = new Map(target.channels.map(channel => [channel.streamUrl || channel.id, channel]).filter(([key]) => Boolean(key)));
     for (const channel of incoming.channels || []) {
+      if (/geo.?blocked/i.test(String(channel.name || ""))) continue;
       const key = channel.streamUrl || channel.id;
       if (!key) continue;
       const existing = known.get(key);

@@ -251,14 +251,41 @@ app.get("/sitemap.xml", (req, res) => {
 });
 app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "public", "admin.html")));
 
-// HI5TZ TV catalogue is stored in Railway's persistent storage, not in a deploy-only asset.
+// HI5TZ TV catalogue lives on Railway's persistent volume. Merge every newly
+// deployed public-directory channel into that volume at startup so deployments
+// cannot leave the app stuck on an older catalogue. Preserve admin-added entries.
 const TV_CATALOG_FILE = path.join(__dirname, "storage", "tv-catalog.json");
 const TV_PUBLIC_CATALOG = path.join(__dirname, "public", "tv-catalog.json");
-if (!fs.existsSync(TV_CATALOG_FILE)) {
-  fs.copyFileSync(TV_PUBLIC_CATALOG, TV_CATALOG_FILE);
-}
 const readTvCatalog = () => JSON.parse(fs.readFileSync(TV_CATALOG_FILE, "utf8"));
 const writeTvCatalog = value => fs.writeFileSync(TV_CATALOG_FILE, JSON.stringify(value, null, 2));
+function syncPublishedTvCatalog() {
+  const published = JSON.parse(fs.readFileSync(TV_PUBLIC_CATALOG, "utf8"));
+  const stored = fs.existsSync(TV_CATALOG_FILE) ? readTvCatalog() : { categories: [] };
+  const groups = new Map((stored.categories || []).map(category => [category.id, category]));
+  for (const incoming of published.categories || []) {
+    let target = groups.get(incoming.id);
+    if (!target) {
+      target = { id: incoming.id, label: incoming.label || incoming.id, channels: [] };
+      groups.set(incoming.id, target);
+    }
+    const known = new Set((target.channels || []).map(channel => channel.streamUrl || channel.id).filter(Boolean));
+    for (const channel of incoming.channels || []) {
+      const key = channel.streamUrl || channel.id;
+      if (key && !known.has(key)) {
+        target.channels.push(channel);
+        known.add(key);
+      }
+    }
+  }
+  const order = (published.categories || []).map(category => category.id);
+  for (const category of stored.categories || []) if (!order.includes(category.id)) order.push(category.id);
+  stored.categories = order.map(id => groups.get(id)).filter(Boolean);
+  stored.updatedAt = published.updatedAt || stored.updatedAt || new Date().toISOString().slice(0, 10);
+  stored.policy = { ...(stored.policy || {}), ...(published.policy || {}) };
+  writeTvCatalog(stored);
+  console.log("HI5TZ TV catalogue synchronized:", stored.categories.reduce((n, c) => n + (c.channels || []).length, 0), "channels across", stored.categories.length, "categories.");
+}
+syncPublishedTvCatalog();
 app.get("/tv-catalog.json", (req, res) => {
   res.set("Cache-Control", "no-store").json(readTvCatalog());
 });

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#07172b"><meta name="description" content="HI5TZ TV — official television app for live channels, sports, movies and music."><meta name="robots" content="noindex,nofollow">
-<link rel="manifest" href="/tv-app/manifest.webmanifest"><link rel="icon" href="/histz-logo.jpg"><link rel="stylesheet" href="/tv-app/tv.css?v=6">
+<link rel="manifest" href="/tv-app/manifest.webmanifest"><link rel="icon" href="/histz-logo.jpg"><link rel="stylesheet" href="/tv-app/tv.css?v=7">
 <title>HI5TZ TV — Official Television</title>
 </head>
 <body>
 <div class="sticky-stage">
 <header class="topbar"><a class="brand" href="/tv-app/"><img src="/histz-logo.jpg" alt="Official HI5TZ TV logo"><span>HI5TZ <b>TV</b><small>LIVE · ENTERTAINMENT</small></span></a><div class="top-actions"><span class="region">WORLDWIDE CHANNELS</span><button id="restore-channels" class="restore-button" type="button" hidden>RESTORE HIDDEN CHANNELS</button><button id="install" hidden>Install app</button></div></header>
-<section class="player-section" id="player"><div class="section-head"><div><span class="eyebrow"><i></i> NOW ON HI5TZ</span><h2 id="player-title">Choose a channel</h2></div><span class="player-status" id="player-status">PLAYER STANDBY</span></div><div class="player"><div class="screen"><div class="screen-placeholder" id="placeholder"><div class="screen-logo">HI5TZ <b>TV</b></div><p id="player-note">Select a channel below to start watching.</p></div><video id="video" controls playsinline hidden></video></div></div></section>
+<section class="player-section" id="player"><div class="section-head"><div><span class="eyebrow"><i></i> NOW ON HI5TZ</span><h2 id="player-title">Choose a channel</h2></div><div class="player-actions"><span class="player-status" id="player-status">PLAYER STANDBY</span><button id="close-channel" class="close-channel" type="button" hidden>✕ CLOSE CHANNEL</button></div></div><div class="player"><div class="screen"><div class="channel-overlay launch-overlay" id="channel-launch" hidden><div class="overlay-mark">HI5TZ <b>TV</b></div><span class="overlay-kicker">NOW CONNECTING</span><strong id="launch-name">Live channel</strong><div class="launch-loader"><i></i><i></i><i></i></div><small>PREPARING YOUR VIEWING EXPERIENCE</small></div><div class="channel-overlay exit-overlay" id="channel-exit" hidden><div class="overlay-mark">HI5TZ <b>TV</b></div><strong>THANK YOU FOR WATCHING</strong><span>Choose another channel and keep exploring.</span></div><div class="screen-placeholder" id="placeholder"><div class="screen-logo">HI5TZ <b>TV</b></div><p id="player-note">Select a channel below to start watching.</p></div><video id="video" controls playsinline hidden></video></div></div></section>
 </div>
 <main>
 <section class="channels" id="channels">
@@ -18,5 +18,5 @@
 </section>
 </main>
 <footer><div class="footer-brand">HI5TZ <b>TV</b></div><p>Independent television streaming platform.</p><small>Channels shown have passed an HD sample and an Android WebView CORS check. Actual in-app playback, regional availability, and streaming rights are not yet verified. A feed that fails playback is hidden on this device.</small></footer>
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/hls.js@1.5.17/dist/hls.min.js'"></script><script src="/tv-app/tv.js?v=7"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/hls.js@1.5.17/dist/hls.min.js'"></script><script src="/tv-app/tv.js?v=8"></script>
 </body></html>

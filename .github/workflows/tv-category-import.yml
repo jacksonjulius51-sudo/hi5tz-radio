@@ -66,7 +66,7 @@ jobs:
           remote["categories"] = [remote_categories[k] for k in order if k in remote_categories]
           remote["updatedAt"] = imported.get("updatedAt", remote.get("updatedAt"))
           remote["policy"] = imported.get("policy", remote.get("policy", {}))
-          remote_path.write_text(json.dumps(remote, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          remote_path.write_text(json.dumps(remote, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
           print("Merged channel total:", sum(len(c.get("channels", [])) for c in remote["categories"]))
           PY
             git add public/tv-catalog.json

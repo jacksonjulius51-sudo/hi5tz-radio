@@ -71,7 +71,7 @@ def main():
     with open("public/tv-catalog.json",encoding="utf-8") as f: doc=json.load(f)
     buckets={c["id"]:c for c in doc.get("categories",[])}
     for cat in CATEGORIES:
-        buckets.setdefault(cat,{"id":cat,"label":cat.title(),"channels":[]})
+        buckets.setdefault(cat,{"id":cat,"label":"Sports & Football" if cat=="sports" else cat.title(),"channels":[]})
     existing={x.get("streamUrl") for c in buckets.values() for x in c.get("channels",[])}
     jobs=[]
     for cat in CATEGORIES:
@@ -108,7 +108,7 @@ def main():
                 channel_id += "x"
             channel["id"]=channel_id
             seen_ids.add(channel_id)
-    doc["categories"]=[buckets[k] for k in ["sports","movies","entertainment","news","kids","documentary","music","animation","auto","business","classic","comedy","cooking","culture","education","family","general","legislative","lifestyle","outdoor","public","relax","religious","science","series","shop","travel","weather","undefined","african"] if k in buckets]
+    doc["categories"]=[buckets[k] for k in ["sports","movies","music","african","entertainment","news","kids","documentary","animation","auto","business","classic","comedy","cooking","culture","education","family","general","legislative","lifestyle","outdoor","public","relax","religious","science","series","shop","travel","weather","undefined","african"] if k in buckets]
     doc["updatedAt"]=time.strftime("%Y-%m-%d",time.gmtime())
     doc["policy"]["listingMode"]="public-third-party-directory"
     doc["policy"]["sourceScope"]="Worldwide category playlists; international channels are included alongside African and regional channels."

@@ -67,4 +67,5 @@ jobs:
             adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I > /tmp/hi5tz-tv-smoke.log
             cat /tmp/hi5tz-tv-smoke.log
             grep -Eq 'CARDS=[1-9][0-9]*' /tmp/hi5tz-tv-smoke.log
-            grep -q 'PLAYBACK_HD_OK=' /tmp/hi5tz-tv-smoke.log
+            grep -Eq 'NEWS_PLAYBACK_HD_OK_[1-5]=' /tmp/hi5tz-tv-smoke.log
+            grep -Eq 'NEWS_PLAYBACK_HD_SUCCESSES=[1-5]/5' /tmp/hi5tz-tv-smoke.log

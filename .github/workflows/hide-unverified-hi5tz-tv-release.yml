@@ -1,0 +1,25 @@
+name: Hide unverified HI5TZ TV release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/hide-unverified-hi5tz-tv-release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  hide-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Move unverified release to draft
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: hi5tz-tv-3b0efe6251879900aa5766bd1f2fb4828721b725
+          name: HI5TZ TV Android — Testing Only
+          body: This build is not approved for public installation. The HI5TZ TV app is still undergoing Android installation, real video playback, and regional availability checks. Do not distribute or install this test build.
+          draft: true
+          prerelease: true
+          make_latest: false

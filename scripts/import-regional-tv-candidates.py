@@ -7,6 +7,11 @@ from urllib.request import Request, urlopen
 SOURCES = [
  ("iptv-org Tanzania country playlist","https://iptv-org.github.io/iptv/countries/tz.m3u","TZ"),
  ("iptv-org Kenya country playlist","https://iptv-org.github.io/iptv/countries/ke.m3u","KE"),
+ ("iptv-org Uganda country playlist","https://iptv-org.github.io/iptv/countries/ug.m3u","UG"),
+ ("iptv-org South Africa country playlist","https://iptv-org.github.io/iptv/countries/za.m3u","ZA"),
+ ("iptv-org Nigeria country playlist","https://iptv-org.github.io/iptv/countries/ng.m3u","NG"),
+ ("iptv-org Botswana country playlist","https://iptv-org.github.io/iptv/countries/bw.m3u","BW"),
+ ("iptv-org Malawi country playlist","https://iptv-org.github.io/iptv/countries/mw.m3u","MW"),
  ("iptv-org Burundi country playlist","https://iptv-org.github.io/iptv/countries/bi.m3u","BI"),
  ("iptv-org DR Congo country playlist","https://iptv-org.github.io/iptv/countries/cd.m3u","CD"),
  ("iptv-org Swahili language playlist","https://iptv-org.github.io/iptv/languages/swa.m3u",""),

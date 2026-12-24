@@ -3054,6 +3054,34 @@
           "technicalStatus": "manifest-reachable",
           "languages": [],
           "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "sportitalia-1080p-sports",
+          "name": "Sportitalia (1080p)",
+          "category": "sports",
+          "streamUrl": "https://distribution.sportitalialive.it/sportitalia/sihd_abr2/playlist.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public sports category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "vinh-long-tv-4-720p-sports",
+          "name": "Vinh Long TV 4 (720p)",
+          "category": "sports",
+          "streamUrl": "https://dethich.pw/thvl4/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public sports category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
         }
       ]
     },
@@ -8960,6 +8988,48 @@
           "name": "Suriyan TV (576p)",
           "category": "movies",
           "streamUrl": "https://hlslive.olidigital.in/suriyantv/suriyantv/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public movies category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "animationvideophoto-webtv-720p-movies",
+          "name": "AnimationVideoPhoto WebTV (720p)",
+          "category": "movies",
+          "streamUrl": "https://direct.animationvideophoto.fr/avptv/auto/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public movies category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "muzhskoy-hd-1080p-movies",
+          "name": "Muzhskoy HD (1080p)",
+          "category": "movies",
+          "streamUrl": "https://fonbet.mediacdn.ru/live/muzhskoi/playlist.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public movies category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "zb-cinema-1080p-movies",
+          "name": "ZB Cinema (1080p)",
+          "category": "movies",
+          "streamUrl": "https://server.zillarbarta.com/ZBCINEMA/index.m3u8",
           "territories": [
             "*"
           ],
@@ -16941,6 +17011,20 @@
           "name": "TVK SMNT (1080p)",
           "category": "entertainment",
           "streamUrl": "https://tvk.smnt.pl/memfs/cf3a66ef-133a-4579-86da-5995ab23ae2a.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public entertainment category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "lifetime-latin-america-mexico-1080p-entertainment",
+          "name": "Lifetime Latin America Mexico (1080p)",
+          "category": "entertainment",
+          "streamUrl": "https://streaming.onnethn.com/LIFETIME/index.m3u8",
           "territories": [
             "*"
           ],
@@ -26951,6 +27035,90 @@
           "technicalStatus": "manifest-reachable",
           "languages": [],
           "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "gujarat-first-1080p-news",
+          "name": "Gujarat First (1080p)",
+          "category": "news",
+          "streamUrl": "https://live1.ottlive.co.in/gujaratfirst/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public news category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "headlines-tripura-720p-news",
+          "name": "Headlines Tripura (720p)",
+          "category": "news",
+          "streamUrl": "https://distro.ottlive.co.in/headlinestripura/headlinestripura/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public news category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "indywood-tv-720p-news",
+          "name": "Indywood TV (720p)",
+          "category": "news",
+          "streamUrl": "https://43wrzjnpqoxe-hls-live.wmncdn.net/indywood/indywoodtv/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public news category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "radio-ancon-720p-news",
+          "name": "Radio Ancon (720p)",
+          "category": "news",
+          "streamUrl": "https://www.streaming507.net:19360/anconvideo/anconvideo.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public news category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "vinh-long-tv-1-720p-news",
+          "name": "Vinh Long TV 1 (720p)",
+          "category": "news",
+          "streamUrl": "https://dethich.pw/thvl1/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public news category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "zillarbarta-news-720p-news",
+          "name": "ZillarBarta News (720p)",
+          "category": "news",
+          "streamUrl": "https://server.zillarbarta.com/zillarbarta/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public news category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
         }
       ]
     },
@@ -30006,6 +30174,20 @@
           "name": "ZB Cartoon (1080p)",
           "category": "kids",
           "streamUrl": "https://server.zillarbarta.com/zbcatun/video.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public kids category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "botflix-kids-1080p-kids",
+          "name": "Botflix Kids (1080p)",
+          "category": "kids",
+          "streamUrl": "https://hls.botflix.tv/kids/index.m3u8",
           "territories": [
             "*"
           ],
@@ -38776,6 +38958,62 @@
           "technicalStatus": "manifest-reachable",
           "languages": [],
           "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "ctv-india-1080p-music",
+          "name": "CTV (India) (1080p)",
+          "category": "music",
+          "streamUrl": "https://stream.ottlive.co.in/ctv/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public music category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "millenium-109-fm-music",
+          "name": "Millenium 109 FM",
+          "category": "music",
+          "streamUrl": "https://videoserver.tmcreativos.com:19360/nqvnhujhrx/nqvnhujhrx.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public music category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "radio-suyai-tv-1080p-music",
+          "name": "Radio Suyai TV (1080p)",
+          "category": "music",
+          "streamUrl": "https://cl-2.backend.energeek.cl/RadioSuyai-Neo/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public music category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "vantage-rock-720p-geo-blocked-music",
+          "name": "Vantage Rock (720p) [Geo-blocked]",
+          "category": "music",
+          "streamUrl": "https://hls.vantagetv.ee/vrock_stream/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public music category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
         }
       ]
     },
@@ -39936,6 +40174,34 @@
           "name": "EnerGeek FAN (720p) [Geo-blocked]",
           "category": "animation",
           "streamUrl": "https://cl-2.backend.energeek.cl/bkp/egfan/mobile/index.m3u8?token=IPTVgh26",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public animation category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "cartoonito-latin-america-brazil-720p-animation",
+          "name": "Cartoonito Latin America Brazil (720p)",
+          "category": "animation",
+          "streamUrl": "https://cdn-1.netplaygo.com.br/CARTOONITO/playlist.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public animation category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "quantum-1080p-animation",
+          "name": "Quantum (1080p)",
+          "category": "animation",
+          "streamUrl": "https://cdn.kift.live/live/quantumtvla/index.m3u8",
           "territories": [
             "*"
           ],
@@ -45174,6 +45440,20 @@
           "technicalStatus": "manifest-reachable",
           "languages": [],
           "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "superscreen-tv-412p-culture",
+          "name": "Superscreen TV (412p)",
+          "category": "culture",
+          "streamUrl": "https://video1.getstreamhosting.com:1936/8398/8398/playlist.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public culture category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
         }
       ]
     },
@@ -46524,6 +46804,62 @@
           "technicalStatus": "manifest-reachable",
           "languages": [],
           "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "asharq-discovery-1080p-education",
+          "name": "Asharq Discovery (1080p)",
+          "category": "education",
+          "streamUrl": "https://svs.itworkscdn.net/asharqdiscoverylive/asharqd.smil/playlist_dvr.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public education category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "dd-kisan-1080p-education",
+          "name": "DD Kisan (1080p)",
+          "category": "education",
+          "streamUrl": "https://mumbai-edge.smartplaytv.in/DDKisan/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public education category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "deparinti-ro-576p-education",
+          "name": "DeParinti.ro (576p)",
+          "category": "education",
+          "streamUrl": "https://live77cdn2.antenaplay.ro/live2_fast/ch4/stream.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public education category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "ihypnosis-tv-360p-education",
+          "name": "iHypnosis TV (360p)",
+          "category": "education",
+          "streamUrl": "https://tv.ihypnosis.org.uk/live/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public education category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
         }
       ]
     },
@@ -46858,6 +47194,20 @@
           "name": "TVS Family Channel (360p)",
           "category": "family",
           "streamUrl": "https://rpn.bozztv.com/gusa/gusa-TVSFamilyChannel/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public family category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "htvc-family-720p-family",
+          "name": "HTVC Family (720p)",
+          "category": "family",
+          "streamUrl": "https://dethich.pw/htvcgiadinh/index.m3u8",
           "territories": [
             "*"
           ],
@@ -69426,6 +69776,76 @@
           "technicalStatus": "manifest-reachable",
           "languages": [],
           "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "canal-4-rd-1080p-general",
+          "name": "Canal 4 RD (1080p)",
+          "category": "general",
+          "streamUrl": "https://cdn.protvradiostream.com/canal4rd-1/ngrp:canal4rd-1_all/playlist.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public general category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "gnomi-tv-1080p-general",
+          "name": "Gnomi TV (1080p)",
+          "category": "general",
+          "streamUrl": "https://live.streams.ovh:8081/gnomitv/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public general category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "radio-sines-720p-geo-blocked-general",
+          "name": "Radio Sines (720p) [Geo-blocked]",
+          "category": "general",
+          "streamUrl": "https://load-balancer.azotosolutions.com/cdnedge19/smil:live19.smil/playlist.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public general category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "telewizja-jaslo-720p-general",
+          "name": "Telewizja Jaslo (720p)",
+          "category": "general",
+          "streamUrl": "https://cdn01.aztv.pl/live_tvjaslo/live_tvjaslo.stream/playlist.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public general category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "tv-johaniter-720p-general",
+          "name": "TV Johaniter (720p)",
+          "category": "general",
+          "streamUrl": "https://protokolldns.xyz/johaniterweb44547dsd/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public general category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
         }
       ]
     },
@@ -72276,6 +72696,20 @@
           "name": "ZenLIFE by Stingray (1080p)",
           "category": "relax",
           "streamUrl": "https://lotus.stingray.com/manifest/zenlife-zen001-montreal/samsungtvplus/master.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public relax category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "pleasant-programming-1080p-relax",
+          "name": "Pleasant Programming (1080p)",
+          "category": "relax",
+          "streamUrl": "https://hls.botflix.tv/pleasant-programming/index.m3u8",
           "territories": [
             "*"
           ],
@@ -79892,6 +80326,62 @@
           "technicalStatus": "manifest-reachable",
           "languages": [],
           "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "channel-win-720p-religious",
+          "name": "Channel WIN (720p)",
+          "category": "religious",
+          "streamUrl": "https://cdn.smartstream.video/smartstream-us/channelwinlive/channelwinlive/playlist.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public religious category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "darshan-24-576p-religious",
+          "name": "Darshan 24 (576p)",
+          "category": "religious",
+          "streamUrl": "https://mumt05.tangotv.in/87NeALx2DARSHAN24/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public religious category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "holy-quran-radio-1080p-religious",
+          "name": "Holy Quran Radio (1080p)",
+          "category": "religious",
+          "streamUrl": "https://live.kwikmotion.com/sbrksaquranradiolive/srpksaquranradio/playlist.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public religious category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "sat-7-kids-1080p-religious",
+          "name": "Sat 7 Kids (1080p)",
+          "category": "religious",
+          "streamUrl": "https://svs.itworkscdn.net/sat7kidslive/sat7kids.smil/playlist_dvr.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public religious category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
         }
       ]
     },
@@ -84418,6 +84908,34 @@
           "name": "XPTV US (720p)",
           "category": "series",
           "streamUrl": "https://janus.xpbroadcasting.com:8443/hls/xptvUS.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public series category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "perviy-otdel-1080p-series",
+          "name": "Perviy otdel (1080p)",
+          "category": "series",
+          "streamUrl": "https://cdn-dvr.ntv.ru/Perviy_otdel/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public series category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "telecyan-720p-series",
+          "name": "Telecyan (720p)",
+          "category": "series",
+          "streamUrl": "https://183.giatvcdn.com/giatvplayout7/giatv-211227/playlist.m3u8",
           "territories": [
             "*"
           ],
@@ -95376,6 +95894,76 @@
           "name": "TVRI World (1080p)",
           "category": "undefined",
           "streamUrl": "https://ott-balancer.tvri.go.id/live/eds/TVRIWorld/hls/TVRIWorld.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public undefined category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "dong-nai-tv-3-720p-undefined",
+          "name": "Dong Nai TV 3 (720p)",
+          "category": "undefined",
+          "streamUrl": "https://dethich.pw/dongnai3/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public undefined category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "puja-tv-aceh-1080p-not-24-7-undefined",
+          "name": "Puja TV Aceh (1080p) [Not 24/7]",
+          "category": "undefined",
+          "streamUrl": "https://pujatv.siar.us/live/pujatv.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public undefined category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "shakthi-tv-576p-undefined",
+          "name": "Shakthi TV (576p)",
+          "category": "undefined",
+          "streamUrl": "https://mumbai-edge.smartplaytv.in/ShakthiTV/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public undefined category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "wazobia-max-tv-port-harcourt-720p-undefined",
+          "name": "Wazobia Max TV Port-Harcourt (720p)",
+          "category": "undefined",
+          "streamUrl": "https://wazobia.live:8333/channel/wmaxph.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv public undefined category playlist",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "wbc-tv-1080p-undefined",
+          "name": "WBC TV (1080p)",
+          "category": "undefined",
+          "streamUrl": "https://hls.midibus.kinxcdn.com/live/ch_19b36d47/19b81079d4dfc4f7/playlist.m3u8",
           "territories": [
             "*"
           ],

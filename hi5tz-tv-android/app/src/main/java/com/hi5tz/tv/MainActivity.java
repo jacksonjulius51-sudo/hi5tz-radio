@@ -66,7 +66,7 @@ public class MainActivity extends Activity {
         webView.evaluateJavascript(
             "document.querySelectorAll('.channel-card').length.toString()",
             value -> {
-                String count = value == null ? "null" : value.replace("\\"", "");
+                String count = value == null ? "null" : value;
                 Log.i("HI5TZ_TV_SMOKE", "CARDS=" + count);
                 if (!"0".equals(count) && !"null".equals(count)) return;
                 new Handler(Looper.getMainLooper()).postDelayed(this::pollCatalogue, 1000);

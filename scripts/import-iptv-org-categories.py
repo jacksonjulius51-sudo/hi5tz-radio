@@ -53,7 +53,7 @@ def probe(item):
                 current,base=cb,cf
                 continue
             return item
-        match=re.search(r'#EXT-X-MAP:[^\\n]*URI="([^"]+)"',current)
+        match=re.search(r'#EXT-X-MAP:[^\n]*URI="([^"]+)"',current)
         refs=[x.strip() for x in current.splitlines() if x.strip() and not x.lstrip().startswith("#")]
         media=match.group(1) if match else (refs[0] if refs else None)
         if not media: return None

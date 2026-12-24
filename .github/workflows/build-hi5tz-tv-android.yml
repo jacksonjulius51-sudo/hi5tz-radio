@@ -91,20 +91,3 @@ jobs:
           make_latest: true
           draft: false
           prerelease: false
-
-      - name: Update stable latest APK download link
-        if: ${{ env.TV_RELEASE_KEYSTORE_BASE64 != '' && env.TV_RELEASE_STORE_PASSWORD != '' && env.TV_RELEASE_KEY_ALIAS != '' && env.TV_RELEASE_KEY_PASSWORD != '' }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          TAG="hi5tz-tv-latest"
-          APK="hi5tz-tv-android/app/build/outputs/apk/release/app-release.apk"
-          NOTES="Latest signed HI5TZ TV Android app. The app loads the current worldwide channel catalogue from the live service."
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK" --clobber
-            gh release edit "$TAG" --title "Latest HI5TZ TV Android" --notes "$NOTES"
-          else
-            gh release create "$TAG" "$APK" --title "Latest HI5TZ TV Android" --notes "$NOTES" --target "$GITHUB_SHA"
-          fi

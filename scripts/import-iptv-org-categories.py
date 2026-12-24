@@ -7,7 +7,7 @@ from urllib.error import HTTPError
 
 BASE="https://iptv-org.github.io/iptv/categories/{}.m3u"
 CATEGORIES=["sports","news","movies","documentary","music","kids","entertainment"]
-TERRITORIES=["TZ","KE","UG","RW","BI","CD","SS","ET","SO","DJ"]
+TERRITORIES=["*"]
 MAX_PER_CATEGORY=120
 TIMEOUT=8
 HEADERS={"User-Agent":"HI5TZ-TV-public-directory-import/1.0","Accept":"*/*"}
@@ -82,7 +82,7 @@ def main():
             seen=0
             for name,tvg,url in parse_playlist(body):
                 if seen>=MAX_PER_CATEGORY: break
-                if url in existing or is_us(tvg,name): continue
+                if url in existing: continue
                 seen+=1
                 jobs.append({"id":slug(name)+"-"+cat,"name":name,"category":cat,"streamUrl":url,
                     "territories":TERRITORIES,"source":"iptv-org/iptv public "+cat+" category playlist",

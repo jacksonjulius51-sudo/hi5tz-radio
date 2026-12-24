@@ -2683,6 +2683,246 @@
         "checker": "GitHub Actions HLS probe",
         "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
       }
+    },
+    {
+      "id": "kenya-channel-collection",
+      "name": "Kenya national and regional channels",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "not-added",
+      "discoverySources": [
+        "HI5TZ requested channel intake"
+      ],
+      "sourceNote": "Requested for HI5TZ TV. This intake record is not a playable channel and must not be published until an authorized stream is found and verified.",
+      "languages": [],
+      "technicalCheck": {
+        "status": "not-verified",
+        "checker": "pending",
+        "note": "No stream URL supplied; verify an authorized source, regional availability, Android playback and WebView compatibility before publication."
+      }
+    },
+    {
+      "id": "tanzania-channel-collection",
+      "name": "Tanzania national and regional channels",
+      "category": "african",
+      "territories": [
+        "TZ"
+      ],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "not-added",
+      "discoverySources": [
+        "HI5TZ requested channel intake"
+      ],
+      "sourceNote": "Requested for HI5TZ TV. This intake record is not a playable channel and must not be published until an authorized stream is found and verified.",
+      "languages": [],
+      "technicalCheck": {
+        "status": "not-verified",
+        "checker": "pending",
+        "note": "No stream URL supplied; verify an authorized source, regional availability, Android playback and WebView compatibility before publication."
+      }
+    },
+    {
+      "id": "uganda-channel-collection",
+      "name": "Uganda national and regional channels",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "not-added",
+      "discoverySources": [
+        "HI5TZ requested channel intake"
+      ],
+      "sourceNote": "Requested for HI5TZ TV. This intake record is not a playable channel and must not be published until an authorized stream is found and verified.",
+      "languages": [],
+      "technicalCheck": {
+        "status": "not-verified",
+        "checker": "pending",
+        "note": "No stream URL supplied; verify an authorized source, regional availability, Android playback and WebView compatibility before publication."
+      }
+    },
+    {
+      "id": "south-africa-channel-collection",
+      "name": "South Africa national and regional channels",
+      "category": "african",
+      "territories": [
+        "ZA"
+      ],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "not-added",
+      "discoverySources": [
+        "HI5TZ requested channel intake"
+      ],
+      "sourceNote": "Requested for HI5TZ TV. This intake record is not a playable channel and must not be published until an authorized stream is found and verified.",
+      "languages": [],
+      "technicalCheck": {
+        "status": "not-verified",
+        "checker": "pending",
+        "note": "No stream URL supplied; verify an authorized source, regional availability, Android playback and WebView compatibility before publication."
+      }
+    },
+    {
+      "id": "nigeria-channel-collection",
+      "name": "Nigeria national and regional channels",
+      "category": "african",
+      "territories": [
+        "NG"
+      ],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "not-added",
+      "discoverySources": [
+        "HI5TZ requested channel intake"
+      ],
+      "sourceNote": "Requested for HI5TZ TV. This intake record is not a playable channel and must not be published until an authorized stream is found and verified.",
+      "languages": [],
+      "technicalCheck": {
+        "status": "not-verified",
+        "checker": "pending",
+        "note": "No stream URL supplied; verify an authorized source, regional availability, Android playback and WebView compatibility before publication."
+      }
+    },
+    {
+      "id": "botswana-channel-collection",
+      "name": "Botswana national and regional channels",
+      "category": "african",
+      "territories": [
+        "BW"
+      ],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "not-added",
+      "discoverySources": [
+        "HI5TZ requested channel intake"
+      ],
+      "sourceNote": "Requested for HI5TZ TV. This intake record is not a playable channel and must not be published until an authorized stream is found and verified.",
+      "languages": [],
+      "technicalCheck": {
+        "status": "not-verified",
+        "checker": "pending",
+        "note": "No stream URL supplied; verify an authorized source, regional availability, Android playback and WebView compatibility before publication."
+      }
+    },
+    {
+      "id": "malawi-channel-collection",
+      "name": "Malawi national and regional channels",
+      "category": "african",
+      "territories": [
+        "MW"
+      ],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "not-added",
+      "discoverySources": [
+        "HI5TZ requested channel intake"
+      ],
+      "sourceNote": "Requested for HI5TZ TV. This intake record is not a playable channel and must not be published until an authorized stream is found and verified.",
+      "languages": [],
+      "technicalCheck": {
+        "status": "not-verified",
+        "checker": "pending",
+        "note": "No stream URL supplied; verify an authorized source, regional availability, Android playback and WebView compatibility before publication."
+      }
+    },
+    {
+      "id": "mbc-action",
+      "name": "MBC Action",
+      "category": "movies",
+      "territories": [
+        "*"
+      ],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "not-added",
+      "discoverySources": [
+        "HI5TZ requested channel intake"
+      ],
+      "sourceNote": "Requested for HI5TZ TV. This intake record is not a playable channel and must not be published until an authorized stream is found and verified.",
+      "languages": [],
+      "technicalCheck": {
+        "status": "not-verified",
+        "checker": "pending",
+        "note": "No stream URL supplied; verify an authorized source, regional availability, Android playback and WebView compatibility before publication."
+      }
+    },
+    {
+      "id": "mbc-2",
+      "name": "MBC 2",
+      "category": "movies",
+      "territories": [
+        "*"
+      ],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "not-added",
+      "discoverySources": [
+        "HI5TZ requested channel intake"
+      ],
+      "sourceNote": "Requested for HI5TZ TV. This intake record is not a playable channel and must not be published until an authorized stream is found and verified.",
+      "languages": [],
+      "technicalCheck": {
+        "status": "not-verified",
+        "checker": "pending",
+        "note": "No stream URL supplied; verify an authorized source, regional availability, Android playback and WebView compatibility before publication."
+      }
+    },
+    {
+      "id": "warner-bros-tv",
+      "name": "Warner Bros. TV",
+      "category": "movies",
+      "territories": [
+        "*"
+      ],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "not-added",
+      "discoverySources": [
+        "HI5TZ requested channel intake"
+      ],
+      "sourceNote": "Requested for HI5TZ TV. This intake record is not a playable channel and must not be published until an authorized stream is found and verified.",
+      "languages": [],
+      "technicalCheck": {
+        "status": "not-verified",
+        "checker": "pending",
+        "note": "No stream URL supplied; verify an authorized source, regional availability, Android playback and WebView compatibility before publication."
+      }
+    },
+    {
+      "id": "sony-max",
+      "name": "Sony Max",
+      "category": "movies",
+      "territories": [
+        "*"
+      ],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "not-added",
+      "discoverySources": [
+        "HI5TZ requested channel intake"
+      ],
+      "sourceNote": "Requested for HI5TZ TV. This intake record is not a playable channel and must not be published until an authorized stream is found and verified.",
+      "languages": [],
+      "technicalCheck": {
+        "status": "not-verified",
+        "checker": "pending",
+        "note": "No stream URL supplied; verify an authorized source, regional availability, Android playback and WebView compatibility before publication."
+      }
+    },
+    {
+      "id": "sony-movie-channels",
+      "name": "Sony movie and entertainment channels",
+      "category": "movies",
+      "territories": [
+        "*"
+      ],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "not-added",
+      "discoverySources": [
+        "HI5TZ requested channel intake"
+      ],
+      "sourceNote": "Requested for HI5TZ TV. This intake record is not a playable channel and must not be published until an authorized stream is found and verified.",
+      "languages": [],
+      "technicalCheck": {
+        "status": "not-verified",
+        "checker": "pending",
+        "note": "No stream URL supplied; verify an authorized source, regional availability, Android playback and WebView compatibility before publication."
+      }
     }
   ],
   "discoverySources": [

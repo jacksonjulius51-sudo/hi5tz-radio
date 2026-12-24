@@ -1,5 +1,5 @@
-const CACHE="hi5tz-tv-v19";
-const CORE=["/tv-app/","/tv-app/tv.css","/tv-app/tv.js","/tv-app/manifest.webmanifest","/histz-logo.jpg"];
+const CACHE="hi5tz-tv-v20";
+const CORE=["/tv-app/","/tv-app/tv.css","/tv-app/tv.js?v=20","/tv-app/manifest.webmanifest","/histz-logo.jpg"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(CORE);await self.skipWaiting()})()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith("hi5tz-tv-")&&key!==CACHE).map(key=>caches.delete(key)));await self.clients.claim()})()));
 self.addEventListener("fetch",event=>{const request=event.request,url=new URL(request.url);if(request.method!=="GET"||url.origin!==location.origin||url.pathname==="/tv-catalog.json")return;

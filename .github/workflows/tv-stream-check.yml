@@ -1,10 +1,12 @@
-name: HI5TZ TV stream candidate checks
+name: HI5TZ TV stream checks and full catalogue audit
 on:
   push:
     branches: [main]
     paths:
       - "public/tv-candidates.json"
+      - "public/tv-catalog.json"
       - "scripts/check-tv-streams.py"
+      - "scripts/audit-tv-catalog.py"
       - ".github/workflows/tv-stream-check.yml"
   workflow_dispatch:
   schedule:
@@ -12,7 +14,7 @@ on:
 permissions:
   contents: read
 jobs:
-  check:
+  check-candidates:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -22,9 +24,28 @@ jobs:
           python-version: "3.12"
       - name: Check candidate HLS manifests
         run: python scripts/check-tv-streams.py
-      - name: Save stream check report
+      - name: Save candidate report
         uses: actions/upload-artifact@v4
         with:
-          name: hi5tz-tv-stream-check-results
+          name: hi5tz-tv-candidate-check-results
           path: tv-stream-check-results.json
           retention-days: 14
+  audit-catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg decoder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Audit every unique catalogue URL
+        run: python3 scripts/audit-tv-catalog.py
+      - name: Save full audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hi5tz-tv-full-catalog-audit
+          path: tv-catalog-audit-results.json
+          if-no-files-found: warn
+          retention-days: 30

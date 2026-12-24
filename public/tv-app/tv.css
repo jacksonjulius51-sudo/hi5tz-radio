@@ -15,3 +15,55 @@
 /* Paginate the large worldwide catalogue to keep Android WebView responsive. */
 .load-more{grid-column:1/-1;justify-self:center;margin:12px auto 24px;padding:14px 24px;border:1px solid var(--gold);border-radius:5px;background:#132b45;color:var(--gold);font-size:11px;font-weight:900;letter-spacing:1.3px;cursor:pointer}
 .load-more:hover,.load-more:focus-visible{background:#1b3b5b;outline:3px solid #f1cf85;outline-offset:3px}
+
+
+/* Phone-first sizing: keep the TV catalogue readable without desktop-scale spacing. */
+@media(max-width:600px){
+  .topbar{height:64px;padding:0 14px;gap:10px}
+  .brand{gap:8px;font-size:17px;min-width:0}
+  .brand img{width:38px;height:38px;flex:0 0 38px}
+  .brand small{font-size:8px;letter-spacing:1.2px}
+  .top-actions{gap:8px}
+  .top-actions button{padding:8px 10px;font-size:11px}
+  .hero{padding:34px 18px 18px;gap:4px}
+  .hero h1{font-size:clamp(40px,11vw,58px);line-height:1.02;letter-spacing:-1.8px;margin:14px 0}
+  .hero-copy>p{font-size:14px;line-height:1.55}
+  .hero-actions{gap:10px;margin-top:20px}
+  .watch{padding:12px 14px;font-size:10px}
+  .rights{font-size:10px}
+  .hero-art{height:190px;margin:4px 0 0}
+  .orbit{width:170px;height:170px}
+  .orbit-two{width:220px;height:220px}
+  .tv-tile{width:150px;height:116px;border-radius:10px}
+  .tile-logo{font-size:27px}
+  .tile-play{width:28px;height:28px;margin-top:7px}
+  .tv-tile small{bottom:9px;font-size:7px}
+  .float-tag{right:0;bottom:3px;padding:8px 10px;font-size:8px}
+  .player-section,.channels{padding:24px 14px 34px}
+  .section-head{gap:12px;margin-bottom:14px}
+  .section-head h2{font-size:23px}
+  .player-status{font-size:8px;padding:7px 9px}
+  .player{padding:5px;border-radius:7px}
+  .screen{aspect-ratio:16/9;min-height:0}
+  .screen-placeholder{padding:14px}
+  .screen-logo{font-size:29px}
+  .screen-placeholder p{font-size:11px;line-height:1.45}
+  .filters{gap:6px;margin:15px 0}
+  .filter{padding:8px 10px;font-size:10px}
+  .channel-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .channel-card{min-height:112px;padding:12px;gap:10px}
+  .channel-card>b{font-size:14px}
+  .channel-card>span,.channel-card>small{font-size:8px;letter-spacing:1px}
+  .empty{padding:30px 14px}
+  .empty h3{font-size:17px}
+  .empty p{font-size:12px}
+  footer{padding:24px 16px}
+}
+@media(max-width:360px){
+  .region{display:none}
+  .brand{font-size:15px}
+  .brand img{width:34px;height:34px;flex-basis:34px}
+  .channel-grid{gap:7px}
+  .channel-card{padding:10px;min-height:104px}
+  .channel-card>b{font-size:13px}
+}

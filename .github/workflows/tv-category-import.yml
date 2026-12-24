@@ -16,7 +16,7 @@ concurrency:
 jobs:
   import-and-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,7 +31,20 @@ jobs:
           git add public/tv-catalog.json
           if git diff --cached --quiet; then
             echo "No new verified streams to publish"
-          else
-            git commit -m "Add reachable public IPTV category channels"
-            git push
+            exit 0
           fi
+          git commit -m "Add reachable public IPTV category channels"
+          if git push; then
+            exit 0
+          fi
+          echo "Remote changed during import; refreshing and rebuilding against latest main"
+          git fetch origin main
+          git reset --hard origin/main
+          python scripts/import-iptv-org-categories.py
+          git add public/tv-catalog.json
+          if git diff --cached --quiet; then
+            echo "Latest catalogue already contains all reachable additions"
+            exit 0
+          fi
+          git commit -m "Add reachable public IPTV category channels"
+          git push

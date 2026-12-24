@@ -18,6 +18,9 @@ public class MainActivity extends Activity {
     private static final String TV_URL = "https://hi5tz-radio-website-production.up.railway.app/tv-app/";
     private WebView webView;
     private int smokePolls = 0;
+    private int smokeChannelAttempts = 0;
+    private int smokePlaybackPolls = 0;
+    private boolean smokePlaybackStarted = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -61,15 +64,57 @@ public class MainActivity extends Activity {
     }
 
     private void pollCatalogue() {
-        if (webView == null || smokePolls >= 45) return;
+        if (webView == null || smokePolls >= 45 || smokePlaybackStarted) return;
         smokePolls++;
         webView.evaluateJavascript(
             "document.querySelectorAll('.channel-card').length",
             value -> {
                 String count = value == null ? "null" : value;
                 Log.i("HI5TZ_TV_SMOKE", "CARDS=" + count);
-                if (!"0".equals(count) && !"null".equals(count)) return;
+                if (!"0".equals(count) && !"null".equals(count)) {
+                    smokePlaybackStarted = true;
+                    if (BuildConfig.DEBUG) startSmokePlaybackAttempt();
+                    return;
+                }
                 new Handler(Looper.getMainLooper()).postDelayed(this::pollCatalogue, 1000);
+            }
+        );
+    }
+
+    // Debug/emulator-only playback test. Release builds never auto-select channels.
+    private void startSmokePlaybackAttempt() {
+        if (webView == null || smokeChannelAttempts >= 5) {
+            Log.i("HI5TZ_TV_SMOKE", "PLAYBACK_HD_NOT_FOUND_AFTER_5_CHANNELS");
+            return;
+        }
+        smokeChannelAttempts++;
+        smokePlaybackPolls = 0;
+        webView.evaluateJavascript(
+            "(function(){var b=document.querySelector('.channel-card');if(!b)return 'NO_CHANNEL';var n=(b.innerText||'').replace(/\\s+/g,' ').slice(0,100);b.click();return n;})()",
+            value -> {
+                Log.i("HI5TZ_TV_SMOKE", "PLAYBACK_TRY_" + smokeChannelAttempts + "=" + value);
+                new Handler(Looper.getMainLooper()).postDelayed(this::pollSmokePlayback, 1000);
+            }
+        );
+    }
+
+    private void pollSmokePlayback() {
+        if (webView == null) return;
+        smokePlaybackPolls++;
+        webView.evaluateJavascript(
+            "(function(){var v=document.querySelector('#video');var s=document.querySelector('#player-status');if(v&&!v.paused&&v.videoWidth>=1280&&v.videoHeight>=720)return 'HD_OK:'+v.videoWidth+'x'+v.videoHeight;return 'WAIT:'+(v?v.videoWidth+'x'+v.videoHeight:'NO_VIDEO')+':'+(s?s.textContent:'NO_STATUS');})()",
+            value -> {
+                if (value != null && value.contains("HD_OK:")) {
+                    Log.i("HI5TZ_TV_SMOKE", "PLAYBACK_HD_OK=" + value);
+                    return;
+                }
+                if (smokePlaybackPolls >= 35) {
+                    Log.i("HI5TZ_TV_SMOKE", "PLAYBACK_ATTEMPT_TIMEOUT_" + smokeChannelAttempts + "=" + value);
+                    startSmokePlaybackAttempt();
+                    return;
+                }
+                if (smokePlaybackPolls % 5 == 0) Log.i("HI5TZ_TV_SMOKE", "PLAYBACK_POLL_" + smokeChannelAttempts + "=" + value);
+                new Handler(Looper.getMainLooper()).postDelayed(this::pollSmokePlayback, 1000);
             }
         );
     }

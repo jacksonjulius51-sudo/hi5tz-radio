@@ -1,7 +1,7 @@
 {
   "version": 1,
   "updatedAt": "2026-12-24",
-  "purpose": "Private intake inventory for technical and rights review. These entries are NOT approved for public playback or redistribution.",
+  "purpose": "Channel intake inventory for technical and rights review. These entries are not approved for public playback or redistribution.",
   "publicationRule": "Do not copy an entry into tv-catalog.json until the stream has been tested in the HI5TZ player from Tanzania and the rights holder has authorized redistribution to HI5TZ TV for the selected territory.",
   "candidates": [
     {
@@ -15,7 +15,14 @@
       "source": "iptv-org/iptv streams/tz.m3u",
       "sourceNote": "Listed as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "swa"
+      ]
     },
     {
       "id": "ibn-tv",
@@ -51,7 +58,15 @@
       "streamUrl": "https://mahaasintv.livebox.co.in/mahaasintvhls/mahaasintv.m3u8",
       "source": "iptv-org/iptv streams/tz.m3u",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng",
+        "swa"
+      ]
     },
     {
       "id": "tanzania-safari-channel",
@@ -162,7 +177,15 @@
       "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
       "sourceCountry": "KE",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng",
+        "swa"
+      ]
     },
     {
       "id": "aviationtv-ke-sd-ke",
@@ -381,7 +404,14 @@
       "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
       "sourceCountry": "KE",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng"
+      ]
     },
     {
       "id": "kasstv-ke-sd-ke",
@@ -451,7 +481,14 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng"
+      ]
     },
     {
       "id": "moftv-ke-sd-ke",
@@ -477,7 +514,14 @@
       "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
       "sourceCountry": "KE",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng"
+      ]
     },
     {
       "id": "morningcloudtv-ke-sd-ke",
@@ -490,7 +534,14 @@
       "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
       "sourceCountry": "KE",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng"
+      ]
     },
     {
       "id": "muugitv-ke-sd-ke",
@@ -616,7 +667,14 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng"
+      ]
     },
     {
       "id": "ppptv-ke-sd-ke",
@@ -629,7 +687,14 @@
       "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
       "sourceCountry": "KE",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng"
+      ]
     },
     {
       "id": "kamemetv-ke-sd-ke",
@@ -642,7 +707,14 @@
       "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
       "sourceCountry": "KE",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng"
+      ]
     },
     {
       "id": "3abntvuganda-ug-sd-ug",
@@ -736,7 +808,14 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng"
+      ]
     },
     {
       "id": "bukeddetv1-ug-sd-ug",
@@ -749,7 +828,14 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "lug"
+      ]
     },
     {
       "id": "bukeddetv2-ug-sd-ug",
@@ -763,7 +849,14 @@
       "sourceCountry": "UG",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng"
+      ]
     },
     {
       "id": "dreamtv-ug-sd-ug",
@@ -776,7 +869,15 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng",
+        "lug"
+      ]
     },
     {
       "id": "farajatelevision-ug-sd-ug",
@@ -803,7 +904,14 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng"
+      ]
     },
     {
       "id": "galaxytv-ug-sd-ug",
@@ -830,7 +938,15 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng",
+        "lug"
+      ]
     },
     {
       "id": "guguddetv-ug-sd-ug",
@@ -856,7 +972,15 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng",
+        "lug"
+      ]
     },
     {
       "id": "kstvuganda-ug-sd-ug",
@@ -895,7 +1019,15 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng",
+        "lug"
+      ]
     },
     {
       "id": "rwenzoritv-ug-sd-ug",
@@ -934,7 +1066,14 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "lug"
+      ]
     },
     {
       "id": "tayariwesttv-ug-sd-ug",
@@ -947,7 +1086,15 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "cgg",
+        "lug"
+      ]
     },
     {
       "id": "toorotv-ug-sd-ug",
@@ -960,7 +1107,16 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng",
+        "lug",
+        "ttj"
+      ]
     },
     {
       "id": "tvwest-ug-sd-ug",
@@ -973,7 +1129,17 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "cgg",
+        "nyn",
+        "nyo",
+        "ttj"
+      ]
     },
     {
       "id": "wanluotv-ug-sd-ug",
@@ -986,7 +1152,19 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "ach",
+        "adh",
+        "alz",
+        "kdi",
+        "laj",
+        "luo"
+      ]
     },
     {
       "id": "kbstv-ug-sd-ug",
@@ -1012,7 +1190,15 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng",
+        "lug"
+      ]
     },
     {
       "id": "btntv-rw-sd-rw",
@@ -1025,7 +1211,14 @@
       "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
       "sourceCountry": "RW",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "kin"
+      ]
     },
     {
       "id": "isangotv-rw-sd-rw",
@@ -1052,7 +1245,14 @@
       "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
       "sourceCountry": "RW",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "kin"
+      ]
     },
     {
       "id": "kc2-rw-sd-rw",
@@ -1080,7 +1280,16 @@
       "sourceCountry": "RW",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng",
+        "fra",
+        "kin"
+      ]
     },
     {
       "id": "rwandatv-rw-sd-rw",
@@ -1108,7 +1317,16 @@
       "sourceCountry": "RW",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng",
+        "fra",
+        "kin"
+      ]
     },
     {
       "id": "tv1-rw-sd-rw",
@@ -1134,7 +1352,15 @@
       "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
       "sourceCountry": "RW",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "eng",
+        "kin"
+      ]
     },
     {
       "id": "rtnbdivertissement-bi-sd-bi",
@@ -1173,7 +1399,14 @@
       "source": "iptv-org/iptv streams/bi.m3u; discoverable through Famelack",
       "sourceCountry": "BI",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "run"
+      ]
     },
     {
       "id": "antennea-cd-sd-cd",
@@ -1280,7 +1513,14 @@
       "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
       "sourceCountry": "CD",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "fra"
+      ]
     },
     {
       "id": "kin24-cd-sd-cd",
@@ -1478,7 +1718,15 @@
       "source": "iptv-org/iptv streams/et.m3u; discoverable through Famelack",
       "sourceCountry": "ET",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "amh",
+        "eng"
+      ]
     },
     {
       "id": "ebsmusika-us-sd-et",
@@ -1610,7 +1858,14 @@
       "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
       "sourceCountry": "SO",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "som"
+      ]
     },
     {
       "id": "sbctv-so-sd-so",
@@ -1663,7 +1918,105 @@
       "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
       "sourceCountry": "SO",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "Famelack curated dataset"
+      ],
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "languages": [
+        "som"
+      ]
+    },
+    {
+      "id": "family-tv-ke-famelack",
+      "name": "Family TV",
+      "category": "kids",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://207639.global.ssl.fastly.net/652949a03567cd3c766a21f0/live_6c33b9a069cf11eebe6363d9db657015/index.m3u8",
+      "source": "famelack/famelack-data tv/countries/ke.json",
+      "sourceCountry": "KE",
+      "languages": [
+        "eng"
+      ],
+      "famelackId": "MdBlLcplSVQXjK",
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested-in-hi5tz"
+    },
+    {
+      "id": "family-tv-ke-famelack",
+      "name": "Family TV",
+      "category": "kids",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://stream-207639.castr.net/652949a03567cd3c766a21f0/live_6c33b9a069cf11eebe6363d9db657015/index.fmp4.m3u8",
+      "source": "famelack/famelack-data tv/countries/ke.json",
+      "sourceCountry": "KE",
+      "languages": [
+        "eng"
+      ],
+      "famelackId": "MdBlLcplSVQXjK",
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested-in-hi5tz"
+    },
+    {
+      "id": "k24-ke-famelack",
+      "name": "K24",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://livecdn.premiumfree.tv/afxpstr/K24Backup/tracks-v1a1/mono.ts.m3u8",
+      "source": "famelack/famelack-data tv/countries/ke.json",
+      "sourceCountry": "KE",
+      "languages": [
+        "eng"
+      ],
+      "famelackId": "0obNTrGtjRCK4a",
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested-in-hi5tz"
+    },
+    {
+      "id": "secret-of-future-tv-ke-famelack",
+      "name": "Secret Of Future TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://vofsounds.com/tv/live.m3u8",
+      "source": "famelack/famelack-data tv/countries/ke.json",
+      "sourceCountry": "KE",
+      "languages": [
+        "eng",
+        "swa"
+      ],
+      "famelackId": "LTAROcweceFtKZ",
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested-in-hi5tz"
+    },
+    {
+      "id": "vox-kongo-tv-cd-famelack",
+      "name": "Vox Kongo TV",
+      "category": "african",
+      "territories": [
+        "CD"
+      ],
+      "streamUrl": "https://5caf24a595d94.streamlock.net:1937/8028/8028/playlist.m3u8",
+      "source": "famelack/famelack-data tv/countries/cd.json",
+      "sourceCountry": "CD",
+      "languages": [
+        "fra"
+      ],
+      "famelackId": "dD79NkqD1a1tDQ",
+      "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested-in-hi5tz"
     }
   ],
   "discoverySources": [
@@ -1694,9 +2047,16 @@
       "url": "https://cartotv.com/en",
       "role": "discovery",
       "notes": "Public worldwide TV directory advertising 10,000+ channels from 179 countries. Use only as a discovery lead; independently verify direct feed playback, geo-availability, and redistribution rights."
+    },
+    {
+      "id": "famelack-data",
+      "name": "Famelack public dataset",
+      "url": "https://github.com/famelack/famelack-data",
+      "role": "curated-discovery",
+      "notes": "MIT-licensed dataset; upstream pipeline runs uptime, browser compatibility and duplicate checks. Dataset license does not grant rights to third-party broadcasts or streams."
     }
   ],
-  "sourcePolicy": "Discovery directory listings and community playlists are leads only, not proof of rights or working playback. Do not promote to public tv-catalog.json until direct in-player playback is tested from the target territory and rights holder redistribution permission is documented.",
+  "sourcePolicy": "Directory or dataset inclusion is a discovery/technical screening signal only. Famelack's MIT license applies to its dataset where Famelack holds rights; it does not grant rights to third-party broadcasts. Do not promote any entry to public tv-catalog.json until the feed is tested in the HI5TZ player from the target territory and the broadcaster/rights holder has authorized HI5TZ TV distribution.",
   "coverageCountries": [
     "TZ",
     "KE",

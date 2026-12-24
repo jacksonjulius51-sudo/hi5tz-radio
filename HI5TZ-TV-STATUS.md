@@ -29,7 +29,7 @@ Do not bypass DRM, authentication, paywalls or geographic/access controls. Publi
 - Railway serves the download website and app-only TV route.
 - At startup, `server.js` merges the deployed public catalogue into Railway's persistent `storage/tv-catalog.json`, preserving admin-added channels and applying stable ID repairs.
 - The worldwide import workflow now preserves the expensive probe result, merges it into the latest `main`, and retries concurrent Git pushes. The latest import/publish run completed successfully; its log confirmed a successful merge/push.
-- Latest GitHub main commit: `9e4faadd02935ff12800754be5095ac6a712f390`. Railway production deployment for that commit: SUCCESS.
+- App and catalogue deployment commit: `9e4faadd02935ff12800754be5095ac6a712f390`. Railway production deployment for that commit: SUCCESS. The status-document update is also being deployed.
 - Latest signed Android APK build and release workflow completed successfully. Download: https://github.com/jacksonjulius51-sudo/hi5tz-radio/releases/latest/download/app-release.apk
 - The signed APK is published as a unique immutable GitHub release; the website uses `/releases/latest/download/app-release.apk`.
 

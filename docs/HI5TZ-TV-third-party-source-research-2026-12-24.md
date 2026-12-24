@@ -1,0 +1,61 @@
+# HI5TZ TV — Third-party channel source research
+Date: 2026-12-24
+
+## Scope and publishing rule
+Research was performed against independent public IPTV directories and public broadcaster listings for Tanzania and East/Central Africa. These are discovery leads only. None of the new feeds below has been verified by decoding video in the HI5TZ Android app from a Tanzanian network during this research session. Do not publish these candidates into the listener-facing catalogue or describe them as working until playback, regional availability, and source authorization are checked.
+
+## Third-party directories reviewed
+
+1. IPTV-org public directory: https://github.com/iptv-org/iptv
+   - Tanzania country playlist: https://github.com/iptv-org/iptv/blob/master/streams/tz.m3u
+   - Lists Dodoma TV, IBN TV, IBN TV Africa, Mahaasin TV, Tanzania Safari Channel, TBC1, and TBC2.
+   - Main public playlist: https://iptv-org.github.io/iptv/index.m3u
+   - The project describes itself as a collection of publicly available IPTV channel links and notes that links may be removed by rights holders.
+
+2. FreeIPTV Swahili directory: https://freeiptv.app/language/swa/
+   - Lists 24+ Swahili-tagged channels, including Tanzania, Kenya, Burundi, and DRC channels.
+   - Tanzania entries and advertised feed URLs:
+     - Dodoma TV — https://goliveafrica.media:9998/live/625965017ed69/index.m3u8
+     - IBN TV — http://138.68.138.119:8080/live/5a8993709ea19/index.m3u8
+     - IBN TV Africa — http://68.183.41.209:8080/live/5d9a537c64b9c/index.m3u8
+     - Mahaasin TV — https://mahaasintv.livebox.co.in/mahaasintvhls/mahaasintv.m3u8
+     - Tanzania Safari Channel 1080p — https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_12bb7dc0590211f1951119e8afeb4224/index.m3u8
+     - Tanzania Safari Channel 576p — https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_31dabe40323511f08b8efff0016f3b67/index.m3u8
+     - TBC1 1080p — https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_67aeec90584911f1ab60174d68f7c06e/index.fmp4.m3u8
+     - TBC1 alternate — https://tbc.maintek.co/LiveApp/streams/YF43nTzH0duMyUA2130641323343587.m3u8
+     - TBC2 1080p — https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_17ad3c50323511f08f79733d2dd68583/index.fmp4.m3u8
+     - TBC2 alternate — https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_44ed95e05b6d11f18d5d85805abbdd6f/index.m3u8
+   - Other East/Central African Swahili-tagged candidates:
+     - Kenya: 3 Stones TV, Akili Kids!, CMTv Kenya, GTN TV, Luyaa TV, Mashariki TV, Muugi TV, Ndurumeni TV, Pillar TV, Urejesho TV Africa.
+     - Burundi: RTNB TV — https://tv1-stream.rtnb.bi/hls/master.m3u8 ; RTNB Divertissement — https://tv2-stream.rtnb.bi/hls/master.m3u8
+     - DRC: Digital Congo TV — http://51.254.199.122:8080/DigitalCongoTV/index.m3u8 ; Mikuba TV — http://51.254.199.122:8080/MIKUBATV/index.m3u8
+   - Directory entries and stream URLs are not proof of broadcaster authorization, current availability, or playback in Tanzania.
+
+3. Free-TV/IPTV public playlist: https://github.com/Free-TV/IPTV
+   - Additional discovery source for free-to-air channels. Its stated policy emphasizes free channels and quality over quantity; it does not provide a direct new Tanzania feed set in the playlist checked for this research.
+
+4. Public IPTV country directory: https://publiciptv.com/countries
+   - Tanzania page: https://publiciptv.com/countries/tz
+   - Lists channel names including Wasafi TV, Star TV, TBC1, TBC2, Dodoma TV, IBN TV, Africa TV2, ZBC TV, ZBC 2, Zamaradi TV, Top Plus TV, Furaha TV, and others.
+   - The Tanzania category counters show only a small number of stream sources relative to the channel-name listings. Most listed channel names do not have a stream URL shown in the directory; do not treat a name listing as a playable feed.
+   - Wasafi TV and Star TV appear as directory entries, but this research did not establish a usable public direct stream URL for either.
+
+## Requested channels: findings
+- Wasafi TV: found as a channel-name entry in Public IPTV and in official pay-TV listings; no verified public direct HLS feed found.
+- Star TV Tanzania: found as a channel-name entry in Public IPTV; no verified public direct HLS feed found.
+- Clouds TV: no verified public direct HLS feed found in the reviewed third-party directories.
+- Crown TV Tanzania: no verified public direct HLS feed found in the reviewed third-party directories.
+- StarMovie TV / Star Swahili TV: no verified public direct HLS feed found in the reviewed third-party directories.
+
+## Existing HI5TZ TV catalogue comparison
+The current repository catalogue contains 6,876 records. The following names from the FreeIPTV Tanzania list were not present under those exact channel names: Dodoma TV, IBN TV, IBN TV Africa, Tanzania Safari Channel, TBC1, and TBC2. Mahaasin TV was already present. Some Kenyan/Burundian/DRC Swahili candidates were also absent. This is a comparison of catalogue names only, not a playback test.
+
+## Required validation before adding
+For each candidate, verify:
+1. The feed is intentionally public and authorized by the broadcaster/provider for redistribution or embedding.
+2. HTTPS/TLS, playlist, and referenced media segments respond consistently.
+3. A device/player in Tanzania can actually decode and play continuous video and audio.
+4. No geo-block, login, subscription, DRM, or expiring session token is required.
+5. Playback is retested after deployment; only then can the channel be marked playable.
+
+Until all checks pass, keep the candidates out of the public channel catalogue. Do not substitute unofficial mirror feeds for the requested premium channels or bypass subscription access.

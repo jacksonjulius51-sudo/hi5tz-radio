@@ -104,7 +104,7 @@ def main():
     doc["updatedAt"]=time.strftime("%Y-%m-%d",time.gmtime())
     doc["policy"]["listingMode"]="public-third-party-directory"
     doc["policy"]["publishRule"]="Public HTTPS HLS feeds are listed after an automated playlist and media-object reachability check. Playback may vary by territory, device, or feed availability; this is not in-player decoding verification."
-    with open("public/tv-catalog.json","w",encoding="utf-8") as f: json.dump(doc,f,ensure_ascii=False,indent=2); f.write("\\n")
+    with open("public/tv-catalog.json","w",encoding="utf-8") as f: json.dump(doc,f,ensure_ascii=False,indent=2); f.write("\n")
     print(json.dumps({"newCandidates":len(jobs),"passedHlsChecks":len(passed),"added":added,
       "categoryCounts":{k:len(v["channels"]) for k,v in buckets.items()}},indent=2))
 if __name__=="__main__": main()

@@ -1,14 +1,23 @@
 {
   "version": 1,
-  "updatedAt": null,
+  "updatedAt": "2026-12-24",
   "policy": {
     "rightsRequired": "licensed",
     "playbackTerritories": [
       "TZ",
-      "US"
+      "KE",
+      "UG",
+      "RW",
+      "BI",
+      "CD",
+      "SS",
+      "ET",
+      "SO",
+      "DJ"
     ],
     "targetChannels": 300,
-    "publishRule": "Only channels with documented distribution rights and successful playback verification in both territories may be published."
+    "publishRule": "Only channels with documented distribution rights and a successful playback verification in the selected supported territory may be displayed. A channel must not be shown in territories where it has not passed verification.",
+    "defaultTerritory": "TZ"
   },
   "categories": [
     {

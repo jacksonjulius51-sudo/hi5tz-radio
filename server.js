@@ -278,12 +278,17 @@ function syncPublishedTvCatalog() {
       groups.set(incoming.id, target);
     }
     if (!Array.isArray(target.channels)) target.channels = [];
-    const known = new Set(target.channels.map(channel => channel.streamUrl || channel.id).filter(Boolean));
+    const known = new Map(target.channels.map(channel => [channel.streamUrl || channel.id, channel]).filter(([key]) => Boolean(key)));
     for (const channel of incoming.channels || []) {
       const key = channel.streamUrl || channel.id;
-      if (key && !known.has(key)) {
+      if (!key) continue;
+      const existing = known.get(key);
+      if (!existing) {
         target.channels.push(channel);
-        known.add(key);
+        known.set(key, channel);
+      } else if (channel.id && existing.id !== channel.id) {
+        // Apply stable ID repairs to channels already persisted on Railway.
+        existing.id = channel.id;
       }
     }
   }

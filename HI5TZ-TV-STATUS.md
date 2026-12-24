@@ -11,11 +11,12 @@ The Android APK is built and signed, but a real installation and video-playback 
 ## Android package
 
 - Application ID: `com.hi5tz.tv`
-- Latest published build inspected: version `1.0.2`, versionCode `3`
-- APK size: 10,717 bytes
+- Latest CI release build: version `1.0.3`, versionCode `4` (GitHub Actions run `51580961660`).
+- Signed release APK artifact: `HI5TZ-TV-Signed-Release`, APK size 11,793 bytes inside the artifact ZIP.
 - APK contains the HI5TZ TV `MainActivity` WebView launcher and the expected `/tv-app/` URL.
-- APK JAR signature verification passed; signer is the HI5TZ TV self-signed 2048-bit RSA certificate.
-- This validates package structure/signing only. It does not prove installation, startup, video decode, background playback, or regional availability on a physical phone.
+- JAR signature verification passed; signer is the HI5TZ TV self-signed 2048-bit RSA certificate. This is a self-signed developer certificate, not a Play Store identity.
+- Android emulator install/startup/catalogue smoke test is running as GitHub Actions run `51580961624`; its final result has not yet been confirmed.
+- Package/signature checks do not prove real-device installation, video decode, background playback, or regional availability.
 
 ## Channel screening
 
@@ -47,4 +48,5 @@ The catalogue is a screened candidate set, not a list of 3,022 confirmed playabl
 - WebView CORS audit: GitHub Actions run `51579333516`, artifact `17766190227`.
 - Filtered catalogue publisher: GitHub Actions run `51580226294`, successful commit `0f056e5dd8da89f94319bd140c1a01795c47250c`.
 - Railway deployment of the filtered catalogue and player filter: `8d5cf359-d751-4845-91a7-6921e1389a1b`, SUCCESS.
-- Railway checks verified that the public page stays “Coming soon” and the app route serves at least 300 CORS-screened HD feeds while filtering unscreened entries.
+- Latest Railway deployment of the app and clarified playback disclaimer: `00d5db13-0aec-4422-b5fe-34350d355406`, SUCCESS.
+- Railway checks verified that the public page stays “Coming soon” and the app route serves the CORS-screened HD feed catalogue while filtering unscreened entries.

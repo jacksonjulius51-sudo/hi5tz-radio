@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Import public IPTV-org category feeds; publish only HTTPS HLS feeds whose playlist and a media object respond."""
+"""Import global IPTV-org category feeds, including international channels; probe HTTPS HLS reachability."""
 import concurrent.futures, hashlib, json, re, time
 from urllib.request import Request, urlopen
 from urllib.parse import urljoin
@@ -81,9 +81,10 @@ def main():
             for name,tvg,url in parse_playlist(body):
                 if url in existing: continue
                 jobs.append({"id":slug(name)+"-"+cat+"-"+hashlib.sha256(url.encode()).hexdigest()[:8],"name":name,"category":cat,"streamUrl":url,
-                    "territories":TERRITORIES,"source":"iptv-org/iptv public "+cat+" category playlist",
+                    "territories":TERRITORIES,"source":"iptv-org/iptv global public "+cat+" category playlist",
+                    "sourceScope":"international-global","discoveryRegion":"worldwide",
                     "listingType":"public-directory","technicalStatus":"pending",
-                    "languages":[],"note":"Public third-party directory feed; availability may vary by country and device."})
+                    "languages":[],"note":"Worldwide third-party directory candidate; includes international channels. Availability varies by country and device."})
         except Exception as e:
             print("Playlist error",cat,str(e)[:160])
     print("Candidates to probe:",len(jobs))
@@ -110,6 +111,7 @@ def main():
     doc["categories"]=[buckets[k] for k in ["sports","movies","entertainment","news","kids","documentary","music","animation","auto","business","classic","comedy","cooking","culture","education","family","general","legislative","lifestyle","outdoor","public","relax","religious","science","series","shop","travel","weather","undefined","african"] if k in buckets]
     doc["updatedAt"]=time.strftime("%Y-%m-%d",time.gmtime())
     doc["policy"]["listingMode"]="public-third-party-directory"
+    doc["policy"]["sourceScope"]="Worldwide category playlists; international channels are included alongside African and regional channels."
     doc["policy"]["publishRule"]="Public HTTPS HLS feeds are listed after an automated playlist and media-object reachability check. Playback may vary by territory, device, or feed availability; this is not in-player decoding verification."
     with open("public/tv-catalog.json","w",encoding="utf-8") as f: json.dump(doc,f,ensure_ascii=False,indent=2); f.write("\n")
     print(json.dumps({"newCandidates":len(jobs),"passedHlsChecks":len(passed),"added":added,

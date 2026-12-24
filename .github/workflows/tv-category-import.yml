@@ -34,17 +34,53 @@ jobs:
             exit 0
           fi
           git commit -m "Add reachable public IPTV category channels"
-          if git push; then
-            exit 0
-          fi
-          echo "Remote changed during import; refreshing and rebuilding against latest main"
-          git fetch origin main
-          git reset --hard origin/main
-          python scripts/import-iptv-org-categories.py
-          git add public/tv-catalog.json
-          if git diff --cached --quiet; then
-            echo "Latest catalogue already contains all reachable additions"
-            exit 0
-          fi
-          git commit -m "Add reachable public IPTV category channels"
-          git push
+          # Preserve the expensive import result, then merge it with the latest
+          # main catalogue after every concurrent update. Do not rerun probes.
+          cp public/tv-catalog.json /tmp/hi5tz-imported-catalog.json
+          for attempt in 1 2 3 4 5 6 7 8; do
+            git fetch origin main
+            git reset --hard origin/main
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          remote_path = Path("public/tv-catalog.json")
+          imported_path = Path("/tmp/hi5tz-imported-catalog.json")
+          remote = json.loads(remote_path.read_text(encoding="utf-8"))
+          imported = json.loads(imported_path.read_text(encoding="utf-8"))
+          remote_categories = {c["id"]: c for c in remote.get("categories", [])}
+          for incoming in imported.get("categories", []):
+              target = remote_categories.setdefault(incoming["id"], {
+                  "id": incoming["id"],
+                  "label": incoming.get("label", incoming["id"].title()),
+                  "channels": []
+              })
+              known = {x.get("streamUrl") for x in target.get("channels", [])}
+              for channel in incoming.get("channels", []):
+                  if channel.get("streamUrl") and channel["streamUrl"] not in known:
+                      target.setdefault("channels", []).append(channel)
+                      known.add(channel["streamUrl"])
+          order = ["sports","movies","entertainment","news","kids","documentary","music",
+                   "animation","auto","business","classic","comedy","cooking","culture",
+                   "education","family","general","legislative","lifestyle","outdoor","public",
+                   "relax","religious","science","series","shop","travel","weather","undefined","african"]
+          remote["categories"] = [remote_categories[k] for k in order if k in remote_categories]
+          remote["updatedAt"] = imported.get("updatedAt", remote.get("updatedAt"))
+          remote["policy"] = imported.get("policy", remote.get("policy", {}))
+          remote_path.write_text(json.dumps(remote, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          print("Merged channel total:", sum(len(c.get("channels", [])) for c in remote["categories"]))
+          PY
+            git add public/tv-catalog.json
+            if git diff --cached --quiet; then
+              echo "Catalogue already contains all imported feeds"
+              exit 0
+            fi
+            git commit -m "Publish reachable worldwide IPTV channels"
+            if git push origin HEAD:main; then
+              echo "Worldwide channel catalogue published"
+              exit 0
+            fi
+            echo "Concurrent main update on attempt $attempt; retrying merge"
+            sleep 3
+          done
+          echo "Could not publish after 8 concurrent-update retries"
+          exit 1

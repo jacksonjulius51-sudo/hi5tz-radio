@@ -12,10 +12,10 @@ The Android APK is built and signed. The Android TV emulator installation/playba
 
 - Application ID: `com.hi5tz.tv`
 - Latest CI release build: version `1.0.4`, versionCode `5` (GitHub Actions run `51585495818`, successful signed-release artifact `HI5TZ-TV-Signed-Release`).
-- Signed release APK artifact: `HI5TZ-TV-Signed-Release`, APK size 11,793 bytes inside the artifact ZIP.
+- Signed release APK artifact: `HI5TZ-TV-Signed-Release` from run `51585998343` (artifact `17768651042`); build and signing steps succeeded.
 - APK contains the HI5TZ TV `MainActivity` WebView launcher and the expected `/tv-app/` URL.
 - JAR signature verification passed; signer is the HI5TZ TV self-signed 2048-bit RSA certificate. This is a self-signed developer certificate, not a Play Store identity.
-- Android emulator smoke testing uses an Android TV system image (`android-tv`, `tv_1080p`) and checks catalogue rendering plus an HD playback attempt. Latest workflow run: `51585495857`; in progress at this checkpoint. The earlier phone-emulator test was cancelled when the TV-specific test was added.
+- Android TV smoke testing uses an Android TV system image (`android-tv`, `tv_1080p`) and checks catalogue rendering plus HD playback on up to five distinct channels. Latest workflow run: `51586005943`; in progress at this checkpoint. WebView console diagnostics are included in the run logs.
 - Package/signature checks do not prove real-device installation, video decode, background playback, or regional availability.
 
 ## Channel screening
@@ -26,7 +26,7 @@ The Android APK is built and signed. The Android TV emulator installation/playba
 - Android WebView CORS audit: 3,197 feeds checked against the official app origin, including an HLS playlist path and its first media object.
 - CORS result: **3,022 passed**. The remaining 175 were not admitted: 90 HTTP failures, 57 missing/incompatible CORS headers, 24 network failures/timeouts, 3 probe errors, and 1 non-HLS response.
 - The published catalogue now contains **3,022 unique HD sample-qualified and WebView-CORS-screened feeds across 30 categories**.
-- The app player filters for `webviewCorsStatus: "pass"` and hides a URL on that device after a final playback failure.
+- The app player filters for `webviewCorsStatus: "pass"` and hides a URL on that device after a final playback failure. The device-side failure cache key was reset to v2 to clear stale failures from earlier broken player builds; a visible **Restore hidden channels** control now clears the current device's failed-feed list and reloads the catalogue.
 
 ## TV-first interface and Android TV launcher
 
@@ -55,6 +55,6 @@ The catalogue is a screened candidate set, not a list of 3,022 confirmed playabl
 - WebView CORS audit: GitHub Actions run `51579333516`, artifact `17766190227`.
 - Filtered catalogue publisher: GitHub Actions run `51580226294`, successful commit `0f056e5dd8da89f94319bd140c1a01795c47250c`.
 - Railway deployment of the filtered catalogue and player filter: `8d5cf359-d751-4845-91a7-6921e1389a1b`, SUCCESS.
-- Latest TV player/server deployment: `f5f56f50-eb2d-4f06-9590-8bd3ffcdf4c0`, SUCCESS. Browser verifier confirmed `Live channels`, a visible `#channel-grid .channel-card`, and the playback-not-verified label. Script verifier confirmed the cache-busted JS/CSS, TV-first styles, service-worker cache v6, and at least 3,000 screened feeds.
+- Latest TV player/server deployment: `82fc11dd-7fbe-4c19-92b0-985b964f3743`, SUCCESS. Browser verification confirmed the channel grid displays `5Gold`; script verification confirmed asset URLs v6, service-worker cache v8, the recovery button and logic, and more than 3,000 screened feeds.
 - Latest Railway deployment of the app and clarified playback disclaimer: `00d5db13-0aec-4422-b5fe-34350d355406`, SUCCESS.
 - Railway checks verified that the public page stays “Coming soon” and the app route serves the CORS-screened HD feed catalogue while filtering unscreened entries.

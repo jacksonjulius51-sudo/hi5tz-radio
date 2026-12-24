@@ -12,7 +12,7 @@ permissions:
   contents: write
 concurrency:
   group: hi5tz-tv-category-import-v2
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   import-and-check:
     runs-on: ubuntu-latest

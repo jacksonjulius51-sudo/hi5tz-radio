@@ -290,9 +290,10 @@ function syncPublishedTvCatalog() {
       if (!existing) {
         target.channels.push(channel);
         known.set(key, channel);
-      } else if (channel.id && existing.id !== channel.id) {
-        // Apply stable ID repairs to channels already persisted on Railway.
-        existing.id = channel.id;
+      } else {
+        // Refresh published audit metadata on existing persistent-volume entries.
+        // Keep admin-only fields not present in the public channel record.
+        Object.assign(existing, channel);
       }
     }
   }

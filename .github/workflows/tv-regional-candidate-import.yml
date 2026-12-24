@@ -1,0 +1,37 @@
+name: HI5TZ TV regional third-party channel discovery
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/import-regional-tv-candidates.py"
+      - ".github/workflows/tv-regional-candidate-import.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * *"
+permissions:
+  contents: write
+concurrency:
+  group: hi5tz-tv-regional-candidate-intake
+  cancel-in-progress: true
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Import Tanzania, East/Central Africa and Swahili third-party feeds
+        run: python scripts/import-regional-tv-candidates.py
+      - name: Save candidate intake
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/tv-candidates.json
+          if git diff --cached --quiet; then
+            echo "No new regional candidates"
+            exit 0
+          fi
+          git commit -m "Refresh regional third-party TV candidate intake"
+          git push origin HEAD:main

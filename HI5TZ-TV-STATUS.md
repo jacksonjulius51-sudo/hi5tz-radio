@@ -58,3 +58,15 @@ The catalogue is a screened candidate set, not a list of 3,022 confirmed playabl
 - Latest TV player/server deployment: `82fc11dd-7fbe-4c19-92b0-985b964f3743`, SUCCESS. Browser verification confirmed the channel grid displays `5Gold`; script verification confirmed asset URLs v6, service-worker cache v8, the recovery button and logic, and more than 3,000 screened feeds.
 - Latest Railway deployment of the app and clarified playback disclaimer: `00d5db13-0aec-4422-b5fe-34350d355406`, SUCCESS.
 - Railway checks verified that the public page stays “Coming soon” and the app route serves the CORS-screened HD feed catalogue while filtering unscreened entries.
+
+
+## Android playback failure investigation — 24 December 2026
+
+- Root cause in the player failure policy: every playback error, including a temporary startup/network timeout, was added to the device's permanent hidden-stream list. A 30-second timer treated any still-paused video as a permanent failure. The generic message therefore concealed whether the cause was an upstream timeout, HTTP denial, unsupported codec, or removed source.
+- Player update committed in `public/tv-app/tv.js`: startup wait increased to 45 seconds; transient/network timeouts remain retryable and no longer permanently hide a feed; HTTP 403/451, 404/410 and explicit decoder/unsupported-format errors remain excluded on that device. Messages now distinguish access denial, removed sources, device decode failures and connection timeouts.
+- Failed-feed local-storage key advanced to v3 so stale v2 entries from the old over-aggressive policy are not carried forward.
+- Updated app script cache URL and service-worker cache to force Android clients to receive the corrected player.
+- Added the user-provided iptv-org master index URL to the existing deduplicated candidate-import workflow. New feeds still need playback/HD and WebView screening before they can be represented as verified channels.
+- Relevant commits: player `62790ef740d0dc2cee0acf72c62a6ae2131bd83b`; app cache `fb371e200b8e48f64737b573bcbdcf36baf04e95`, service worker `17d18a832891437c4ba86611c4347a8ae16c0feb`; master-index intake `dbee178266441a4567c2a78ecf2e9f0d788fe7f7`.
+- Validation is still running: Android emulator smoke run `51591936795`; master-index/category import run `51591973785`. The previous emulator run failed because the hosted emulator did not boot (ADB device missing), not because the player JavaScript or APK build failed.
+- Important: this change fixes false-positive device blacklisting and improves diagnosis; it cannot repair a broadcaster's offline feed, regional denial, unsupported codec, or missing media segments. Do not claim every stream now plays until actual device playback is verified.

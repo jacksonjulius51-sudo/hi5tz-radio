@@ -384,3 +384,13 @@ body.watching-channel{
 @media(max-width:760px){
   body.watching-channel{scroll-padding-top:var(--sticky-stage-height,190px)}
 }
+
+/* Keep the TV screen fixed from first launch, before and during playback. */
+body>.sticky-stage{position:fixed!important;inset:0 0 auto 0!important;width:100%!important;z-index:10000!important;transform:none!important;background:rgba(5,18,34,.98)!important}
+body{scroll-padding-top:var(--sticky-stage-height,240px)}
+body.watching-channel>.sticky-stage{position:fixed!important}
+@media(max-width:600px){
+ body>.sticky-stage{max-height:62vh;overflow:visible}
+ .sticky-stage .screen{max-height:36vh;aspect-ratio:16/9}
+ .sticky-stage .screen video{max-height:36vh}
+}

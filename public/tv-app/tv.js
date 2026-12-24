@@ -1,6 +1,9 @@
 (()=>{"use strict";
 const $=s=>document.querySelector(s),grid=$("#channel-grid"),filters=$("#filters"),video=$("#video");
-let active="all",channels=[],testCandidates=[],hls=null,shownLimit=100,playTimer=null,retryCount=0,activeChannel=null;\nconst FAILED_KEY="hi5tz-tv-failed-streams-v1";\nconst failedUrls=new Set((()=>{try{return JSON.parse(localStorage.getItem(FAILED_KEY)||"[]")}catch{return []}})());\nfunction saveFailed(){try{localStorage.setItem(FAILED_KEY,JSON.stringify([...failedUrls]))}catch{}}
+let active="all",channels=[],testCandidates=[],hls=null,shownLimit=100,playTimer=null,retryCount=0,activeChannel=null;
+const FAILED_KEY="hi5tz-tv-failed-streams-v1";
+const failedUrls=new Set((()=>{try{return JSON.parse(localStorage.getItem(FAILED_KEY)||"[]")}catch{return []}})());
+function saveFailed(){try{localStorage.setItem(FAILED_KEY,JSON.stringify([...failedUrls]))}catch{}}
 const PAGE_SIZE=100;
 const labels={sports:"Sports & Football",movies:"Movies",entertainment:"Entertainment",news:"News",kids:"Kids & Family",documentary:"Documentaries",music:"Music",african:"African & Swahili",animation:"Animation",auto:"Auto",business:"Business",classic:"Classic TV",comedy:"Comedy",cooking:"Cooking",culture:"Culture",education:"Education",family:"Family",general:"General",legislative:"Public Affairs",lifestyle:"Lifestyle",outdoor:"Outdoor",public:"Public TV",relax:"Relaxation",religious:"Religious",science:"Science",series:"Series",shop:"Shopping",travel:"Travel",weather:"Weather",undefined:"Other Channels"};
 const permitted=x=>x&&x.listingType==="public-directory"&&x.technicalStatus==="manifest-reachable"&&x.webviewCorsStatus==="pass"&&/^https:\/\//i.test(x.streamUrl||"")&&!/geo.?blocked|region.?restricted/i.test(String(x.name||""))&&!failedUrls.has(String(x.streamUrl||""))&&(!Array.isArray(x.territories)||x.territories.includes("*")||x.territories.includes("TZ"));

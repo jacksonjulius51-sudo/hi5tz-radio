@@ -90,3 +90,10 @@ The listener category order is now explicitly prioritised as **Sports & Football
 - DStv's Tanzania guide lists dedicated premium SuperSport channels and package tiers; this is evidence of official subscription distribution, not permission to re-stream. Source: https://www.dstv.com/en-tz/new-dstv-packages/stream/sports/
 
 **Implementation rule:** Do not ingest or redistribute protected pay-TV streams, login-gated feeds, DRM-protected video, or geo-restricted streams. Where no licensed embeddable HD feed exists, present the official provider's app/site as an external viewing option only if permitted, and keep it separate from HI5TZ TV's playable channel catalogue. Do not promise every match or every league based solely on a channel brand name.
+
+
+## Regional third-party intake automation (2026-12-24)
+- Added a scheduled discovery job for the iptv-org Tanzania, Kenya, Burundi and DR Congo country playlists plus its Swahili-language playlist.
+- New discoveries are written only to `public/tv-candidates.json`, with source provenance, country/language metadata, and explicit `rightsStatus: unconfirmed`, `playbackStatus: untested`, and `intakeStatus: candidate-only`.
+- The job never copies discovered feeds into the listener-facing playable catalogue. It expands the third-party research queue for later HI5TZ Android playback testing from Tanzania.
+- Source playlists: https://iptv-org.github.io/iptv/countries/tz.m3u ; https://iptv-org.github.io/iptv/countries/ke.m3u ; https://iptv-org.github.io/iptv/countries/bi.m3u ; https://iptv-org.github.io/iptv/countries/cd.m3u ; https://iptv-org.github.io/iptv/languages/swa.m3u

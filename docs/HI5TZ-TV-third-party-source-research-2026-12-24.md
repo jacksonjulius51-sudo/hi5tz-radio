@@ -97,3 +97,11 @@ The listener category order is now explicitly prioritised as **Sports & Football
 - New discoveries are written only to `public/tv-candidates.json`, with source provenance, country/language metadata, and explicit `rightsStatus: unconfirmed`, `playbackStatus: untested`, and `intakeStatus: candidate-only`.
 - The job never copies discovered feeds into the listener-facing playable catalogue. It expands the third-party research queue for later HI5TZ Android playback testing from Tanzania.
 - Source playlists: https://iptv-org.github.io/iptv/countries/tz.m3u ; https://iptv-org.github.io/iptv/countries/ke.m3u ; https://iptv-org.github.io/iptv/countries/bi.m3u ; https://iptv-org.github.io/iptv/countries/cd.m3u ; https://iptv-org.github.io/iptv/languages/swa.m3u
+
+
+## 2026-12-24 — International channel coverage kept in scope
+- The scheduled category importer reads IPTV-org's worldwide category playlists, not a Tanzania-only playlist. This deliberately keeps international channels from every represented country in the discovery intake across Sports, Movies, Music, News, Kids, Entertainment, Documentary and the other configured categories.
+- The importer now tags each new record with `sourceScope: international-global` and `discoveryRegion: worldwide`, and its source label explicitly identifies the global playlist.
+- The catalogue is intended to grow beyond 300 channels. International channels are not to be dropped in favour of African-only coverage; keep both worldwide and East/Central African selections.
+- The current listener-facing HD gate still requires explicit Tanzania playback and HD verification fields. Global discovery is not proof that a channel works in Tanzania, so candidates remain hidden until those fields are genuinely established.
+- Upstream playlist reference: https://iptv-org.github.io/iptv/index.category.m3u and category documentation: https://github.com/iptv-org/iptv/blob/master/PLAYLISTS.md

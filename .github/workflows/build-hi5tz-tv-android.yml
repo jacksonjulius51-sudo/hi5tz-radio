@@ -5,6 +5,8 @@ on:
   push:
     paths:
       - 'hi5tz-tv-android/**'
+      - 'public/tv-app/**'
+      - 'public/tv-catalog.json'
       - '.github/workflows/build-hi5tz-tv-android.yml'
 
 permissions:
@@ -30,6 +32,9 @@ jobs:
         with:
           gradle-version: '8.11.1'
 
+      - name: Validate TV player JavaScript
+        run: node --check public/tv-app/tv.js
+
       - name: Build HI5TZ TV debug APK
         run: gradle -p hi5tz-tv-android assembleDebug
 
@@ -46,24 +51,11 @@ jobs:
         run: |
           set -euo pipefail
           KEYSTORE="$RUNNER_TEMP/hi5tz-tv-release.jks"
-          # Remove whitespace/newlines introduced when copying the Base64 secret.
           printf '%s' "$TV_RELEASE_KEYSTORE_BASE64" | python3 -c 'import base64,re,sys; s=sys.stdin.read(); s=re.sub(r"[^A-Za-z0-9_+/=-]", "", s); s=s.replace("_","/").replace("-","+"); s=s.split("=")[0]; s += "=" * ((-len(s)) % 4); sys.stdout.buffer.write(base64.b64decode(s))' > "$KEYSTORE"
           chmod 600 "$KEYSTORE"
           test -s "$KEYSTORE"
-          echo "Checking decoded PKCS12 keystore and store password..."
-          if ! STORE_CHECK=$(keytool -list -storetype PKCS12 -keystore "$KEYSTORE" -storepass "$TV_RELEASE_STORE_PASSWORD" 2>&1); then
-            echo "Keystore or store-password validation failed:"
-            printf '%s\n' "$STORE_CHECK"
-            exit 1
-          fi
-          echo "Store password and PKCS12 format are valid."
-          echo "Checking release key alias..."
-          if ! ALIAS_CHECK=$(keytool -list -storetype PKCS12 -keystore "$KEYSTORE" -storepass "$TV_RELEASE_STORE_PASSWORD" -alias "$TV_RELEASE_KEY_ALIAS" 2>&1); then
-            echo "Release key alias validation failed:"
-            printf '%s\n' "$ALIAS_CHECK"
-            exit 1
-          fi
-          echo "Release keystore and alias validated successfully."
+          keytool -list -storetype PKCS12 -keystore "$KEYSTORE" -storepass "$TV_RELEASE_STORE_PASSWORD"
+          keytool -list -storetype PKCS12 -keystore "$KEYSTORE" -storepass "$TV_RELEASE_STORE_PASSWORD" -alias "$TV_RELEASE_KEY_ALIAS"
 
       - name: Build signed HI5TZ TV release APK
         if: ${{ env.TV_RELEASE_KEYSTORE_BASE64 != '' && env.TV_RELEASE_STORE_PASSWORD != '' && env.TV_RELEASE_KEY_ALIAS != '' && env.TV_RELEASE_KEY_PASSWORD != '' }}

@@ -394,3 +394,31 @@ body.watching-channel>.sticky-stage{position:fixed!important}
  .sticky-stage .screen{max-height:36vh;aspect-ratio:16/9}
  .sticky-stage .screen video{max-height:36vh}
 }
+
+
+/* Fixed channel search: stays in the same viewport position while results scroll. */
+.channels-heading{
+  position:sticky;
+  top:var(--sticky-stage-height,240px);
+  z-index:80;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(240px,380px);
+  align-items:center;
+  gap:18px;
+  margin:0 -1px 14px;
+  padding:14px 1px 12px;
+  background:linear-gradient(180deg,rgba(4,11,24,.99),rgba(4,11,24,.96));
+  border-bottom:1px solid #38bdf844;
+  box-shadow:0 12px 24px #0005;
+  backdrop-filter:blur(16px);
+}
+.channels-heading .search{position:relative;top:auto;align-self:center}
+@media(max-width:760px){
+  .channels-heading{
+    grid-template-columns:minmax(0,1fr);
+    gap:10px;
+    padding:10px 0;
+    top:var(--sticky-stage-height,190px);
+  }
+  .channels-heading .search{min-height:46px}
+}

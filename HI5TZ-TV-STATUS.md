@@ -6,16 +6,16 @@ Last updated: 24 December 2026
 
 **NOT READY for public release.** The empty-channel issue was traced to malformed literal `\\n` sequences in `public/tv-app/tv.js`, which prevented the player script from executing. The line breaks were repaired, the script passed `node --check`, asset URLs were cache-busted, and the service-worker cache was bumped. The standard-browser user-agent gate on `/tv-app/` and `/tv-catalog.json` was removed so Android TV browsers and QA browsers are not hidden behind a false 404. Railway browser verification now confirms channel cards render on `/tv-app/`; a separate verifier confirms 3,022 screened feeds and the corrected asset URLs. The public page at `/tv/` correctly says “Coming soon” and does not offer an APK. Railway verified this page on deployment `8d5cf359-d751-4845-91a7-6921e1389a1b`.
 
-The Android APK is built and signed, but a real installation and video-playback test on an Android device has not yet been completed. Do not describe the app as launched or ready until that gate passes.
+The Android APK is built and signed. The Android TV emulator installation/playback smoke test is still running; a physical Android TV installation and playback test has not yet been completed. Do not describe the app as launched or ready until that gate passes.
 
 ## Android package
 
 - Application ID: `com.hi5tz.tv`
-- Latest CI release build: version `1.0.3`, versionCode `4` (GitHub Actions run `51580961660`).
+- Latest CI release build: version `1.0.4`, versionCode `5` (GitHub Actions run `51585495818`, successful signed-release artifact `HI5TZ-TV-Signed-Release`).
 - Signed release APK artifact: `HI5TZ-TV-Signed-Release`, APK size 11,793 bytes inside the artifact ZIP.
 - APK contains the HI5TZ TV `MainActivity` WebView launcher and the expected `/tv-app/` URL.
 - JAR signature verification passed; signer is the HI5TZ TV self-signed 2048-bit RSA certificate. This is a self-signed developer certificate, not a Play Store identity.
-- Android emulator smoke testing has been upgraded from a Pixel phone profile to a real Android TV system image (`android-tv`, `tv_1080p`). Latest workflow run: `51585367219`; pending at this checkpoint. The earlier phone-emulator test was cancelled when the TV-specific test was added.
+- Android emulator smoke testing uses an Android TV system image (`android-tv`, `tv_1080p`) and checks catalogue rendering plus an HD playback attempt. Latest workflow run: `51585495857`; in progress at this checkpoint. The earlier phone-emulator test was cancelled when the TV-specific test was added.
 - Package/signature checks do not prove real-device installation, video decode, background playback, or regional availability.
 
 ## Channel screening
@@ -43,8 +43,8 @@ The catalogue is a screened candidate set, not a list of 3,022 confirmed playabl
 
 ## Required before public release
 
-1. Install the signed APK on a physical Android phone and confirm that the app opens and loads the channel catalogue.
-2. Test real video decoding and displayed resolution; target at least 300 unique channels genuinely playable at 720p or higher.
+1. Install the signed APK on a physical Android TV device and confirm that the TV launcher displays HI5TZ TV, the app opens, the remote navigates the catalogue, and the channel grid loads.
+2. Test real video decoding and displayed resolution; target at least 300 unique channels genuinely playable at 720p or higher on the target TV devices.
 3. Check access and playback separately across West, Central, East, and Southern Africa; identify provider restrictions and do not list unavailable feeds as working.
 4. Confirm rights/authorization for channels intended for distribution.
 5. Only after those checks pass, publish the official APK download link on `/tv/`.

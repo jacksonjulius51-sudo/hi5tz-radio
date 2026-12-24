@@ -11,7 +11,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: hi5tz-tv-category-import
+  group: hi5tz-tv-category-import-v2
   cancel-in-progress: false
 jobs:
   import-and-check:

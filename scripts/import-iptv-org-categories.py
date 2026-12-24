@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Import public IPTV-org category feeds; publish only HTTPS HLS feeds whose playlist and a media object respond."""
+import concurrent.futures, json, re, time
+from urllib.request import Request, urlopen
+from urllib.parse import urljoin
+from urllib.error import HTTPError
+
+BASE="https://iptv-org.github.io/iptv/categories/{}.m3u"
+CATEGORIES=["sports","news","movies","documentary","music","kids","entertainment"]
+TERRITORIES=["TZ","KE","UG","RW","BI","CD","SS","ET","SO","DJ"]
+MAX_PER_CATEGORY=120
+TIMEOUT=8
+HEADERS={"User-Agent":"HI5TZ-TV-public-directory-import/1.0","Accept":"*/*"}
+
+def get(url, limit=65536):
+    req=Request(url,headers=HEADERS)
+    with urlopen(req,timeout=TIMEOUT) as r:
+        return r.status,r.read(limit).decode("utf-8","replace"),r.geturl()
+
+def parse_playlist(body):
+    current=None
+    for line in body.splitlines():
+        line=line.strip()
+        if line.startswith("#EXTINF"):
+            current=line
+        elif line.startswith("https://") and current:
+            name=current.rsplit(",",1)[-1].strip() or "TV channel"
+            tvg=re.search(r'tvg-id="([^"]+)"',current)
+            yield name,tvg.group(1) if tvg else "",line
+            current=None
+        elif line and not line.startswith("#"):
+            current=None
+
+def is_us(tvg,name):
+    code=re.search(r'\.([a-z]{2})(?:@|$)',tvg.lower())
+    return bool(code and code.group(1)=="us") or bool(re.search(r'\b(usa|united states)\b',name,re.I))
+
+def probe(item):
+    url=item["streamUrl"]
+    try:
+        status,body,final=get(url)
+        if not 200<=status<300 or "#EXTM3U" not in body[:4096]:
+            return None
+        current,base=body,final
+        for _ in range(2):
+            refs=[x.strip() for x in current.splitlines() if x.strip() and not x.lstrip().startswith("#")]
+            if not refs: break
+            child=urljoin(base,refs[0])
+            if not child.startswith("https://"): return None
+            cs,cb,cf=get(child,16384)
+            if not 200<=cs<300: return None
+            if "#EXTM3U" in cb[:4096]:
+                current,base=cb,cf
+                continue
+            return item
+        match=re.search(r'#EXT-X-MAP:[^\\n]*URI="([^"]+)"',current)
+        refs=[x.strip() for x in current.splitlines() if x.strip() and not x.lstrip().startswith("#")]
+        media=match.group(1) if match else (refs[0] if refs else None)
+        if not media: return None
+        target=urljoin(base,media)
+        if not target.startswith("https://"): return None
+        ms,_,_=get(target,16384)
+        return item if 200<=ms<300 else None
+    except Exception:
+        return None
+
+def slug(s):
+    s=re.sub(r'[^a-z0-9]+','-',s.lower()).strip('-')
+    return s[:64] or "channel"
+
+def main():
+    with open("public/tv-catalog.json",encoding="utf-8") as f: doc=json.load(f)
+    buckets={c["id"]:c for c in doc.get("categories",[])}
+    for cat in CATEGORIES:
+        buckets.setdefault(cat,{"id":cat,"label":cat.title(),"channels":[]})
+    existing={x.get("streamUrl") for c in buckets.values() for x in c.get("channels",[])}
+    jobs=[]
+    for cat in CATEGORIES:
+        try:
+            status,body,_=get(BASE.format(cat),2_000_000)
+            if not 200<=status<300: continue
+            seen=0
+            for name,tvg,url in parse_playlist(body):
+                if seen>=MAX_PER_CATEGORY: break
+                if url in existing or is_us(tvg,name): continue
+                seen+=1
+                jobs.append({"id":slug(name)+"-"+cat,"name":name,"category":cat,"streamUrl":url,
+                    "territories":TERRITORIES,"source":"iptv-org/iptv public "+cat+" category playlist",
+                    "listingType":"public-directory","technicalStatus":"pending",
+                    "languages":[],"note":"Public third-party directory feed; availability may vary by country and device."})
+        except Exception as e:
+            print("Playlist error",cat,str(e)[:160])
+    print("Candidates to probe:",len(jobs))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=24) as pool:
+        passed=[x for x in pool.map(probe,jobs) if x]
+    added=0
+    for x in passed:
+        if x["streamUrl"] in existing: continue
+        x["technicalStatus"]="manifest-reachable"
+        x["note"]="HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        buckets[x["category"]]["channels"].append(x)
+        existing.add(x["streamUrl"]); added+=1
+    doc["categories"]=[buckets[k] for k in ["sports","movies","entertainment","news","kids","documentary","music","african"] if k in buckets]
+    doc["updatedAt"]=time.strftime("%Y-%m-%d",time.gmtime())
+    doc["policy"]["listingMode"]="public-third-party-directory"
+    doc["policy"]["publishRule"]="Public HTTPS HLS feeds are listed after an automated playlist and media-object reachability check. Playback may vary by territory, device, or feed availability; this is not in-player decoding verification."
+    with open("public/tv-catalog.json","w",encoding="utf-8") as f: json.dump(doc,f,ensure_ascii=False,indent=2); f.write("\\n")
+    print(json.dumps({"newCandidates":len(jobs),"passedHlsChecks":len(passed),"added":added,
+      "categoryCounts":{k:len(v["channels"]) for k,v in buckets.items()}},indent=2))
+if __name__=="__main__": main()

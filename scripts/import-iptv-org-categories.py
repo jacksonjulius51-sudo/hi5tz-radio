@@ -70,6 +70,8 @@ def slug(s):
 def main():
     with open("public/tv-catalog.json",encoding="utf-8") as f: doc=json.load(f)
     buckets={c["id"]:c for c in doc.get("categories",[])}
+    buckets.setdefault("sports",{"id":"sports","label":"Sports & Football","channels":[]})
+    buckets["sports"]["label"]="Sports & Football"
     for cat in CATEGORIES:
         buckets.setdefault(cat,{"id":cat,"label":"Sports & Football" if cat=="sports" else cat.title(),"channels":[]})
     existing={x.get("streamUrl") for c in buckets.values() for x in c.get("channels",[])}

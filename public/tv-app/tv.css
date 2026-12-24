@@ -296,3 +296,10 @@ body{background:radial-gradient(ellipse at 78% 3%,#123b67 0,transparent 34%),rad
 .launch-channel-logo.channel-logo-fallback{display:grid;place-items:center;color:#09213b;font:900 32px Manrope;background:linear-gradient(145deg,#fff,#dce8f4)}
 @media(max-width:480px){.channel-card{grid-template-columns:58px minmax(0,1fr);min-height:126px;padding:12px;column-gap:10px}.channel-card .channel-logo,.channel-card .channel-logo-fallback{width:58px;height:58px;padding:6px}.channel-card .channel-logo-fallback{font-size:18px}}
 @media(min-width:1100px) and (min-height:650px){.channel-card{grid-template-columns:92px minmax(0,1fr);min-height:190px}.channel-card .channel-logo,.channel-card .channel-logo-fallback{width:92px;height:92px}}
+
+/* Persistent identity beside the selected channel title */
+.player-title-row{display:flex;align-items:center;gap:13px;min-width:0}
+.player-title-row h2{min-width:0;overflow-wrap:anywhere}
+#active-channel-logo{width:54px;height:54px;object-fit:contain;padding:6px;border-radius:12px;background:linear-gradient(145deg,#fff,#dce8f4);border:1px solid #38bdf8;box-shadow:0 0 24px #168bdf35}
+#active-channel-logo[hidden]{display:none}
+@media(max-width:480px){#active-channel-logo{width:40px;height:40px;padding:4px}}

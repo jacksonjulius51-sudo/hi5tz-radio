@@ -23,6 +23,7 @@ public class MainActivity extends Activity {
     private int smokePolls = 0;
     private int smokeChannelAttempts = 0;
     private int smokePlaybackPolls = 0;
+    private int smokeHdSuccesses = 0;
     private boolean smokePlaybackStarted = false;
 
     @Override
@@ -112,16 +113,17 @@ public class MainActivity extends Activity {
 
     // Debug/emulator-only playback test. Release builds never auto-select channels.
     private void startSmokePlaybackAttempt() {
-        if (webView == null || smokeChannelAttempts >= 5) {
-            Log.i("HI5TZ_TV_SMOKE", "PLAYBACK_HD_NOT_FOUND_AFTER_5_CHANNELS");
+        if (webView == null) return;
+        if (smokeChannelAttempts >= 5) {
+            Log.i("HI5TZ_TV_SMOKE", "NEWS_PLAYBACK_HD_SUCCESSES=" + smokeHdSuccesses + "/5");
             return;
         }
         smokeChannelAttempts++;
         smokePlaybackPolls = 0;
         webView.evaluateJavascript(
-            "(function(){var cards=Array.from(document.querySelectorAll('.channel-card'));var b=cards.find(function(x){return x.dataset.hi5tzSmokeTried!=='1'});if(!b)return 'NO_UNTRIED_CHANNEL';b.dataset.hi5tzSmokeTried='1';var n=(b.innerText||'').replace(/\\s+/g,' ').slice(0,100);b.click();return n;})()",
+            "(function(){var news=Array.from(document.querySelectorAll('.news-feature-shelf [data-id]'));var grid=Array.from(document.querySelectorAll('.channel-card'));var cards=news.concat(grid);var b=cards.find(function(x){return x.dataset.hi5tzSmokeTried!=='1'});if(!b)return 'NO_UNTRIED_NEWS_CHANNEL';b.dataset.hi5tzSmokeTried='1';var n=(b.innerText||'').replace(/\\s+/g,' ').slice(0,100);b.click();return n;})()",
             value -> {
-                Log.i("HI5TZ_TV_SMOKE", "PLAYBACK_TRY_" + smokeChannelAttempts + "=" + value);
+                Log.i("HI5TZ_TV_SMOKE", "NEWS_PLAYBACK_TRY_" + smokeChannelAttempts + "=" + value);
                 new Handler(Looper.getMainLooper()).postDelayed(this::pollSmokePlayback, 1000);
             }
         );
@@ -134,15 +136,17 @@ public class MainActivity extends Activity {
             "(function(){var v=document.querySelector('#video');var s=document.querySelector('#player-status');if(v&&!v.paused&&v.videoWidth>=1280&&v.videoHeight>=720)return 'HD_OK:'+v.videoWidth+'x'+v.videoHeight;return 'WAIT:'+(v?v.videoWidth+'x'+v.videoHeight:'NO_VIDEO')+':'+(s?s.textContent:'NO_STATUS');})()",
             value -> {
                 if (value != null && value.contains("HD_OK:")) {
-                    Log.i("HI5TZ_TV_SMOKE", "PLAYBACK_HD_OK=" + value);
-                    return;
-                }
-                if (smokePlaybackPolls >= 35) {
-                    Log.i("HI5TZ_TV_SMOKE", "PLAYBACK_ATTEMPT_TIMEOUT_" + smokeChannelAttempts + "=" + value);
+                    smokeHdSuccesses++;
+                    Log.i("HI5TZ_TV_SMOKE", "NEWS_PLAYBACK_HD_OK_" + smokeChannelAttempts + "=" + value);
                     startSmokePlaybackAttempt();
                     return;
                 }
-                if (smokePlaybackPolls % 5 == 0) Log.i("HI5TZ_TV_SMOKE", "PLAYBACK_POLL_" + smokeChannelAttempts + "=" + value);
+                if (smokePlaybackPolls >= 20) {
+                    Log.i("HI5TZ_TV_SMOKE", "NEWS_PLAYBACK_ATTEMPT_TIMEOUT_" + smokeChannelAttempts + "=" + value);
+                    startSmokePlaybackAttempt();
+                    return;
+                }
+                if (smokePlaybackPolls % 5 == 0) Log.i("HI5TZ_TV_SMOKE", "NEWS_PLAYBACK_POLL_" + smokeChannelAttempts + "=" + value);
                 new Handler(Looper.getMainLooper()).postDelayed(this::pollSmokePlayback, 1000);
             }
         );

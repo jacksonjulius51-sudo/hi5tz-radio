@@ -148,3 +148,36 @@ footer{padding:26px clamp(14px,4vw,54px)}
 .hd-empty{border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#183653 0%,#0a1c30 68%);border:1px solid #294764;padding:clamp(34px,7vw,66px) 22px}
 .hd-empty .empty-icon{font-size:34px}
 @media(max-width:760px){.filters{flex-wrap:nowrap;margin-top:16px}.channel-card{min-height:140px;border-radius:14px}}
+
+
+/* Ten-foot Android TV layout: readable from a sofa and navigable with a D-pad. */
+@media (min-width: 1100px) and (min-height: 650px) {
+  .sticky-stage .topbar { height: 82px; padding-inline: clamp(34px,5vw,90px); }
+  .sticky-stage .brand { font-size: 24px; gap: 16px; }
+  .sticky-stage .brand img { width: 54px; height: 54px; }
+  .region { font-size: 13px; letter-spacing: 2.5px; }
+  .player-section { max-width: 1500px; padding: 18px clamp(34px,5vw,90px) 22px; }
+  .player-section .section-head h2 { font-size: 30px; }
+  .player-status { font-size: 12px; padding: 10px 16px; }
+  .screen { max-height: 42vh; }
+  .screen video { max-height: 42vh; }
+  .channels { max-width: 1700px; padding: 34px clamp(34px,5vw,90px) 70px; }
+  .channels-heading .section-head h2 { font-size: 36px; }
+  .search { min-height: 56px; }
+  .search input { font-size: 17px; }
+  .filters { gap: 13px; margin: 24px 0 28px; }
+  .filter { min-height: 50px; padding: 13px 22px; font-size: 14px; }
+  .channel-grid { grid-template-columns: repeat(5,minmax(0,1fr)); gap: 18px; }
+  .channel-card { min-height: 180px; padding: 24px; border-radius: 18px; gap: 16px; }
+  .channel-card>b { font-size: 20px; }
+  .channel-card>span { font-size: 12px; }
+  .channel-card>small { font-size: 12px; }
+  .filter:focus-visible,.channel-card:focus-visible,.search input:focus-visible {
+    outline: 4px solid #ffe0a0; outline-offset: 5px;
+    box-shadow: 0 0 0 8px #e4bd6833, 0 18px 38px #0008;
+    transform: scale(1.035);
+  }
+}
+@media (min-width: 1700px) and (min-height: 800px) {
+  .channel-grid { grid-template-columns: repeat(6,minmax(0,1fr)); }
+}

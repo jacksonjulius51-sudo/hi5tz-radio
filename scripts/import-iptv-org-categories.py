@@ -146,8 +146,10 @@ def main():
     doc["categories"]=[buckets[k] for k in ["sports","movies","music","african","entertainment","news","kids","documentary","animation","auto","business","classic","comedy","cooking","culture","education","family","general","legislative","lifestyle","outdoor","public","relax","religious","science","series","shop","travel","weather","undefined"] if k in buckets]
     doc["updatedAt"]=time.strftime("%Y-%m-%d",time.gmtime())
     doc["policy"]["listingMode"]="public-third-party-directory"
-    doc["policy"]["sourceScope"]="Worldwide category playlists; international channels are included alongside African and regional channels."
-    doc["policy"]["publishRule"]="Public HTTPS HLS feeds are listed after an automated playlist and media-object reachability check. Playback may vary by territory, device, or feed availability; this is not in-player decoding verification."
+    doc["policy"]["targetChannels"]=3020
+    doc["policy"]["sourceScope"]="Africa-wide catalogue target of 3,020+ channel entries across West, Central, East and Southern Africa; worldwide public directories may be used for discovery, but country and territory availability must be recorded and respected."
+    doc["policy"]["coverageRegions"]=["West Africa","Central Africa","East Africa","Southern Africa"]
+    doc["policy"]["publishRule"]="Directory and HTTPS HLS reachability checks create candidate catalogue entries only. Do not label a channel verified or playable until HD sample decoding, Android WebView CORS, regional availability and actual in-app playback are confirmed. Never bypass DRM, authentication, paywalls or geo-restrictions."
     with open("public/tv-catalog.json","w",encoding="utf-8") as f: json.dump(doc,f,ensure_ascii=False,indent=2); f.write("\n")
     print(json.dumps({"newCandidates":len(jobs),"passedHlsChecks":len(passed),"added":added,
       "categoryCounts":{k:len(v["channels"]) for k,v in buckets.items()}},indent=2))

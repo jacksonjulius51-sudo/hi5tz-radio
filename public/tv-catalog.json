@@ -9103,6 +9103,22 @@
           "technicalStatus": "manifest-reachable",
           "languages": [],
           "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "alfa-dramas-720p-movies-51122730",
+          "name": "Alfa Dramas (720p)",
+          "category": "movies",
+          "streamUrl": "https://av.hellasnet.tv/rst/alf/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv global public movies category playlist",
+          "sourceScope": "international-global",
+          "discoveryRegion": "worldwide",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
         }
       ]
     },
@@ -16047,6 +16063,22 @@
           "name": "Kronehit (1080p)",
           "category": "music",
           "streamUrl": "https://bitcdn-kronehit.bitmovin.com/v2/hls/playlist.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv global public music category playlist",
+          "sourceScope": "international-global",
+          "discoveryRegion": "worldwide",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "metaleitor-tv-music-622d1701",
+          "name": "Metaleitor TV",
+          "category": "music",
+          "streamUrl": "https://vs20.live.opencaster.com/metaleitortv_423d3342/index.m3u8",
           "territories": [
             "*"
           ],
@@ -24656,6 +24688,22 @@
           "name": "Super7FM",
           "category": "entertainment",
           "streamUrl": "https://stream.haislin.com/super7fm/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv global public entertainment category playlist",
+          "sourceScope": "international-global",
+          "discoveryRegion": "worldwide",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "chandel-tv-720p-entertainment-badcd3cf",
+          "name": "Chandel TV (720p)",
+          "category": "entertainment",
+          "streamUrl": "https://kali.vdopanel.com:3660/live/vj6jlam1rlive.m3u8",
           "territories": [
             "*"
           ],
@@ -47705,6 +47753,22 @@
           "name": "Televisao Academica (576i)",
           "category": "education",
           "streamUrl": "https://stream-hls.castr-cdn.com/696393a1681ed8469d37aba8/live_9fb9b070eeea11f088034b4b9dd1fd84/index.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv global public education category playlist",
+          "sourceScope": "international-global",
+          "discoveryRegion": "worldwide",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "ucsg-tv-1080p-education-0b3626a6",
+          "name": "UCSG TV (1080p)",
+          "category": "education",
+          "streamUrl": "https://webcato.laouy.win/canal/index.m3u8",
           "territories": [
             "*"
           ],
@@ -87007,6 +87071,22 @@
           "technicalStatus": "manifest-reachable",
           "languages": [],
           "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
+        },
+        {
+          "id": "1001-noites-480p-shop-56be3423",
+          "name": "1001 Noites (480p)",
+          "category": "shop",
+          "streamUrl": "https://cpbr.appflux.com.br:2000/hls/1001noites/1001noites.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "iptv-org/iptv global public shop category playlist",
+          "sourceScope": "international-global",
+          "discoveryRegion": "worldwide",
+          "listingType": "public-directory",
+          "technicalStatus": "manifest-reachable",
+          "languages": [],
+          "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
         }
       ]
     },
@@ -97451,572 +97531,6 @@
           "technicalStatus": "manifest-reachable",
           "languages": [],
           "note": "HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
-        }
-      ]
-    },
-    {
-      "id": "african",
-      "label": "African & Swahili",
-      "channels": [
-        {
-          "id": "mahaasin-tv",
-          "name": "Mahaasin TV",
-          "category": "african",
-          "streamUrl": "https://mahaasintv.livebox.co.in/mahaasintvhls/mahaasintv.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/tz.m3u",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "eng",
-            "swa"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "capuchintv-ke-sd-ke",
-          "name": "Capuchin TV",
-          "category": "african",
-          "streamUrl": "https://goliveafrica.media:9998/live/64227f58b8413/index.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "inoorotv-ke-sd-ke",
-          "name": "Inooro TV",
-          "category": "african",
-          "streamUrl": "https://live-onesignal.royalmedia.co.ke/live/T-MxRsFebq6zx7k2QFMbLw.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "morningcloudtv-ke-sd-ke",
-          "name": "Morning Cloud TV",
-          "category": "african",
-          "streamUrl": "https://livecdn.live247stream.com/mc/tv/playlist.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "eng"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "younibmediatv-ke-sd-ke",
-          "name": "YOUNIB Media TV",
-          "category": "african",
-          "streamUrl": "https://goliveafrica.media:9998/live/6257fbe7383d6/index.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "eng"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "ppptv-ke-sd-ke",
-          "name": "PPP TV",
-          "category": "african",
-          "streamUrl": "https://video.pppfan.com/hls/master.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "eng"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "kamemetv-ke-sd-ke",
-          "name": "Kameme TV",
-          "category": "african",
-          "streamUrl": "https://kamemetv.co.ke/hls/ktv.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "eng"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "arktv-ug-sd-ug",
-          "name": "Ark TV",
-          "category": "african",
-          "streamUrl": "https://stream.hydeinnovations.com/arktv-international/index.fmp4.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "bbstv-ug-sd-ug",
-          "name": "BBS TV",
-          "category": "african",
-          "streamUrl": "https://bbstv.ug/hls/ch01/index.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "btv-ug-sd-ug",
-          "name": "BTV",
-          "category": "african",
-          "streamUrl": "https://streamfi-alphadgtl1.zettawiseroutes.com:8181/hls/stream.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "eng"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "bukeddetv1-ug-sd-ug",
-          "name": "Bukedde TV 1",
-          "category": "african",
-          "streamUrl": "https://stream.hydeinnovations.com/bukedde1flussonic/index.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "lug"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "bukeddetv2-ug-sd-ug",
-          "name": "Bukedde TV 2",
-          "category": "african",
-          "streamUrl": "https://stream.hydeinnovations.com/bukedde2flussonic/index.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "eng"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "dreamtv-ug-sd-ug",
-          "name": "Dream TV",
-          "category": "african",
-          "streamUrl": "https://streamfi-dreamtv1.zettawiseroutes.com:8181/hls/stream.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "eng",
-            "lug"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "glorioustimestv-ug-sd-ug",
-          "name": "Glorious Times TV",
-          "category": "african",
-          "streamUrl": "https://gttv-cdn.cybercdn.live/GTTV/Live/playlist.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "eng",
-            "lug"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "ktv-ug-sd-ug",
-          "name": "KTV",
-          "category": "african",
-          "streamUrl": "https://stream.kingdommediaug.com/ktv/video.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "eng",
-            "lug"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "tayariwesttv-ug-sd-ug",
-          "name": "Tayari West TV",
-          "category": "african",
-          "streamUrl": "https://stream.hydeinnovations.com/tarari-west/index.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "cgg",
-            "lug"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "toorotv-ug-sd-ug",
-          "name": "Tooro TV",
-          "category": "african",
-          "streamUrl": "https://media.hydeinnovations.com/Tooro_TV-srt/index.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "eng",
-            "lug",
-            "ttj"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "tvwest-ug-sd-ug",
-          "name": "TV West",
-          "category": "african",
-          "streamUrl": "https://stream.hydeinnovations.com/tvwest-flussonic/index.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "cgg",
-            "nyn",
-            "nyo",
-            "ttj"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "wanluotv-ug-sd-ug",
-          "name": "Wan Luo TV",
-          "category": "african",
-          "streamUrl": "https://stream.hydeinnovations.com/luotv-flussonic/index.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "ach",
-            "adh",
-            "alz",
-            "kdi",
-            "laj",
-            "luo"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "kbstv-ug-sd-ug",
-          "name": "KBS TV",
-          "category": "african",
-          "streamUrl": "https://kbstv.co.ug/live/abr/master.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "doxatv-ug-sd-ug",
-          "name": "Doxa TV",
-          "category": "african",
-          "streamUrl": "https://streamfi-alphadgtl1.zettawiseroutes.com:8181/hls/stream_hd720.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "eng",
-            "lug"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "btntv-rw-sd-rw",
-          "name": "BTN TV",
-          "category": "african",
-          "streamUrl": "https://tv.btnrwanda.com:3973/live/btnv2live.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "kin"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "isibotv-rw-sd-rw",
-          "name": "Isibo TV",
-          "category": "african",
-          "streamUrl": "https://5c46fa289c89f.streamlock.net/pub2live/myStream/playlist.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "kin"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "rwandatv-rw-sd-rw",
-          "name": "RTV Rwanda",
-          "category": "african",
-          "streamUrl": "https://5c46fa289c89f.streamlock.net/rtv25/rtv/playlist.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "eng",
-            "fra",
-            "kin"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "tv1-rw-sd-rw",
-          "name": "TV1",
-          "category": "african",
-          "streamUrl": "https://live.tv1.rw/index.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "tv10-rw-sd-rw",
-          "name": "TV10",
-          "category": "african",
-          "streamUrl": "https://5c46fa289c89f.streamlock.net/pub1live/mystream/playlist.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "eng",
-            "kin"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "rtnbtv-bi-sd-bi",
-          "name": "RTNB TV",
-          "category": "african",
-          "streamUrl": "https://tv1-stream.rtnb.bi/hls/master.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/bi.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "barakatelevision-cd-sd-cd",
-          "name": "Baraka Television",
-          "category": "african",
-          "streamUrl": "https://stream.berosat.live:19360/baraka-hd/baraka-hd.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "espoirtv-cd-sd-cd",
-          "name": "Espoir TV",
-          "category": "african",
-          "streamUrl": "https://stream.berosat.live/hls/espoir-tv-stream/espoir-tv-stream.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "evitv-cd-sd-cd",
-          "name": "EVI TV",
-          "category": "african",
-          "streamUrl": "https://mistserver.evi-tv.com/hls/evi_tv_live/index.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "fra"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "rlprotv-cd-sd-cd",
-          "name": "RL PRO TV",
-          "category": "african",
-          "streamUrl": "https://stream.berosat.live:19360/rlpro-tv/rlpro-tv.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "saabtv-so-sd-so",
-          "name": "Saab TV",
-          "category": "african",
-          "streamUrl": "https://cd198.anystream.uk:9092/iqapp/s03btv/playlist.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "som"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "jubbalandtv-so-sd-so",
-          "name": "Jubbaland TV",
-          "category": "african",
-          "streamUrl": "https://cdn.mediavisionuk.com:9000/jubbaldntv/index.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "som"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "secret-of-future-tv-ke-famelack",
-          "name": "Secret Of Future TV",
-          "category": "african",
-          "streamUrl": "https://vofsounds.com/tv/live.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "famelack/famelack-data tv/countries/ke.json",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "eng",
-            "swa"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
-        },
-        {
-          "id": "vox-kongo-tv-cd-famelack",
-          "name": "Vox Kongo TV",
-          "category": "african",
-          "streamUrl": "https://5caf24a595d94.streamlock.net:1937/8028/8028/playlist.m3u8",
-          "territories": [
-            "*"
-          ],
-          "source": "famelack/famelack-data tv/countries/cd.json",
-          "listingType": "public-directory",
-          "technicalStatus": "manifest-reachable",
-          "languages": [
-            "fra"
-          ],
-          "note": "Public directory stream. Manifest responded to an automated check; actual playback can vary by device and region."
         }
       ]
     }

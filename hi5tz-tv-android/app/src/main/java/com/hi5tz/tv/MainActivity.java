@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
         if (webView == null || smokePolls >= 45) return;
         smokePolls++;
         webView.evaluateJavascript(
-            "document.querySelectorAll('.channel-card').length.toString()",
+            "document.querySelectorAll('.channel-card').length",
             value -> {
                 String count = value == null ? "null" : value;
                 Log.i("HI5TZ_TV_SMOKE", "CARDS=" + count);

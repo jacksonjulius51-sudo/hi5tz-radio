@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-24",
+  "purpose": "Private intake inventory for technical and rights review. These entries are NOT approved for public playback or redistribution.",
+  "publicationRule": "Do not copy an entry into tv-catalog.json until the stream has been tested in the HI5TZ player from Tanzania and the rights holder has authorized redistribution to HI5TZ TV for the selected territory.",
+  "candidates": [
+    {
+      "id": "dodoma-tv",
+      "name": "Dodoma TV",
+      "category": "african",
+      "territories": [
+        "TZ"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/625965017ed69/index.m3u8",
+      "source": "iptv-org/iptv streams/tz.m3u",
+      "sourceNote": "Listed as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "ibn-tv",
+      "name": "IBN TV",
+      "category": "african",
+      "territories": [
+        "TZ"
+      ],
+      "streamUrl": "http://138.68.138.119:8080/live/5a8993709ea19/index.m3u8",
+      "source": "iptv-org/iptv streams/tz.m3u",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "ibn-tv-africa",
+      "name": "IBN TV Africa",
+      "category": "african",
+      "territories": [
+        "TZ"
+      ],
+      "streamUrl": "http://68.183.41.209:8080/live/5d9a537c64b9c/index.m3u8",
+      "source": "iptv-org/iptv streams/tz.m3u",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "mahaasin-tv",
+      "name": "Mahaasin TV",
+      "category": "african",
+      "territories": [
+        "TZ"
+      ],
+      "streamUrl": "https://mahaasintv.livebox.co.in/mahaasintvhls/mahaasintv.m3u8",
+      "source": "iptv-org/iptv streams/tz.m3u",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "tanzania-safari-channel",
+      "name": "Tanzania Safari Channel",
+      "category": "documentary",
+      "territories": [
+        "TZ"
+      ],
+      "streamUrl": "https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_12bb7dc0590211f1951119e8afeb4224/index.m3u8",
+      "source": "iptv-org/iptv streams/tz.m3u and FreeIPTV Swahili directory",
+      "alternateStreams": [
+        "https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_31dabe40323511f08b8efff0016f3b67/index.m3u8"
+      ],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "tbc1",
+      "name": "TBC1",
+      "category": "news",
+      "territories": [
+        "TZ"
+      ],
+      "streamUrl": "https://tbc.maintek.co/LiveApp/streams/YF43nTzH0duMyUA2130641323343587.m3u8",
+      "source": "iptv-org/iptv streams/tz.m3u",
+      "alternateStreams": [
+        "https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_67aeec90584911f1ab60174d68f7c06e/index.fmp4.m3u8"
+      ],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "tbc2",
+      "name": "TBC2",
+      "category": "entertainment",
+      "territories": [
+        "TZ"
+      ],
+      "streamUrl": "https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_44ed95e05b6d11f18d5d85805abbdd6f/index.m3u8",
+      "source": "iptv-org/iptv streams/tz.m3u",
+      "alternateStreams": [
+        "https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_17ad3c50323511f08f79733d2dd68583/index.fmp4.m3u8"
+      ],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    }
+  ]
+}

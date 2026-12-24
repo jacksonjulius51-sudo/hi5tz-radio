@@ -102,3 +102,13 @@ HI5TZ TV Partnerships
 
 ## Current implementation state
 `public/tv-catalog.json` contains category placeholders and zero channels until licensing is secured. The Admin TV player filters channel records and only renders channels with licence evidence and passed playback checks for both TZ and US. Never populate it with IPTV-org playlists, public stream URLs, consumer app URLs or subscription credentials.
+
+## Requested premium networks — rights verification required (24 December 2026)
+
+HI5TZ has a requested acquisition list for MBC ACTION, MBC2, Warner Bros. branded networks/content, and Sony-branded movie/entertainment channels. These names are acquisition targets only, not available stream feeds.
+
+- MBC Media Solutions' channel profiles describe MBC ACTION and MBC2 as MBC Group channels and identify their programming/market positioning. Public profile material describes MBC ACTION availability in MENA; it does not grant HI5TZ carriage or streaming rights in Tanzania or the United States. Obtain written territory-specific authorization and approved delivery endpoints from MBC Group/MMS.
+- A 2023 MBC Group / Warner Bros. Discovery partnership announcement described Warner Bros. film rights for MBC2 in MENA through 2026. That historical arrangement is not evidence of a current HI5TZ licence, nor does it grant rights to operate a Warner Bros. channel. Request a current direct licence from Warner Bros. Discovery or its authorized distributor.
+- Sony-branded channels are territory- and package-specific. Confirm the exact channel names, operating company, rights territory, and approved feed with Sony Pictures Networks or its authorized distributor before adding any stream.
+
+Do not extract consumer app endpoints, bypass DRM, or copy protected streams. A channel may be added to the public catalogue only after written redistribution rights, Tanzania/US territory confirmation, and successful HD + Android WebView + in-app playback checks.

@@ -22,7 +22,13 @@
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
         "swa"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "ibn-tv",
@@ -66,7 +72,13 @@
       "languages": [
         "eng",
         "swa"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "tanzania-safari-channel",
@@ -81,7 +93,13 @@
         "https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_31dabe40323511f08b8efff0016f3b67/index.m3u8"
       ],
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "tbc1",
@@ -96,7 +114,13 @@
         "https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_67aeec90584911f1ab60174d68f7c06e/index.fmp4.m3u8"
       ],
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "tbc2",
@@ -111,7 +135,13 @@
         "https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_17ad3c50323511f08f79733d2dd68583/index.fmp4.m3u8"
       ],
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "tanzaniasafarichannel-tz-sd-tz",
@@ -124,7 +154,13 @@
       "source": "iptv-org/iptv streams/tz.m3u; discoverable through Famelack",
       "sourceCountry": "TZ",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "tbc1-tz-hd-tz",
@@ -137,7 +173,13 @@
       "source": "iptv-org/iptv streams/tz.m3u; discoverable through Famelack",
       "sourceCountry": "TZ",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "tbc2-tz-hd-tz",
@@ -150,7 +192,13 @@
       "source": "iptv-org/iptv streams/tz.m3u; discoverable through Famelack",
       "sourceCountry": "TZ",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "3stonestv-ke-sd-ke",
@@ -164,7 +212,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "akilikids-ke-sd-ke",
@@ -185,7 +239,13 @@
       "languages": [
         "eng",
         "swa"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "aviationtv-ke-sd-ke",
@@ -212,7 +272,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "capuchintv-ke-sd-ke",
@@ -225,7 +291,13 @@
       "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
       "sourceCountry": "KE",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "clergytv-ke-sd-ke",
@@ -239,7 +311,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "cmtvkenya-ke-sd-ke",
@@ -253,7 +331,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "ebntv-ke-sd-ke",
@@ -267,7 +351,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "elevatetv-ke-sd-ke",
@@ -281,7 +371,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "gbstv-ke-sd-ke",
@@ -295,7 +391,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "greatcommissiontv-ke-sd-ke",
@@ -308,7 +410,13 @@
       "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
       "sourceCountry": "KE",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "gtntv-ke-sd-ke",
@@ -322,7 +430,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "heavenboundtv-ke-sd-ke",
@@ -336,7 +450,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "hlctv-ke-sd-ke",
@@ -350,7 +470,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "ictv-ke-sd-ke",
@@ -364,7 +490,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "inoorotv-ke-sd-ke",
@@ -377,7 +509,13 @@
       "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
       "sourceCountry": "KE",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "jcmtv-ke-sd-ke",
@@ -391,7 +529,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "k24-ke-sd-ke",
@@ -411,7 +555,13 @@
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
         "eng"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "kasstv-ke-sd-ke",
@@ -425,7 +575,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "lolwetv-ke-sd-ke",
@@ -439,7 +595,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "luyaatv-ke-sd-ke",
@@ -453,7 +615,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "masharikitv-ke-sd-ke",
@@ -467,7 +635,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "merutv-ke-sd-ke",
@@ -488,7 +662,13 @@
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
         "eng"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "moftv-ke-sd-ke",
@@ -501,7 +681,13 @@
       "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
       "sourceCountry": "KE",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "morningcloudtv-ke-sd-ke",
@@ -521,7 +707,13 @@
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
         "eng"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "morningcloudtv-ke-sd-ke",
@@ -541,7 +733,13 @@
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
         "eng"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "muugitv-ke-sd-ke",
@@ -555,7 +753,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "ndurumenitv-ke-sd-ke",
@@ -569,7 +773,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "nicetvkenya-ke-sd-ke",
@@ -583,7 +793,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "njatatv-ke-sd-ke",
@@ -597,7 +813,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "pillartv-ke-sd-ke",
@@ -611,7 +833,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "raiatv-ke-sd-ke",
@@ -625,7 +853,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "urejeshotvafrica-ke-sd-ke",
@@ -639,7 +873,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "utv-ke-sd-ke",
@@ -653,7 +893,13 @@
       "sourceCountry": "KE",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "younibmediatv-ke-sd-ke",
@@ -674,7 +920,13 @@
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
         "eng"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "ppptv-ke-sd-ke",
@@ -694,7 +946,13 @@
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
         "eng"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "kamemetv-ke-sd-ke",
@@ -714,7 +972,13 @@
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
         "eng"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "3abntvuganda-ug-sd-ug",
@@ -728,7 +992,13 @@
       "sourceCountry": "UG",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "acwugtv-ug-sd-ug",
@@ -741,7 +1011,13 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "alphadigital-ug-sd-ug",
@@ -754,7 +1030,13 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "arktv-ug-sd-ug",
@@ -768,7 +1050,13 @@
       "sourceCountry": "UG",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "bbstv-ug-sd-ug",
@@ -781,7 +1069,13 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "btmtv-ug-sd-ug",
@@ -795,7 +1089,13 @@
       "sourceCountry": "UG",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "btv-ug-sd-ug",
@@ -815,7 +1115,13 @@
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
         "eng"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "bukeddetv1-ug-sd-ug",
@@ -835,7 +1141,13 @@
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
         "lug"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "bukeddetv2-ug-sd-ug",
@@ -856,7 +1168,13 @@
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
         "eng"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "dreamtv-ug-sd-ug",
@@ -877,7 +1195,13 @@
       "languages": [
         "eng",
         "lug"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "farajatelevision-ug-sd-ug",
@@ -891,7 +1215,13 @@
       "sourceCountry": "UG",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "forttv-ug-sd-ug",
@@ -911,7 +1241,13 @@
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
         "eng"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "galaxytv-ug-sd-ug",
@@ -925,7 +1261,13 @@
       "sourceCountry": "UG",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "glorioustimestv-ug-sd-ug",
@@ -946,7 +1288,13 @@
       "languages": [
         "eng",
         "lug"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "guguddetv-ug-sd-ug",
@@ -959,7 +1307,13 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "krctv-ug-sd-ug",
@@ -980,7 +1334,13 @@
       "languages": [
         "eng",
         "lug"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "kstvuganda-ug-sd-ug",
@@ -993,7 +1353,13 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "kstvuganda-ug-sd-ug",
@@ -1006,7 +1372,13 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "ktv-ug-sd-ug",
@@ -1027,7 +1399,13 @@
       "languages": [
         "eng",
         "lug"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "rwenzoritv-ug-sd-ug",
@@ -1040,7 +1418,13 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "salttv-ug-sd-ug",
@@ -1053,7 +1437,13 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "sparktv-ug-sd-ug",
@@ -1073,7 +1463,13 @@
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
         "lug"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "tayariwesttv-ug-sd-ug",
@@ -1094,7 +1490,13 @@
       "languages": [
         "cgg",
         "lug"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "toorotv-ug-sd-ug",
@@ -1116,7 +1518,13 @@
         "eng",
         "lug",
         "ttj"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "tvwest-ug-sd-ug",
@@ -1139,7 +1547,13 @@
         "nyn",
         "nyo",
         "ttj"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "wanluotv-ug-sd-ug",
@@ -1164,7 +1578,13 @@
         "kdi",
         "laj",
         "luo"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "kbstv-ug-sd-ug",
@@ -1177,7 +1597,13 @@
       "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
       "sourceCountry": "UG",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "doxatv-ug-sd-ug",
@@ -1198,7 +1624,13 @@
       "languages": [
         "eng",
         "lug"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "btntv-rw-sd-rw",
@@ -1218,7 +1650,13 @@
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
         "kin"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "isangotv-rw-sd-rw",
@@ -1252,7 +1690,13 @@
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
         "kin"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "kc2-rw-sd-rw",
@@ -1289,7 +1733,13 @@
         "eng",
         "fra",
         "kin"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "rwandatv-rw-sd-rw",
@@ -1326,7 +1776,13 @@
         "eng",
         "fra",
         "kin"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "tv1-rw-sd-rw",
@@ -1339,7 +1795,13 @@
       "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
       "sourceCountry": "RW",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "tv10-rw-sd-rw",
@@ -1360,7 +1822,13 @@
       "languages": [
         "eng",
         "kin"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "rtnbdivertissement-bi-sd-bi",
@@ -1373,7 +1841,13 @@
       "source": "iptv-org/iptv streams/bi.m3u; discoverable through Famelack",
       "sourceCountry": "BI",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "rtnbtv-bi-sd-bi",
@@ -1386,7 +1860,13 @@
       "source": "iptv-org/iptv streams/bi.m3u; discoverable through Famelack",
       "sourceCountry": "BI",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "bujatv-bi-sd-bi",
@@ -1406,7 +1886,13 @@
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
         "run"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "antennea-cd-sd-cd",
@@ -1433,7 +1919,13 @@
       "sourceCountry": "CD",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "bossbrotherstv-cd-sd-cd",
@@ -1460,7 +1952,13 @@
       "sourceCountry": "CD",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "congo-planet-t-l-vision-pop-cd",
@@ -1474,7 +1972,13 @@
       "sourceCountry": "CD",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "digitalcongotv-cd-sd-cd",
@@ -1500,7 +2004,13 @@
       "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
       "sourceCountry": "CD",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "evitv-cd-sd-cd",
@@ -1520,7 +2030,13 @@
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
         "fra"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "kin24-cd-sd-cd",
@@ -1546,7 +2062,13 @@
       "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
       "sourceCountry": "CD",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "lemondeen24h-cd-sd-cd",
@@ -1559,7 +2081,13 @@
       "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
       "sourceCountry": "CD",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "lollywoodhdtv-cd-sd-cd",
@@ -1572,7 +2100,13 @@
       "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
       "sourceCountry": "CD",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "mikubatv-cd-sd-cd",
@@ -1600,7 +2134,13 @@
       "sourceCountry": "CD",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "pstvhd-cd-sd-cd",
@@ -1627,7 +2167,13 @@
       "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
       "sourceCountry": "CD",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "rtnc-cd-sd-cd",
@@ -1640,7 +2186,13 @@
       "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
       "sourceCountry": "CD",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "rtnc3-cd-sd-cd",
@@ -1692,7 +2244,13 @@
       "source": "iptv-org/iptv streams/et.m3u; discoverable through Famelack",
       "sourceCountry": "ET",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "ebscinema-us-sd-et",
@@ -1705,7 +2263,13 @@
       "source": "iptv-org/iptv streams/et.m3u; discoverable through Famelack",
       "sourceCountry": "ET",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "ebs-us-hd-et",
@@ -1726,7 +2290,13 @@
       "languages": [
         "amh",
         "eng"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "ebsmusika-us-sd-et",
@@ -1739,7 +2309,13 @@
       "source": "iptv-org/iptv streams/et.m3u; discoverable through Famelack",
       "sourceCountry": "ET",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "merejatv-et-sd-et",
@@ -1752,7 +2328,13 @@
       "source": "iptv-org/iptv streams/et.m3u; discoverable through Famelack",
       "sourceCountry": "ET",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "merejatv-et-sd-et",
@@ -1766,7 +2348,13 @@
       "sourceCountry": "ET",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "nesihatv-et-sd-et",
@@ -1779,7 +2367,13 @@
       "source": "iptv-org/iptv streams/et.m3u; discoverable through Famelack",
       "sourceCountry": "ET",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "arlaaditv-so-sd-so",
@@ -1792,7 +2386,13 @@
       "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
       "sourceCountry": "SO",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "dacwatv-ke-sd-so",
@@ -1806,7 +2406,13 @@
       "sourceCountry": "SO",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "hirshabelletv-so-sd-so",
@@ -1845,7 +2451,13 @@
       "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
       "sourceCountry": "SO",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "saabtv-so-sd-so",
@@ -1865,7 +2477,13 @@
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
         "som"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "sbctv-so-sd-so",
@@ -1892,7 +2510,13 @@
       "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
       "sourceCountry": "SO",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "somalinationaltv-so-sd-so",
@@ -1905,7 +2529,13 @@
       "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
       "sourceCountry": "SO",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "not-verified",
+        "checker": "GitHub Actions HLS probe",
+        "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      }
     },
     {
       "id": "jubbalandtv-so-sd-so",
@@ -1925,7 +2555,13 @@
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
         "som"
-      ]
+      ],
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "family-tv-ke-famelack",
@@ -1943,7 +2579,13 @@
       "famelackId": "MdBlLcplSVQXjK",
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested-in-hi5tz"
+      "playbackStatus": "untested-in-hi5tz",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "family-tv-ke-famelack",
@@ -1961,7 +2603,13 @@
       "famelackId": "MdBlLcplSVQXjK",
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested-in-hi5tz"
+      "playbackStatus": "untested-in-hi5tz",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "k24-ke-famelack",
@@ -1979,7 +2627,13 @@
       "famelackId": "0obNTrGtjRCK4a",
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested-in-hi5tz"
+      "playbackStatus": "untested-in-hi5tz",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "secret-of-future-tv-ke-famelack",
@@ -1998,7 +2652,13 @@
       "famelackId": "LTAROcweceFtKZ",
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested-in-hi5tz"
+      "playbackStatus": "untested-in-hi5tz",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     },
     {
       "id": "vox-kongo-tv-cd-famelack",
@@ -2016,7 +2676,13 @@
       "famelackId": "dD79NkqD1a1tDQ",
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested-in-hi5tz"
+      "playbackStatus": "untested-in-hi5tz",
+      "technicalCheck": {
+        "checkedAt": "2026-12-24T04:53:53Z",
+        "status": "manifest-reachable",
+        "checker": "GitHub Actions HLS probe",
+        "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      }
     }
   ],
   "discoverySources": [
@@ -2068,5 +2734,14 @@
     "ET",
     "SO",
     "DJ"
-  ]
+  ],
+  "latestTechnicalCheck": {
+    "runId": 51512852618,
+    "workflowUrl": "https://github.com/jacksonjulius51-sudo/hi5tz-radio/actions/runs/51512852618",
+    "testedHttpsUrls": 111,
+    "manifestReachable": 48,
+    "notVerified": 63,
+    "checkedAt": "2026-12-24T04:53:53Z",
+    "limitation": "Probe confirms manifest reachability only; it does not test video playback in HI5TZ Android/WebView from Tanzania, or rights to redistribute."
+  }
 }

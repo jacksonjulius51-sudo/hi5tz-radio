@@ -4812,5 +4812,22 @@
     "notVerified": 63,
     "checkedAt": "2026-12-24T04:53:53Z",
     "limitation": "Probe confirms manifest reachability only; it does not test video playback in HI5TZ Android/WebView from Tanzania, or rights to redistribute."
+  },
+  "lastRequestedReview": {
+    "date": "2026-12-24",
+    "scope": [
+      "KE",
+      "TZ",
+      "UG",
+      "ZA",
+      "NG",
+      "BW",
+      "MW",
+      "MBC Action",
+      "MBC2",
+      "Warner Bros.",
+      "Sony"
+    ],
+    "status": "candidate screening requested; no automatic publication"
   }
 }

@@ -303,3 +303,32 @@ body{background:radial-gradient(ellipse at 78% 3%,#123b67 0,transparent 34%),rad
 #active-channel-logo{width:54px;height:54px;object-fit:contain;padding:6px;border-radius:12px;background:linear-gradient(145deg,#fff,#dce8f4);border:1px solid #38bdf8;box-shadow:0 0 24px #168bdf35}
 #active-channel-logo[hidden]{display:none}
 @media(max-width:480px){#active-channel-logo{width:40px;height:40px;padding:4px}}
+
+/* Apple TV-inspired discovery shelves and Plex-inspired channel library */
+.discovery{max-width:1500px;margin:0 auto;padding:54px clamp(20px,8vw,120px) 20px}
+.discovery-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:30px}
+.discovery-heading h2{font:800 clamp(28px,4vw,42px)/1.1 Manrope;margin:10px 0 8px;letter-spacing:-1.4px}
+.discovery-heading p{margin:0;color:#a8b8ca;font-size:13px;line-height:1.6}
+.browse-all-link{flex:none;color:var(--gold);text-decoration:none;font-size:10px;font-weight:900;letter-spacing:1.3px;border:1px solid #d9b66b66;border-radius:5px;padding:12px 15px}
+.browse-all-link span{margin-left:10px}
+.channel-shelf{margin:0 0 38px}
+.shelf-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:15px}
+.shelf-kicker{font-size:9px;letter-spacing:2px;color:var(--gold);font-weight:900}
+.shelf-heading h3{font:750 clamp(19px,2.5vw,25px)/1.2 Manrope;margin:6px 0 0}
+.shelf-see-all{background:none;border:0;color:var(--gold);font-size:9px;font-weight:900;letter-spacing:1.2px;cursor:pointer;padding:8px}
+.shelf-track{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(145px,17vw,220px);gap:13px;overflow-x:auto;overscroll-behavior-x:contain;padding:3px 2px 15px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#b88d47 #10253b}
+.shelf-card{min-width:0;min-height:168px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:10px;padding:17px;border:1px solid #284562;border-radius:9px;background:linear-gradient(145deg,#123251,#091b30);color:#f6f8fb;text-align:left;cursor:pointer;scroll-snap-align:start;transition:transform .2s,border-color .2s,box-shadow .2s}
+.shelf-card:hover,.shelf-card:focus-visible{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 14px 35px #0007;outline:none}
+.shelf-card .shelf-logo{width:100%;height:85px;object-fit:contain;padding:10px;background:#f7f8fa;border-radius:6px}
+.shelf-card .channel-logo-fallback{width:100%;height:85px;display:grid;place-items:center;background:linear-gradient(135deg,#173d60,#0b2038);border:1px solid #d9b66b66;border-radius:6px;color:var(--gold);font:900 30px Manrope}
+.shelf-card-title{font:700 13px Manrope;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%}
+.shelf-card small{color:#9eafc2;font-size:9px;letter-spacing:1px;text-transform:uppercase}
+.featured-shelf .shelf-card{min-height:205px;background:linear-gradient(150deg,#173b5c,#0b1c30);border-color:#9d7a4266}
+.featured-shelf .shelf-card .shelf-logo,.featured-shelf .shelf-card .channel-logo-fallback{height:112px}
+.collection-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.collection-tile{min-height:112px;padding:17px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;border:1px solid #31506d;border-radius:8px;background:linear-gradient(135deg,#153957,#0a1c30);color:#fff;cursor:pointer}
+.collection-tile span{font:700 16px Manrope}
+.collection-tile b{font-size:9px;letter-spacing:1.4px;color:var(--gold)}
+.collection-tile i{font-size:9px;font-style:normal;letter-spacing:1px;color:#9fb3c8}
+.collection-tile:hover,.collection-tile:focus-visible{border-color:var(--gold);outline:2px solid #e7bd6955;outline-offset:2px}
+@media(max-width:700px){.discovery{padding:35px 14px 8px}.discovery-heading{align-items:flex-start;flex-direction:column;margin-bottom:22px}.shelf-track{grid-auto-columns:154px;gap:10px}.shelf-card{min-height:156px;padding:13px}.featured-shelf .shelf-card{min-height:180px}.collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-tile{min-height:100px;padding:13px}.collection-tile span{font-size:14px}}

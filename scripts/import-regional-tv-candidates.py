@@ -15,7 +15,7 @@ HEADERS={"User-Agent":"HI5TZ-TV-regional-source-discovery/1.0","Accept":"*/*"}
 CATEGORY={"sports":"sports","sport":"sports","movies":"movies","movie":"movies","music":"music","news":"news","kids":"kids","children":"kids","documentary":"documentary","entertainment":"entertainment"}
 
 def attrs(line):
- return {k.lower():v for k,v in re.findall(r'([\\w-]+)="([^"]*)"',line)}
+ return {k.lower():v for k,v in re.findall(r'([\w-]+)="([^"]*)"',line)}
 def parse(body):
  info=None
  for raw in body.splitlines():
@@ -62,6 +62,6 @@ def main():
  doc["updatedAt"]=time.strftime("%Y-%m-%d",time.gmtime())
  doc["purpose"]="Third-party channel intake inventory. Imported entries are candidates only, never approved for public playback automatically."
  doc["publicationRule"]="Do not copy a candidate into tv-catalog.json until HI5TZ Android in-app playback is tested from Tanzania at the claimed resolution and channel distribution status is reviewed."
- path.write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+ path.write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
  print(json.dumps({"newCandidates":added,"totalCandidates":len(candidates),"sourceCounts":counts},indent=2))
 if __name__=="__main__": main()

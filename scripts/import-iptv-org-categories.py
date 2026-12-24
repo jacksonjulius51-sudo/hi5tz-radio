@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Import public IPTV-org category feeds; publish only HTTPS HLS feeds whose playlist and a media object respond."""
-import concurrent.futures, json, re, time
+import concurrent.futures, hashlib, json, re, time
 from urllib.request import Request, urlopen
 from urllib.parse import urljoin
 from urllib.error import HTTPError
@@ -80,7 +80,7 @@ def main():
             if not 200<=status<300: continue
             for name,tvg,url in parse_playlist(body):
                 if url in existing: continue
-                jobs.append({"id":slug(name)+"-"+cat,"name":name,"category":cat,"streamUrl":url,
+                jobs.append({"id":slug(name)+"-"+cat+"-"+hashlib.sha256(url.encode()).hexdigest()[:8],"name":name,"category":cat,"streamUrl":url,
                     "territories":TERRITORIES,"source":"iptv-org/iptv public "+cat+" category playlist",
                     "listingType":"public-directory","technicalStatus":"pending",
                     "languages":[],"note":"Public third-party directory feed; availability may vary by country and device."})
@@ -96,6 +96,17 @@ def main():
         x["note"]="HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
         buckets[x["category"]]["channels"].append(x)
         existing.add(x["streamUrl"]); added+=1
+    # Ensure every card has a unique key even when providers reuse channel names.
+    seen_ids=set()
+    for category_id, group in buckets.items():
+        for channel in group.get("channels", []):
+            channel_id=str(channel.get("id") or slug(channel.get("name", "channel"))+"-"+category_id)
+            if channel_id in seen_ids:
+                channel_id=slug(channel.get("name", "channel"))+"-"+category_id+"-"+hashlib.sha256(str(channel.get("streamUrl", channel_id)).encode()).hexdigest()[:8]
+            while channel_id in seen_ids:
+                channel_id += "x"
+            channel["id"]=channel_id
+            seen_ids.add(channel_id)
     doc["categories"]=[buckets[k] for k in ["sports","movies","entertainment","news","kids","documentary","music","animation","auto","business","classic","comedy","cooking","culture","education","family","general","legislative","lifestyle","outdoor","public","relax","religious","science","series","shop","travel","weather","undefined","african"] if k in buckets]
     doc["updatedAt"]=time.strftime("%Y-%m-%d",time.gmtime())
     doc["policy"]["listingMode"]="public-third-party-directory"

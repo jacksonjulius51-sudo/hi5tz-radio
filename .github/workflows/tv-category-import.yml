@@ -65,7 +65,7 @@ jobs:
                       known[key] = channel
                   elif channel.get("id") and existing.get("id") != channel["id"]:
                       existing["id"] = channel["id"]
-          order = ["sports","movies","entertainment","news","kids","documentary","music",
+          order = ["sports","movies","music","african","entertainment","news","kids","documentary",
                    "animation","auto","business","classic","comedy","cooking","culture",
                    "education","family","general","legislative","lifestyle","outdoor","public",
                    "relax","religious","science","series","shop","travel","weather","undefined","african"]

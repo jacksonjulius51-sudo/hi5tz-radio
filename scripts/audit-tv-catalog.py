@@ -73,7 +73,7 @@ def probe(url):
                     out.update(status="failed", reason="Variant is not an HLS playlist")
                     return out
                 continue
-            m = re.search(r'#EXT-X-MAP:[^\\n]*URI="([^"]+)"', current)
+            m = re.search(r'#EXT-X-MAP:[^\n]*URI="([^"]+)"', current)
             if m:
                 media_uri = m.group(1)
             if not media_uri:
@@ -98,6 +98,16 @@ def probe(url):
         try:
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=FFMPEG_TIMEOUT)
             if p.returncode == 0:
+                meta = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
+                    "-show_entries", "stream=width,height", "-of", "json", url],
+                    capture_output=True, text=True, timeout=FFMPEG_TIMEOUT)
+                if meta.returncode == 0:
+                    try:
+                        streams = json.loads(meta.stdout).get("streams", [])
+                        if streams:
+                            out["sampleResolution"] = [streams[0].get("width"), streams[0].get("height")]
+                    except Exception:
+                        pass
                 out.update(decode="passed", status="working-sample",
                            reason="Playlist and media reachable; FFmpeg decoded a short sample")
             else:

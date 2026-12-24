@@ -4,7 +4,7 @@ Last updated: 24 December 2026
 
 ## Release status
 
-**NOT READY for public release.** The public page at `/tv/` correctly says “Coming soon” and does not offer an APK. Railway verified this page on deployment `8d5cf359-d751-4845-91a7-6921e1389a1b`.
+**NOT READY for public release.** The empty-channel issue was traced to malformed literal `\\n` sequences in `public/tv-app/tv.js`, which prevented the player script from executing. The line breaks were repaired, the script passed `node --check`, asset URLs were cache-busted, and the service-worker cache was bumped. The standard-browser user-agent gate on `/tv-app/` and `/tv-catalog.json` was removed so Android TV browsers and QA browsers are not hidden behind a false 404. Railway browser verification now confirms channel cards render on `/tv-app/`; a separate verifier confirms 3,022 screened feeds and the corrected asset URLs. The public page at `/tv/` correctly says “Coming soon” and does not offer an APK. Railway verified this page on deployment `8d5cf359-d751-4845-91a7-6921e1389a1b`.
 
 The Android APK is built and signed, but a real installation and video-playback test on an Android device has not yet been completed. Do not describe the app as launched or ready until that gate passes.
 
@@ -15,7 +15,7 @@ The Android APK is built and signed, but a real installation and video-playback 
 - Signed release APK artifact: `HI5TZ-TV-Signed-Release`, APK size 11,793 bytes inside the artifact ZIP.
 - APK contains the HI5TZ TV `MainActivity` WebView launcher and the expected `/tv-app/` URL.
 - JAR signature verification passed; signer is the HI5TZ TV self-signed 2048-bit RSA certificate. This is a self-signed developer certificate, not a Play Store identity.
-- Android emulator install/startup/catalogue smoke test is running as GitHub Actions run `51580961624`; its final result has not yet been confirmed.
+- Android emulator smoke testing has been upgraded from a Pixel phone profile to a real Android TV system image (`android-tv`, `tv_1080p`). Latest workflow run: `51585367219`; pending at this checkpoint. The earlier phone-emulator test was cancelled when the TV-specific test was added.
 - Package/signature checks do not prove real-device installation, video decode, background playback, or regional availability.
 
 ## Channel screening
@@ -27,6 +27,13 @@ The Android APK is built and signed, but a real installation and video-playback 
 - CORS result: **3,022 passed**. The remaining 175 were not admitted: 90 HTTP failures, 57 missing/incompatible CORS headers, 24 network failures/timeouts, 3 probe errors, and 1 non-HLS response.
 - The published catalogue now contains **3,022 unique HD sample-qualified and WebView-CORS-screened feeds across 30 categories**.
 - The app player filters for `webviewCorsStatus: "pass"` and hides a URL on that device after a final playback failure.
+
+## TV-first interface and Android TV launcher
+
+- Added a large-screen / ten-foot layout with larger channel cards, readable controls, stronger D-pad focus outlines, and a five- or six-column grid on wide TVs.
+- Added Android TV Leanback launcher category, app icon, and TV banner resources.
+- TV fullscreen mode is restricted to actual Android TV devices; phones retain normal system bars.
+- The TV app remains a WebView shell around the responsive player. Physical Android TV device testing is still required.
 
 ## What these checks do not prove
 
@@ -48,5 +55,6 @@ The catalogue is a screened candidate set, not a list of 3,022 confirmed playabl
 - WebView CORS audit: GitHub Actions run `51579333516`, artifact `17766190227`.
 - Filtered catalogue publisher: GitHub Actions run `51580226294`, successful commit `0f056e5dd8da89f94319bd140c1a01795c47250c`.
 - Railway deployment of the filtered catalogue and player filter: `8d5cf359-d751-4845-91a7-6921e1389a1b`, SUCCESS.
+- Latest TV player/server deployment: `f5f56f50-eb2d-4f06-9590-8bd3ffcdf4c0`, SUCCESS. Browser verifier confirmed `Live channels`, a visible `#channel-grid .channel-card`, and the playback-not-verified label. Script verifier confirmed the cache-busted JS/CSS, TV-first styles, service-worker cache v6, and at least 3,000 screened feeds.
 - Latest Railway deployment of the app and clarified playback disclaimer: `00d5db13-0aec-4422-b5fe-34350d355406`, SUCCESS.
 - Railway checks verified that the public page stays “Coming soon” and the app route serves the CORS-screened HD feed catalogue while filtering unscreened entries.

@@ -1,0 +1,37 @@
+name: HI5TZ TV public category channel import
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/import-iptv-org-categories.py"
+      - ".github/workflows/tv-category-import.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "41 3 * * *"
+permissions:
+  contents: write
+concurrency:
+  group: hi5tz-tv-category-import
+  cancel-in-progress: false
+jobs:
+  import-and-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Import public sports, news, movies and other category feeds
+        run: python scripts/import-iptv-org-categories.py
+      - name: Commit verified additions
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/tv-catalog.json
+          if git diff --cached --quiet; then
+            echo "No new verified streams to publish"
+          else
+            git commit -m "Add reachable public IPTV category channels"
+            git push
+          fi

@@ -62,6 +62,12 @@ def probe(channel):
                 out["reason"] = "Missing or incompatible Access-Control-Allow-Origin"
                 return out
             text = body.decode("utf-8", "replace")
+            # A successful non-playlist response after a playlist is the media object.
+            # Do not parse binary TS/fMP4 bytes as a relative URL.
+            if stage > 0 and "#EXTM3U" not in text[:4096]:
+                out["status"] = "cors-ok"
+                out["reason"] = "Playlist and first media object passed CORS"
+                return out
             if stage == 0 and "#EXTM3U" not in text[:4096]:
                 out["status"] = "not-hls"
                 out["reason"] = "Root response is not an HLS playlist"

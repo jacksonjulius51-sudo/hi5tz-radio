@@ -7,13 +7,16 @@
 <title>HI5TZ TV — Official Television</title>
 </head>
 <body>
+<div class="sticky-stage">
 <header class="topbar"><a class="brand" href="/tv-app/"><img src="/histz-logo.jpg" alt="Official HI5TZ TV logo"><span>HI5TZ <b>TV</b><small>LIVE · ENTERTAINMENT</small></span></a><div class="top-actions"><span class="region">WORLDWIDE CHANNELS</span><button id="install" hidden>Install app</button></div></header>
+<section class="player-section" id="player"><div class="section-head"><div><span class="eyebrow"><i></i> NOW ON HI5TZ</span><h2 id="player-title">Choose a channel</h2></div><span class="player-status" id="player-status">PLAYER STANDBY</span></div><div class="player"><div class="screen"><div class="screen-placeholder" id="placeholder"><div class="screen-logo">HI5TZ <b>TV</b></div><p id="player-note">Select a channel below to start watching.</p></div><video id="video" controls playsinline hidden></video></div></div></section>
+</div>
 <main>
-<section class="hero"><div class="hero-copy"><span class="eyebrow"><i></i> YOUR ENTERTAINMENT DESTINATION</span><h1>Watch what<br><em>moves you.</em></h1><p>Live television, sports, movies and entertainment in one place.</p><div class="hero-actions"><a href="#channels" class="watch">EXPLORE CHANNELS <span>→</span></a><span class="rights">Public streams · provider availability varies</span></div></div><div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="tv-tile"><div class="tile-logo">HI5TZ<span>TV</span></div><div class="tile-play">▶</div><small>LIVE TELEVISION</small></div><div class="float-tag">WORLDWIDE <b>×</b> LIVE TV</div></div></section>
-<section class="player-section" id="player"><div class="section-head"><div><span class="eyebrow">NOW ON HI5TZ</span><h2 id="player-title">Choose a channel</h2></div><span class="player-status" id="player-status">PLAYER STANDBY</span></div><div class="player"><div class="screen"><div class="screen-placeholder" id="placeholder"><div class="screen-logo">HI5TZ <b>TV</b></div><p id="player-note">Select an available channel below to start watching.</p></div><video id="video" controls playsinline hidden></video></div></div></section>
-<section class="channels" id="channels"><div class="section-head"><div><span class="eyebrow">DISCOVER</span><h2>Live channels</h2></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search channels"></label></div><div class="filters" id="filters"></div><div class="channel-grid" id="channel-grid"><div class="empty"><div class="empty-icon">▣</div><h3>Channels are being connected</h3><p>HI5TZ TV is loading publicly listed channels. Feeds are checked for basic playlist and media reachability; actual playback can vary by provider, device and country.</p><span>CHANNELS BEING VERIFIED</span></div></div></section>
+<section class="channels" id="channels">
+<div class="channels-heading"><div class="section-head"><div><span class="eyebrow">DISCOVER</span><h2>Live channels</h2></div></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search channels…" autocomplete="off" aria-label="Search channels"></label></div>
+<div class="filters" id="filters"></div><div class="channel-grid" id="channel-grid"><div class="empty"><div class="empty-icon">▣</div><h3>Loading channels</h3><p>HI5TZ TV is loading its available channel catalogue.</p><span>HI5TZ TV</span></div></div>
+</section>
 </main>
-
 <footer><div class="footer-brand">HI5TZ <b>TV</b></div><p>Independent television streaming platform.</p><small>Public third-party feeds are listed after basic stream checks. Provider terms, rights, geo-availability and playback may vary.</small></footer>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script><script src="/tv-app/tv.js"></script>
 </body></html>

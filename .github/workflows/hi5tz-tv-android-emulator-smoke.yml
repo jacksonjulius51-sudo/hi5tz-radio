@@ -51,6 +51,7 @@ jobs:
           disable-animations: true
           script: |
             set -euo pipefail
+            mkdir -p /tmp/hi5tz-smoke
             adb wait-for-device
             for attempt in $(seq 1 60); do
               BOOT_COMPLETED="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\\r")"
@@ -61,11 +62,29 @@ jobs:
             adb shell settings put global window_animation_scale 0
             adb shell settings put global transition_animation_scale 0
             adb shell settings put global animator_duration_scale 0
+            adb logcat -c
             adb install -r hi5tz-tv-android/app/build/outputs/apk/debug/app-debug.apk
-            adb shell am start -n com.hi5tz.tv/.MainActivity
-            sleep 210
-            adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I > /tmp/hi5tz-tv-smoke.log
-            cat /tmp/hi5tz-tv-smoke.log
-            grep -Eq 'CARDS=[1-9][0-9]*' /tmp/hi5tz-tv-smoke.log
-            grep -Eq 'NEWS_PLAYBACK_HD_OK_[1-5]=' /tmp/hi5tz-tv-smoke.log
-            grep -Eq 'NEWS_PLAYBACK_HD_SUCCESSES=[1-5]/5' /tmp/hi5tz-tv-smoke.log
+            adb shell am force-stop com.hi5tz.tv
+            adb shell am start -W -n com.hi5tz.tv/.MainActivity
+            for second in $(seq 1 240); do
+              adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I > /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
+              if grep -Eq 'NEWS_PLAYBACK_HD_SUCCESSES=[1-5]/5' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log; then break; fi
+              if grep -Eq 'NEWS_PLAYBACK_HD_SUCCESSES=0/5' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log; then break; fi
+              sleep 1
+            done
+            adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I > /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
+            adb shell dumpsys activity activities > /tmp/hi5tz-smoke/activities.txt
+            adb shell dumpsys webviewupdate > /tmp/hi5tz-smoke/webview.txt || true
+            cat /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
+            grep -Eq 'PAGE_FINISHED:https://' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
+            grep -Eq 'CARDS=[1-9][0-9]*' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
+            grep -Eq 'NEWS_PLAYBACK_HD_OK_[1-5]=' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
+            grep -Eq 'NEWS_PLAYBACK_HD_SUCCESSES=[1-5]/5' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
+
+      - name: Upload emulator diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: HI5TZ-TV-Emulator-Diagnostics
+          path: /tmp/hi5tz-smoke/
+          if-no-files-found: ignore

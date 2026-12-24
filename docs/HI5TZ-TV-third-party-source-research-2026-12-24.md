@@ -67,3 +67,12 @@ Until all checks pass, keep the candidates out of the public channel catalogue. 
 - Code commit: 824c3d388c293b2109daed2614fc8955eb5cd660 (public/tv-app/tv.js).
 - This does not convert SD broadcasts into HD. The broadcaster must supply a 720p/1080p rendition, and real resolution is shown only after the device begins decoding video. Connection speed, provider rendition availability, codec support, and territory restrictions still apply.
 - No candidate channel was promoted into the live catalogue by this UI change. New third-party feeds remain subject to broadcaster authorization and real playback tests from Tanzania.
+
+
+## 2026-12-24 — HD-only approval gate and modern category navigation
+
+The HI5TZ TV web player now hides every channel unless the catalogue record explicitly confirms all of the following: `rightsVerified: true`, `playbackVerified: true`, `hdVerified: true`, `verifiedTerritories` includes `TZ`, and `verifiedResolution` is at least 720. A reachable HLS manifest, a channel name containing “HD”, or a third-party directory listing is not sufficient evidence. The current imported catalogue does not contain these approval fields, so it will intentionally show an HD-approval-pending state rather than present unverified feeds as playable.
+
+Category navigation has been refreshed with rounded, horizontally scrollable gold-accented chips and more polished channel cards. Categories appear when they contain approved HD channels, ordered with African & Swahili, Sports, Movies, Music, Entertainment and News first. The listener-facing footer now explains the Tanzania HD and rights verification rule. Existing adaptive HLS playback continues to display the actual decoded resolution; no SD feed is upscaled or represented as HD.
+
+**Important current limitation:** no catalogue feed has yet been confirmed as both rights-authorized and actually decoded at 720p or higher in the HI5TZ TV Android app from Tanzania. Do not claim any channel is verified HD until that testing is completed. The strict gate is a quality safeguard, not evidence that the target of 300+ verified HD channels has already been met.

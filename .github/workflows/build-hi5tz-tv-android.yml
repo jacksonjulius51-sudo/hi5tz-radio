@@ -50,8 +50,9 @@ jobs:
           printf '%s' "$TV_RELEASE_KEYSTORE_BASE64" | python3 -c 'import base64,re,sys; s=sys.stdin.read(); s=re.sub(r"[^A-Za-z0-9_+/=-]", "", s); s=s.replace("_","/").replace("-","+"); s=s.split("=")[0]; s += "=" * ((-len(s)) % 4); sys.stdout.buffer.write(base64.b64decode(s))' > "$KEYSTORE"
           chmod 600 "$KEYSTORE"
           test -s "$KEYSTORE"
-          keytool -list -keystore "$KEYSTORE" -storepass "$TV_RELEASE_STORE_PASSWORD" -alias "$TV_RELEASE_KEY_ALIAS" >/dev/null
-          echo "Release keystore decoded and validated."
+          echo "Checking decoded keystore format and alias..."
+          keytool -list -storetype PKCS12 -keystore "$KEYSTORE" -storepass "$TV_RELEASE_STORE_PASSWORD" -alias "$TV_RELEASE_KEY_ALIAS" >/dev/null
+          echo "Release keystore decoded and validated as PKCS12."
 
       - name: Build signed HI5TZ TV release APK
         if: ${{ env.TV_RELEASE_KEYSTORE_BASE64 != '' && env.TV_RELEASE_STORE_PASSWORD != '' && env.TV_RELEASE_KEY_ALIAS != '' && env.TV_RELEASE_KEY_PASSWORD != '' }}

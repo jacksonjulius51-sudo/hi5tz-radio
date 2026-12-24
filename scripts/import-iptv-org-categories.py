@@ -6,7 +6,7 @@ from urllib.parse import urljoin
 from urllib.error import HTTPError
 
 BASE="https://iptv-org.github.io/iptv/categories/{}.m3u"
-CATEGORIES=["sports","news","movies","documentary","music","kids","entertainment"]
+CATEGORIES=["sports","news","movies","documentary","music","kids","entertainment","animation","auto","business","classic","comedy","cooking","culture","education","family","general","legislative","lifestyle","outdoor","public","relax","religious","science","series","shop","travel","weather","undefined"]
 TERRITORIES=["*"]
 TIMEOUT=8
 HEADERS={"User-Agent":"HI5TZ-TV-public-directory-import/1.0","Accept":"*/*"}
@@ -96,7 +96,7 @@ def main():
         x["note"]="HTTPS HLS playlist and a referenced media object responded to automated checks. In-app decoding and regional playback are not yet confirmed."
         buckets[x["category"]]["channels"].append(x)
         existing.add(x["streamUrl"]); added+=1
-    doc["categories"]=[buckets[k] for k in ["sports","movies","entertainment","news","kids","documentary","music","african"] if k in buckets]
+    doc["categories"]=[buckets[k] for k in ["sports","movies","entertainment","news","kids","documentary","music","animation","auto","business","classic","comedy","cooking","culture","education","family","general","legislative","lifestyle","outdoor","public","relax","religious","science","series","shop","travel","weather","undefined","african"] if k in buckets]
     doc["updatedAt"]=time.strftime("%Y-%m-%d",time.gmtime())
     doc["policy"]["listingMode"]="public-third-party-directory"
     doc["policy"]["publishRule"]="Public HTTPS HLS feeds are listed after an automated playlist and media-object reachability check. Playback may vary by territory, device, or feed availability; this is not in-player decoding verification."

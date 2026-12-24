@@ -59,3 +59,11 @@ For each candidate, verify:
 5. Playback is retested after deployment; only then can the channel be marked playable.
 
 Until all checks pass, keep the candidates out of the public channel catalogue. Do not substitute unofficial mirror feeds for the requested premium channels or bypass subscription access.
+
+
+## HD playback implementation update (2026-12-24)
+- HI5TZ TV player now requests adaptive HLS quality rather than capping quality to the player element size. HLS.js is configured to begin in automatic quality mode and permit the source's available higher renditions; its adaptive bitrate logic can step down when bandwidth is insufficient.
+- The player status now reports the actual decoded video dimensions and labels 720p as HD, 1080p as Full HD, and 2160p as 4K. Native HLS playback is left to the device's adaptive rendition selection.
+- Code commit: 824c3d388c293b2109daed2614fc8955eb5cd660 (public/tv-app/tv.js).
+- This does not convert SD broadcasts into HD. The broadcaster must supply a 720p/1080p rendition, and real resolution is shown only after the device begins decoding video. Connection speed, provider rendition availability, codec support, and territory restrictions still apply.
+- No candidate channel was promoted into the live catalogue by this UI change. New third-party feeds remain subject to broadcaster authorization and real playback tests from Tanzania.

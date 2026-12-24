@@ -8,7 +8,6 @@ from urllib.error import HTTPError
 BASE="https://iptv-org.github.io/iptv/categories/{}.m3u"
 CATEGORIES=["sports","news","movies","documentary","music","kids","entertainment"]
 TERRITORIES=["*"]
-MAX_PER_CATEGORY=120
 TIMEOUT=8
 HEADERS={"User-Agent":"HI5TZ-TV-public-directory-import/1.0","Accept":"*/*"}
 
@@ -79,11 +78,8 @@ def main():
         try:
             status,body,_=get(BASE.format(cat),2_000_000)
             if not 200<=status<300: continue
-            seen=0
             for name,tvg,url in parse_playlist(body):
-                if seen>=MAX_PER_CATEGORY: break
                 if url in existing: continue
-                seen+=1
                 jobs.append({"id":slug(name)+"-"+cat,"name":name,"category":cat,"streamUrl":url,
                     "territories":TERRITORIES,"source":"iptv-org/iptv public "+cat+" category playlist",
                     "listingType":"public-directory","technicalStatus":"pending",
@@ -91,7 +87,7 @@ def main():
         except Exception as e:
             print("Playlist error",cat,str(e)[:160])
     print("Candidates to probe:",len(jobs))
-    with concurrent.futures.ThreadPoolExecutor(max_workers=24) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=32) as pool:
         passed=[x for x in pool.map(probe,jobs) if x]
     added=0
     for x in passed:

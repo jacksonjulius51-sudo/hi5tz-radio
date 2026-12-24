@@ -68,7 +68,7 @@ jobs:
           order = ["sports","movies","music","african","entertainment","news","kids","documentary",
                    "animation","auto","business","classic","comedy","cooking","culture",
                    "education","family","general","legislative","lifestyle","outdoor","public",
-                   "relax","religious","science","series","shop","travel","weather","undefined","african"]
+                   "relax","religious","science","series","shop","travel","weather","undefined"]
           remote["categories"] = [remote_categories[k] for k in order if k in remote_categories]
           remote["updatedAt"] = imported.get("updatedAt", remote.get("updatedAt"))
           remote["policy"] = imported.get("policy", remote.get("policy", {}))

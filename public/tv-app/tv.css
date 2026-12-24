@@ -243,3 +243,44 @@ body{background:#050b14;color:#f7f5ef;font-family:'DM Sans',sans-serif}
 @media(max-width:850px){.cinema-hero{grid-template-columns:1fr;min-height:0;padding:58px 24px 76px;gap:12px}.cinema-copy{max-width:650px}.cinema-copy h1{font-size:clamp(56px,12vw,86px)}.cinema-backdrop{height:clamp(270px,68vw,430px);min-height:260px;grid-row:2}.cinema-screen-art{width:min(84%,440px);transform:rotateY(-7deg) rotateX(3deg)}.cinema-proof{margin-top:34px}.cinema-scroll{left:24px}.channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sticky-stage .topbar{height:64px}}
 @media(max-width:480px){.cinema-hero{padding:48px 18px 68px}.cinema-copy h1{font-size:clamp(48px,13vw,66px);letter-spacing:-.07em;margin:22px 0 16px}.cinema-copy>p{font-size:13px}.cinema-actions{gap:9px;margin-top:24px}.cinema-primary,.cinema-secondary{min-height:46px;padding:0 13px;font-size:9px;gap:10px}.cinema-backdrop{height:270px;min-height:240px}.cinema-screen-art{padding:18px;border-radius:14px}.art-logo{font-size:48px}.cinema-proof{gap:15px;margin-top:30px}.cinema-proof span{font-size:7px}.player-section{padding:24px 13px 30px}.channels{padding:30px 13px 54px}.channels-heading{grid-template-columns:1fr}.channel-grid{gap:9px}.channel-card{min-height:132px;padding:14px;border-radius:12px}.channel-card>b{font-size:14px}.channel-card>span,.channel-card>small{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.cinema-eyebrow i{animation:none}.cinema-primary,.cinema-secondary,.channel-card{transition:none}}
+
+
+/* HI5TZ TV — futuristic cinema palette: midnight navy, electric blue, gold accents */
+:root{--bg:#040b18;--panel:#0a1a30;--gold:#e8c47d;--muted:#9db2ca;--line:#1b3a5d;--electric:#38bdf8;--electric-strong:#168bdf}
+body{background:radial-gradient(ellipse at 78% 3%,#123b67 0,transparent 34%),radial-gradient(ellipse at 8% 38%,#09294a 0,transparent 30%),#040b18}
+.sticky-stage{background:rgba(3,10,23,.96);border-bottom-color:#38bdf844;box-shadow:0 14px 42px #0008,0 1px 0 #38bdf81a}
+.sticky-stage .topbar{background:transparent}
+.brand b,.footer-brand b,.eyebrow,.cinema-proof b,.cinema-scroll span{color:#e8c47d}
+.cinema-hero{background:radial-gradient(ellipse at 74% 42%,#0e3c68 0,transparent 43%),linear-gradient(115deg,#040b18 0%,#07172b 55%,#061326 100%)}
+.cinema-hero:before{background:linear-gradient(115deg,transparent 15%,#38bdf80b 48%,transparent 75%)}
+.cinema-eyebrow i{background:#38bdf8;box-shadow:0 0 16px #38bdf8;animation:hi5tzPulse 2s ease-in-out infinite}
+.cinema-copy h1 em{background:linear-gradient(100deg,#f0d89e 0%,#38bdf8 58%,#168bdf 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cinema-primary{background:linear-gradient(110deg,#38bdf8,#168bdf 72%,#e8c47d);color:#031225;box-shadow:0 10px 28px #168bdf45}
+.cinema-secondary{border-color:#38bdf866;background:#0a2440;color:#dceeff}
+.cinema-screen-art{border-color:#38bdf899;background:linear-gradient(145deg,#174c78 0%,#0b2a49 42%,#050d1b 100%);box-shadow:0 35px 90px #000b,0 0 75px #168bdf35,inset 0 1px #ffffff30}
+.cinema-screen-art:before{background:linear-gradient(115deg,transparent 20%,#ffffff14 45%,transparent 64%),radial-gradient(ellipse at 80% 15%,#38bdf83b,transparent 48%)}
+.art-logo span{color:#38bdf8;text-shadow:0 0 28px #38bdf866}
+.art-play{border-color:#38bdf8;color:#8bdcff;box-shadow:0 0 38px #168bdf55}
+.art-bottom{color:#e8c47d}
+.player-status{border-color:#38bdf855;background:#09213b;color:#8bdcff}
+.player{border-color:#2871a0;box-shadow:0 26px 70px #0009,0 0 34px #168bdf12}
+.screen{background:radial-gradient(ellipse at 50% 35%,#123e66,#03070d 72%)}
+.channel-card{background:linear-gradient(145deg,#102e4d 0%,#07182c 78%);border-color:#24527a}
+.channel-card:before{background:radial-gradient(ellipse at 100% 0%,#38bdf82c,transparent 60%),linear-gradient(120deg,transparent 40%,#ffffff08 60%,transparent 75%)}
+.channel-card>span{color:#8bdcff}
+.channel-card:hover,.channel-card:focus-visible{border-color:#38bdf8;box-shadow:0 20px 42px #0008,0 0 0 1px #38bdf855,0 0 28px #168bdf26}
+.filter{border-color:#245078;background:linear-gradient(145deg,#0c2743,#07182b)}
+.filter.active{background:linear-gradient(120deg,#38bdf8,#168bdf 72%,#e8c47d);color:#031225;border-color:#8bdcff;box-shadow:0 5px 18px #168bdf45}
+.search{border-color:#245078;background:#081d34}
+.search:focus-within{border-color:#38bdf8;box-shadow:0 0 0 3px #38bdf81c}
+.load-more{border-color:#38bdf8;color:#8bdcff;background:#0b2440}
+.load-more:hover,.load-more:focus-visible{background:#12395e;outline-color:#38bdf8}
+.close-channel{border:1px solid #38bdf877;background:#0b2440;color:#d8f2ff;border-radius:999px;padding:8px 12px;font-size:9px;font-weight:900;letter-spacing:1px;cursor:pointer}
+.close-channel:hover,.close-channel:focus-visible{border-color:#e8c47d;color:#e8c47d;outline:2px solid #38bdf8;outline-offset:2px}
+.channel-overlay{background:radial-gradient(ellipse at 50% 45%,#0d3a62f2,#020813f7 72%);backdrop-filter:blur(12px)}
+.overlay-mark{color:#e8c47d}
+.overlay-mark b{color:#38bdf8}
+.launch-loader i{background:#38bdf8;box-shadow:0 0 14px #38bdf8}
+@keyframes hi5tzPulse{50%{opacity:.45;box-shadow:0 0 4px #38bdf8}}
+@media(max-width:760px){.cinema-hero{background:radial-gradient(ellipse at 50% 48%,#0e3c68 0,transparent 50%),linear-gradient(160deg,#040b18,#07172b)}}
+@media(prefers-reduced-motion:reduce){.cinema-eyebrow i{animation:none}}

@@ -19,6 +19,39 @@
 - Partner enquiries: partnerinquiries@pluto.tv
 - Request an authorized distribution relationship and written permission for in-player integration in both markets. Consumer access or a public endpoint is not redistribution permission.
 
+
+## Additional third-party catalogue and delivery partners (research: 24 December 2026)
+
+These are partner enquiries, not permission to use a consumer app's streams. Ask for an operator/distributor agreement, a channel list cleared for both TZ and US, and approved HLS/DASH endpoints.
+
+### SoFast — strongest large-catalogue lead
+- Platform/operator page: https://www.sofast.tv/for-distributors/index.html
+- TV distribution: https://www.sofast.tv/tv-distribution/
+- FAQ / rights model: https://www.sofast.tv/faq/
+- Publicly advertises 2,300+ TV channels, 700+ FAST channels and 450+ local TV channels; HLS, DASH or SRT delivery and XMLTV EPG.
+- Its FAQ says channel/territory rights are confirmed market by market and it licenses directly from content owners. Request a TZ + US package, pricing/minimums, permitted in-app playback, ad monetization, stream test credentials, and written confirmation that HI5TZ is an authorized platform operator.
+- Do not use consumer-facing URLs or scrape its app.
+
+### MwareTV — Africa + USA content licensing
+- Licensing: https://mwaretv.com/en/products/licensing
+- Publicly describes pre-integrated live TV and FAST partners, with USA and Africa content regions, and licensing/geo-rights handling.
+- Request a small starter package first, with channel-level TZ and US rights, HLS/DASH delivery terms, pricing, EPG, DRM, and test access.
+
+### View TV / Kapang — HLS/SRT partner distribution
+- Partner information: https://viewtvx.com/fast-channel-technology-partners/
+- Publicly invites technology partners to connect customer channels over HLS or SRT and describes US and international distribution.
+- This is primarily a route for channels supplied by a partner or channel owner, not proof of a ready-made free catalogue. Ask whether they can provide a licensed inbound catalogue for HI5TZ and whether onward in-player distribution is permitted.
+
+### Existing FAST Channels TV lead
+- Website: https://www.fastchannels.tv/
+- Publicly lists 80+ FAST linear channels for streaming platforms, subject to licensing and applicable terms. Request a TZ + US channel schedule, direct player integration permission, fees/revenue share and trial feeds.
+
+## Third-party playlist research — discovery only, not production feed
+- Nexonic IPTV: https://nexonic-technologies.github.io/nexonic-iptv/
+- Its own tier policy distinguishes broadcaster-published official streams from community playlist streams. Community streams have no rights-holder authorization claim, even if technically checked. Its merged playlists can contain both tiers.
+- Use its official tier only as a discovery index for contacting broadcasters; do not import its community tier into HI5TZ or treat "verified" as a distribution licence.
+- Reference policy: https://github.com/nexonic-technologies/nexonic-iptv/blob/main/docs/TIERS.md
+
 ## Per-channel approval checklist
 1. Signed agreement, licence schedule or written authorization from the rights holder or authorized distributor.
 2. Explicit rights for HI5TZ's service model in both Tanzania and the USA, including advertising/monetization rights if applicable.

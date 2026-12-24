@@ -1680,6 +1680,20 @@
       "url": "https://famelack.com/",
       "role": "discovery",
       "notes": "Directory based primarily on IPTV-org community listings and other public sources; does not host or restream underlying content."
+    },
+    {
+      "id": "tvatlas",
+      "name": "TVAtlas",
+      "url": "https://tvatlas.app/",
+      "role": "discovery",
+      "notes": "Public directory aggregating IPTV-org and Famelack data. Use to discover direct stream candidates; its own methodology says stream checks are periodic and do not guarantee continued availability or redistribution rights."
+    },
+    {
+      "id": "carto-tv",
+      "name": "Carto TV",
+      "url": "https://cartotv.com/en",
+      "role": "discovery",
+      "notes": "Public worldwide TV directory advertising 10,000+ channels from 179 countries. Use only as a discovery lead; independently verify direct feed playback, geo-availability, and redistribution rights."
     }
   ],
   "sourcePolicy": "Discovery directory listings and community playlists are leads only, not proof of rights or working playback. Do not promote to public tv-catalog.json until direct in-player playback is tested from the target territory and rights holder redistribution permission is documented.",

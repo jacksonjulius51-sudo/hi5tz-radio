@@ -3,6 +3,7 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <application
+        android:banner="@drawable/tv_banner"
         android:allowBackup="false"
         android:icon="@drawable/tv_icon"
         android:banner="@drawable/tv_banner"
@@ -12,6 +13,7 @@
         android:supportsRtl="true">
         <activity
             android:name=".MainActivity"
+            android:banner="@drawable/tv_banner"
             android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
             android:exported="true">
             <intent-filter>

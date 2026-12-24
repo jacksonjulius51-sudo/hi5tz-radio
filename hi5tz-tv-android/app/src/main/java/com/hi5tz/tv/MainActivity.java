@@ -2,6 +2,9 @@ package com.hi5tz.tv;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
@@ -14,6 +17,7 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
     private static final String TV_URL = "https://hi5tz-radio-website-production.up.railway.app/tv-app/";
     private WebView webView;
+    private int smokePolls = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -24,7 +28,15 @@ public class MainActivity extends Activity {
         webView = new WebView(this);
         webView.setFocusable(true);
         webView.setFocusableInTouchMode(true);
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                Log.i("HI5TZ_TV_SMOKE", "PAGE_FINISHED:" + url);
+                smokePolls = 0;
+                pollCatalogue();
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient());
 
         WebSettings settings = webView.getSettings();
@@ -46,6 +58,20 @@ public class MainActivity extends Activity {
             webView.restoreState(savedInstanceState);
         }
         webView.requestFocus(View.FOCUS_DOWN);
+    }
+
+    private void pollCatalogue() {
+        if (webView == null || smokePolls >= 45) return;
+        smokePolls++;
+        webView.evaluateJavascript(
+            "document.querySelectorAll('.channel-card').length.toString()",
+            value -> {
+                String count = value == null ? "null" : value.replace("\\"", "");
+                Log.i("HI5TZ_TV_SMOKE", "CARDS=" + count);
+                if (!"0".equals(count) && !"null".equals(count)) return;
+                new Handler(Looper.getMainLooper()).postDelayed(this::pollCatalogue, 1000);
+            }
+        );
     }
 
     @Override

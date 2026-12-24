@@ -1,6 +1,7 @@
 package com.hi5tz.tv;
 
 import android.app.Activity;
+import android.content.pm.ApplicationInfo;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -73,7 +74,7 @@ public class MainActivity extends Activity {
                 Log.i("HI5TZ_TV_SMOKE", "CARDS=" + count);
                 if (!"0".equals(count) && !"null".equals(count)) {
                     smokePlaybackStarted = true;
-                    if (BuildConfig.DEBUG) startSmokePlaybackAttempt();
+                    if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) startSmokePlaybackAttempt();
                     return;
                 }
                 new Handler(Looper.getMainLooper()).postDelayed(this::pollCatalogue, 1000);

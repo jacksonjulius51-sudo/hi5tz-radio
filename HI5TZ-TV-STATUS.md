@@ -12,9 +12,9 @@ Last updated: 24 December 2026
 
 ## Published catalogue snapshot
 
-- **6,678 channels across 30 categories** in the public catalogue at the time of this update.
+- **6,834 channels across 30 categories** in the public catalogue at the time of this update. All 6,834 channel IDs are unique.
 - Main categories include sports, movies, entertainment, news, kids, documentary, music and African channels, plus additional public directory categories.
-- The import checked 9,627 candidates. 7,063 passed the automated HLS playlist/media-object reachability checks; 6,633 new entries were added to the original 45.
+- The first import checked 9,627 candidates: 7,063 passed automated HLS playlist/media-object reachability checks and 6,633 were added to the original 45. A follow-up sweep checked 2,548 remaining candidates; 159 passed and 156 more were added, bringing the published total to 6,834.
 - Every published entry in this snapshot uses an HTTPS stream URL, `listingType: public-directory`, `technicalStatus: manifest-reachable` and worldwide territory `*`. No country-origin filter is applied.
 
 ## What the stream check means

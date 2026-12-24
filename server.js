@@ -172,6 +172,15 @@ app.use(session({
   resave: false, saveUninitialized: false,
   cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" }
 }));
+app.use((req, res, next) => {
+  if (req.path.startsWith("/tv-app/") || req.path === "/tv-catalog.json") {
+    if (!String(req.get("user-agent") || "").includes("HI5TZTVApp/1.0")) {
+      return res.status(404).type("text").send("HI5TZ TV is available inside the Android app.");
+    }
+    res.set("Cache-Control", "no-store");
+  }
+  next();
+});
 
 // Store aggregate daily audience counts, country codes and referrer categories only.
 const ANALYTICS_FILE = path.join(__dirname, "storage", "audience-stats.json");

@@ -88,7 +88,7 @@ def probe(item):
         # For a media playlist, sample the first media URI. EXT-X-MAP is also
         # checked when present, because fragmented MP4 playlists need an init segment.
         media_uri = None
-        map_match = re.search(r'#EXT-X-MAP:[^\\n]*URI="([^"]+)"', current_text)
+        map_match = re.search(r'#EXT-X-MAP:[^\n]*URI="([^"]+)"', current_text)
         if map_match:
             media_uri = map_match.group(1)
         if not media_uri:

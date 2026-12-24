@@ -4,19 +4,10 @@
   "policy": {
     "rightsRequired": "licensed",
     "playbackTerritories": [
-      "TZ",
-      "KE",
-      "UG",
-      "RW",
-      "BI",
-      "CD",
-      "SS",
-      "ET",
-      "SO",
-      "DJ"
+      "*"
     ],
     "targetChannels": 300,
-    "publishRule": "Show publicly listed HTTPS stream sources that pass automated manifest checks. Stream availability may vary by territory/device. No guarantee of uninterrupted playback or ownership by HI5TZ TV.",
+    "publishRule": "Public third-party HTTPS HLS feeds are listed after automated playlist and media-object reachability checks, regardless of country of origin. Playback availability may vary by device or source.",
     "defaultTerritory": "TZ",
     "listingMode": "public-third-party-directory",
     "rightsNotice": "HI5TZ TV indexes third-party stream URLs and does not host these broadcasts. Contact the broadcaster for rights questions; streams may be removed if unavailable or unauthorized."
@@ -37,7 +28,7 @@
           "category": "movies",
           "streamUrl": "https://stream.berosat.live/hls/lollywood-hd/lollywood-hd.m3u8",
           "territories": [
-            "CD"
+            "*"
           ],
           "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -51,7 +42,7 @@
           "category": "movies",
           "streamUrl": "https://rpn.bozztv.com/ebstv/ebscinema/index.m3u8",
           "territories": [
-            "ET"
+            "*"
           ],
           "source": "iptv-org/iptv streams/et.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -71,7 +62,7 @@
           "category": "entertainment",
           "streamUrl": "https://livecdn.premiumfree.tv/afxpstr/K24Backup/index.m3u8",
           "territories": [
-            "KE"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -87,7 +78,7 @@
           "category": "entertainment",
           "streamUrl": "https://streamfi-alphatvdgtl1.zettawiseroutes.com:8181/hls/stream.m3u8",
           "territories": [
-            "UG"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -101,7 +92,7 @@
           "category": "entertainment",
           "streamUrl": "https://5c46fa289c89f.streamlock.net/kc2/kc2/chunklist.m3u8",
           "territories": [
-            "RW"
+            "*"
           ],
           "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -119,7 +110,7 @@
           "category": "entertainment",
           "streamUrl": "https://tv2-stream.rtnb.bi/hls/master.m3u8",
           "territories": [
-            "BI"
+            "*"
           ],
           "source": "iptv-org/iptv streams/bi.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -133,7 +124,7 @@
           "category": "entertainment",
           "streamUrl": "https://rpn.bozztv.com/ebstv/ebstv/index.m3u8",
           "territories": [
-            "ET"
+            "*"
           ],
           "source": "iptv-org/iptv streams/et.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -161,7 +152,7 @@
           "category": "kids",
           "streamUrl": "https://m6.livecdn.io/akilikids.co.ke/akilikids.smil/playlist.m3u8",
           "territories": [
-            "KE"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -178,7 +169,7 @@
           "category": "kids",
           "streamUrl": "https://207639.global.ssl.fastly.net/652949a03567cd3c766a21f0/live_6c33b9a069cf11eebe6363d9db657015/index.m3u8",
           "territories": [
-            "KE"
+            "*"
           ],
           "source": "famelack/famelack-data tv/countries/ke.json",
           "listingType": "public-directory",
@@ -205,7 +196,7 @@
           "category": "music",
           "streamUrl": "https://rpn.bozztv.com/ebstv/ebsmusika/index.m3u8",
           "territories": [
-            "ET"
+            "*"
           ],
           "source": "iptv-org/iptv streams/et.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -225,7 +216,7 @@
           "category": "african",
           "streamUrl": "https://mahaasintv.livebox.co.in/mahaasintvhls/mahaasintv.m3u8",
           "territories": [
-            "TZ"
+            "*"
           ],
           "source": "iptv-org/iptv streams/tz.m3u",
           "listingType": "public-directory",
@@ -242,7 +233,7 @@
           "category": "african",
           "streamUrl": "https://goliveafrica.media:9998/live/64227f58b8413/index.m3u8",
           "territories": [
-            "KE"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -256,7 +247,7 @@
           "category": "african",
           "streamUrl": "https://live-onesignal.royalmedia.co.ke/live/T-MxRsFebq6zx7k2QFMbLw.m3u8",
           "territories": [
-            "KE"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -270,7 +261,7 @@
           "category": "african",
           "streamUrl": "https://livecdn.live247stream.com/mc/tv/playlist.m3u8",
           "territories": [
-            "KE"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -286,7 +277,7 @@
           "category": "african",
           "streamUrl": "https://goliveafrica.media:9998/live/6257fbe7383d6/index.m3u8",
           "territories": [
-            "KE"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -302,7 +293,7 @@
           "category": "african",
           "streamUrl": "https://video.pppfan.com/hls/master.m3u8",
           "territories": [
-            "KE"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -318,7 +309,7 @@
           "category": "african",
           "streamUrl": "https://kamemetv.co.ke/hls/ktv.m3u8",
           "territories": [
-            "KE"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -334,7 +325,7 @@
           "category": "african",
           "streamUrl": "https://stream.hydeinnovations.com/arktv-international/index.fmp4.m3u8",
           "territories": [
-            "UG"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -348,7 +339,7 @@
           "category": "african",
           "streamUrl": "https://bbstv.ug/hls/ch01/index.m3u8",
           "territories": [
-            "UG"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -362,7 +353,7 @@
           "category": "african",
           "streamUrl": "https://streamfi-alphadgtl1.zettawiseroutes.com:8181/hls/stream.m3u8",
           "territories": [
-            "UG"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -378,7 +369,7 @@
           "category": "african",
           "streamUrl": "https://stream.hydeinnovations.com/bukedde1flussonic/index.m3u8",
           "territories": [
-            "UG"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -394,7 +385,7 @@
           "category": "african",
           "streamUrl": "https://stream.hydeinnovations.com/bukedde2flussonic/index.m3u8",
           "territories": [
-            "UG"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -410,7 +401,7 @@
           "category": "african",
           "streamUrl": "https://streamfi-dreamtv1.zettawiseroutes.com:8181/hls/stream.m3u8",
           "territories": [
-            "UG"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -427,7 +418,7 @@
           "category": "african",
           "streamUrl": "https://gttv-cdn.cybercdn.live/GTTV/Live/playlist.m3u8",
           "territories": [
-            "UG"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -444,7 +435,7 @@
           "category": "african",
           "streamUrl": "https://stream.kingdommediaug.com/ktv/video.m3u8",
           "territories": [
-            "UG"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -461,7 +452,7 @@
           "category": "african",
           "streamUrl": "https://stream.hydeinnovations.com/tarari-west/index.m3u8",
           "territories": [
-            "UG"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -478,7 +469,7 @@
           "category": "african",
           "streamUrl": "https://media.hydeinnovations.com/Tooro_TV-srt/index.m3u8",
           "territories": [
-            "UG"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -496,7 +487,7 @@
           "category": "african",
           "streamUrl": "https://stream.hydeinnovations.com/tvwest-flussonic/index.m3u8",
           "territories": [
-            "UG"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -515,7 +506,7 @@
           "category": "african",
           "streamUrl": "https://stream.hydeinnovations.com/luotv-flussonic/index.m3u8",
           "territories": [
-            "UG"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -536,7 +527,7 @@
           "category": "african",
           "streamUrl": "https://kbstv.co.ug/live/abr/master.m3u8",
           "territories": [
-            "UG"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -550,7 +541,7 @@
           "category": "african",
           "streamUrl": "https://streamfi-alphadgtl1.zettawiseroutes.com:8181/hls/stream_hd720.m3u8",
           "territories": [
-            "UG"
+            "*"
           ],
           "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -567,7 +558,7 @@
           "category": "african",
           "streamUrl": "https://tv.btnrwanda.com:3973/live/btnv2live.m3u8",
           "territories": [
-            "RW"
+            "*"
           ],
           "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -583,7 +574,7 @@
           "category": "african",
           "streamUrl": "https://5c46fa289c89f.streamlock.net/pub2live/myStream/playlist.m3u8",
           "territories": [
-            "RW"
+            "*"
           ],
           "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -599,7 +590,7 @@
           "category": "african",
           "streamUrl": "https://5c46fa289c89f.streamlock.net/rtv25/rtv/playlist.m3u8",
           "territories": [
-            "RW"
+            "*"
           ],
           "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -617,7 +608,7 @@
           "category": "african",
           "streamUrl": "https://live.tv1.rw/index.m3u8",
           "territories": [
-            "RW"
+            "*"
           ],
           "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -631,7 +622,7 @@
           "category": "african",
           "streamUrl": "https://5c46fa289c89f.streamlock.net/pub1live/mystream/playlist.m3u8",
           "territories": [
-            "RW"
+            "*"
           ],
           "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -648,7 +639,7 @@
           "category": "african",
           "streamUrl": "https://tv1-stream.rtnb.bi/hls/master.m3u8",
           "territories": [
-            "BI"
+            "*"
           ],
           "source": "iptv-org/iptv streams/bi.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -662,7 +653,7 @@
           "category": "african",
           "streamUrl": "https://stream.berosat.live:19360/baraka-hd/baraka-hd.m3u8",
           "territories": [
-            "CD"
+            "*"
           ],
           "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -676,7 +667,7 @@
           "category": "african",
           "streamUrl": "https://stream.berosat.live/hls/espoir-tv-stream/espoir-tv-stream.m3u8",
           "territories": [
-            "CD"
+            "*"
           ],
           "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -690,7 +681,7 @@
           "category": "african",
           "streamUrl": "https://mistserver.evi-tv.com/hls/evi_tv_live/index.m3u8",
           "territories": [
-            "CD"
+            "*"
           ],
           "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -706,7 +697,7 @@
           "category": "african",
           "streamUrl": "https://stream.berosat.live:19360/rlpro-tv/rlpro-tv.m3u8",
           "territories": [
-            "CD"
+            "*"
           ],
           "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -720,7 +711,7 @@
           "category": "african",
           "streamUrl": "https://cd198.anystream.uk:9092/iqapp/s03btv/playlist.m3u8",
           "territories": [
-            "SO"
+            "*"
           ],
           "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -736,7 +727,7 @@
           "category": "african",
           "streamUrl": "https://cdn.mediavisionuk.com:9000/jubbaldntv/index.m3u8",
           "territories": [
-            "SO"
+            "*"
           ],
           "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
           "listingType": "public-directory",
@@ -752,7 +743,7 @@
           "category": "african",
           "streamUrl": "https://vofsounds.com/tv/live.m3u8",
           "territories": [
-            "KE"
+            "*"
           ],
           "source": "famelack/famelack-data tv/countries/ke.json",
           "listingType": "public-directory",
@@ -769,7 +760,7 @@
           "category": "african",
           "streamUrl": "https://5caf24a595d94.streamlock.net:1937/8028/8028/playlist.m3u8",
           "territories": [
-            "CD"
+            "*"
           ],
           "source": "famelack/famelack-data tv/countries/cd.json",
           "listingType": "public-directory",

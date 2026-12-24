@@ -268,7 +268,8 @@ function syncPublishedTvCatalog() {
       target = { id: incoming.id, label: incoming.label || incoming.id, channels: [] };
       groups.set(incoming.id, target);
     }
-    const known = new Set((target.channels || []).map(channel => channel.streamUrl || channel.id).filter(Boolean));
+    if (!Array.isArray(target.channels)) target.channels = [];
+    const known = new Set(target.channels.map(channel => channel.streamUrl || channel.id).filter(Boolean));
     for (const channel of incoming.channels || []) {
       const key = channel.streamUrl || channel.id;
       if (key && !known.has(key)) {

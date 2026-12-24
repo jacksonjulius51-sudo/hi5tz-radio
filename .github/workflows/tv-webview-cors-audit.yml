@@ -1,0 +1,30 @@
+name: HI5TZ TV Android WebView CORS audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "public/tv-catalog.json"
+      - "scripts/audit-tv-webview-cors.py"
+      - ".github/workflows/tv-webview-cors-audit.yml"
+permissions:
+  contents: read
+jobs:
+  audit-webview-cors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check HLS CORS from the HI5TZ TV Android app origin
+        run: python scripts/audit-tv-webview-cors.py
+      - name: Save WebView CORS audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hi5tz-tv-webview-cors-audit
+          path: tv-webview-cors-results.json
+          if-no-files-found: warn
+          retention-days: 30

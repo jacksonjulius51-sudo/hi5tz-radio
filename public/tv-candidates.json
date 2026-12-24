@@ -97,6 +97,1573 @@
       ],
       "rightsStatus": "unconfirmed",
       "playbackStatus": "untested"
+    },
+    {
+      "id": "tanzaniasafarichannel-tz-sd-tz",
+      "name": "Tanzania Safari Channel",
+      "category": "documentary",
+      "territories": [
+        "TZ"
+      ],
+      "streamUrl": "https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_31dabe40323511f08b8efff0016f3b67/index.m3u8",
+      "source": "iptv-org/iptv streams/tz.m3u; discoverable through Famelack",
+      "sourceCountry": "TZ",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "tbc1-tz-hd-tz",
+      "name": "TBC1",
+      "category": "entertainment",
+      "territories": [
+        "TZ"
+      ],
+      "streamUrl": "https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_67aeec90584911f1ab60174d68f7c06e/index.fmp4.m3u8",
+      "source": "iptv-org/iptv streams/tz.m3u; discoverable through Famelack",
+      "sourceCountry": "TZ",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "tbc2-tz-hd-tz",
+      "name": "TBC2",
+      "category": "entertainment",
+      "territories": [
+        "TZ"
+      ],
+      "streamUrl": "https://stream-134630.castr.net/5fe35eae8c53540cab83659a/live_17ad3c50323511f08f79733d2dd68583/index.fmp4.m3u8",
+      "source": "iptv-org/iptv streams/tz.m3u; discoverable through Famelack",
+      "sourceCountry": "TZ",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "3stonestv-ke-sd-ke",
+      "name": "3 Stones TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/64d21e682fd26/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "akilikids-ke-sd-ke",
+      "name": "Akili Kids!",
+      "category": "kids",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://m6.livecdn.io/akilikids.co.ke/akilikids.smil/playlist.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "aviationtv-ke-sd-ke",
+      "name": "Aviation TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "http://streamer02.nbo1.angani.co:1935/aviationtv/myStream/playlist.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "btltv-ke-sd-ke",
+      "name": "BTL TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/638da5440743c/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "capuchintv-ke-sd-ke",
+      "name": "Capuchin TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/64227f58b8413/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "clergytv-ke-sd-ke",
+      "name": "Clergy TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/650452cf2ddb2/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "cmtvkenya-ke-sd-ke",
+      "name": "CMTv Kenya",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/64ede813cfe1a/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "ebntv-ke-sd-ke",
+      "name": "EBN TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/65d8475d1e6cb/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "elevatetv-ke-sd-ke",
+      "name": "Elevate TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/64a98a7eac12a/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "gbstv-ke-sd-ke",
+      "name": "GBS TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/647460ac1ddd6/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "greatcommissiontv-ke-sd-ke",
+      "name": "Great Commission TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://stream-server9-jupiter.muxlive.com/hls/gctvghana/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "gtntv-ke-sd-ke",
+      "name": "GTN TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/644e07abdc1d3/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "heavenboundtv-ke-sd-ke",
+      "name": "Heaven Bound TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/62580b337c021/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "hlctv-ke-sd-ke",
+      "name": "HLC TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/627d06e001aaf/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "ictv-ke-sd-ke",
+      "name": "ICTV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/659a7f33bed3f/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "inoorotv-ke-sd-ke",
+      "name": "Inooro TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://live-onesignal.royalmedia.co.ke/live/T-MxRsFebq6zx7k2QFMbLw.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "jcmtv-ke-sd-ke",
+      "name": "JCM TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/646c92d07b16c/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "k24-ke-sd-ke",
+      "name": "K24",
+      "category": "entertainment",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://livecdn.premiumfree.tv/afxpstr/K24Backup/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "kasstv-ke-sd-ke",
+      "name": "Kass TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/62f643cdca8cf/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "lolwetv-ke-sd-ke",
+      "name": "Lolwe TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/62580e144eb43/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "luyaatv-ke-sd-ke",
+      "name": "Luyaa TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/659e7c6432815/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "masharikitv-ke-sd-ke",
+      "name": "Mashariki TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/634adc0806f2b/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "merutv-ke-sd-ke",
+      "name": "MERU TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/628e5c1991061/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "moftv-ke-sd-ke",
+      "name": "MOF TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/6425a6efa15c8/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "morningcloudtv-ke-sd-ke",
+      "name": "Morning Cloud TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://livecdn.live247stream.com/mc/tv/playlist.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "morningcloudtv-ke-sd-ke",
+      "name": "Morning Cloud TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://viewmedia7219.bozztv.com/wmedia/viewmedia100/web_026/Stream/playlist.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "muugitv-ke-sd-ke",
+      "name": "Muugi TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/62b3ffb71a3d6/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "ndurumenitv-ke-sd-ke",
+      "name": "Ndurumeni TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/6389d571d20af/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "nicetvkenya-ke-sd-ke",
+      "name": "Nice TV Kenya",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/64ada04aa7678/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "njatatv-ke-sd-ke",
+      "name": "Njata TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/625816e585a2b/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "pillartv-ke-sd-ke",
+      "name": "Pillar TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/627e198474bd1/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "raiatv-ke-sd-ke",
+      "name": "Raia TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/64873b6222c93/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "urejeshotvafrica-ke-sd-ke",
+      "name": "Urejesho TV Africa",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/64a26e4dd21a3/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "utv-ke-sd-ke",
+      "name": "UTV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/62580d78ac508/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "younibmediatv-ke-sd-ke",
+      "name": "YOUNIB Media TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://goliveafrica.media:9998/live/6257fbe7383d6/index.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "ppptv-ke-sd-ke",
+      "name": "PPP TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://video.pppfan.com/hls/master.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "kamemetv-ke-sd-ke",
+      "name": "Kameme TV",
+      "category": "african",
+      "territories": [
+        "KE"
+      ],
+      "streamUrl": "https://kamemetv.co.ke/hls/ktv.m3u8",
+      "source": "iptv-org/iptv streams/ke.m3u; discoverable through Famelack",
+      "sourceCountry": "KE",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "3abntvuganda-ug-sd-ug",
+      "name": "3ABN TV Uganda",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://3abn.bozztv.com/3abn/3abn_uganda_live/index.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "acwugtv-ug-sd-ug",
+      "name": "ACW UG TV",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://live.acwugtv.com/hls/stream.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "alphadigital-ug-sd-ug",
+      "name": "Alpha Digital",
+      "category": "entertainment",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://streamfi-alphatvdgtl1.zettawiseroutes.com:8181/hls/stream.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "arktv-ug-sd-ug",
+      "name": "Ark TV",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://stream.hydeinnovations.com/arktv-international/index.fmp4.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "bbstv-ug-sd-ug",
+      "name": "BBS TV",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://bbstv.ug/hls/ch01/index.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "btmtv-ug-sd-ug",
+      "name": "BTM TV",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://btmug.zerocdn.org/hls/stream.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "btv-ug-sd-ug",
+      "name": "BTV",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://streamfi-alphadgtl1.zettawiseroutes.com:8181/hls/stream.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "bukeddetv1-ug-sd-ug",
+      "name": "Bukedde TV 1",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://stream.hydeinnovations.com/bukedde1flussonic/index.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "bukeddetv2-ug-sd-ug",
+      "name": "Bukedde TV 2",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://stream.hydeinnovations.com/bukedde2flussonic/index.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "dreamtv-ug-sd-ug",
+      "name": "Dream TV",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://streamfi-dreamtv1.zettawiseroutes.com:8181/hls/stream.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "farajatelevision-ug-sd-ug",
+      "name": "Faraja Television",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://panel.freedomflixtv.org:3868/hybrid/play.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "forttv-ug-sd-ug",
+      "name": "FORT TV",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://fort.co-works.org/memfs/87017643-274a-4bc0-a786-7767a0d159c2.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "galaxytv-ug-sd-ug",
+      "name": "Galaxy TV",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://stream.castr.com/6463248048d6cd3e143655b2/live_43351ad0f3b411ed81c78fcc31887c54/index.fmp4.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "glorioustimestv-ug-sd-ug",
+      "name": "Glorious Times TV",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://gttv-cdn.cybercdn.live/GTTV/Live/playlist.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "guguddetv-ug-sd-ug",
+      "name": "Gugudde TV",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://jk3lzqq4lw79-hls-live.5centscdn.com/gugudde/c9a1fdac6e082dd89e7173244f34d7b3.sdp/chunks.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "krctv-ug-sd-ug",
+      "name": "KRC TV",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://channels.ad-ug.com/live/ch03/index.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "kstvuganda-ug-sd-ug",
+      "name": "KSTV Uganda",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://live.esteem.africa/kstv/hls/0/stream.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "kstvuganda-ug-sd-ug",
+      "name": "KSTV Uganda",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://unseenlive.s3.eu-west-1.amazonaws.com/kstv/hls/0/stream.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "ktv-ug-sd-ug",
+      "name": "KTV",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://stream.kingdommediaug.com/ktv/video.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "rwenzoritv-ug-sd-ug",
+      "name": "Rwenzori TV",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://stream.rwenzoritv.com:3232/live/rwenzoritvlive.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "salttv-ug-sd-ug",
+      "name": "Salt TV",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://stream.salttelevision.com/hls/stream.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "sparktv-ug-sd-ug",
+      "name": "Spark TV",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://ams-2629.antmedia.cloud/LiveApp/streams/spark2026_adaptive.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "tayariwesttv-ug-sd-ug",
+      "name": "Tayari West TV",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://stream.hydeinnovations.com/tarari-west/index.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "toorotv-ug-sd-ug",
+      "name": "Tooro TV",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://media.hydeinnovations.com/Tooro_TV-srt/index.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "tvwest-ug-sd-ug",
+      "name": "TV West",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://stream.hydeinnovations.com/tvwest-flussonic/index.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "wanluotv-ug-sd-ug",
+      "name": "Wan Luo TV",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://stream.hydeinnovations.com/luotv-flussonic/index.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "kbstv-ug-sd-ug",
+      "name": "KBS TV",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://kbstv.co.ug/live/abr/master.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "doxatv-ug-sd-ug",
+      "name": "Doxa TV",
+      "category": "african",
+      "territories": [
+        "UG"
+      ],
+      "streamUrl": "https://streamfi-alphadgtl1.zettawiseroutes.com:8181/hls/stream_hd720.m3u8",
+      "source": "iptv-org/iptv streams/ug.m3u; discoverable through Famelack",
+      "sourceCountry": "UG",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "btntv-rw-sd-rw",
+      "name": "BTN TV",
+      "category": "african",
+      "territories": [
+        "RW"
+      ],
+      "streamUrl": "https://tv.btnrwanda.com:3973/live/btnv2live.m3u8",
+      "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
+      "sourceCountry": "RW",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "isangotv-rw-sd-rw",
+      "name": "Isango TV",
+      "category": "african",
+      "territories": [
+        "RW"
+      ],
+      "streamUrl": "http://80.241.215.175:1935/isangostar/isangostar/playlist.m3u8",
+      "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
+      "sourceCountry": "RW",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "isibotv-rw-sd-rw",
+      "name": "Isibo TV",
+      "category": "african",
+      "territories": [
+        "RW"
+      ],
+      "streamUrl": "https://5c46fa289c89f.streamlock.net/pub2live/myStream/playlist.m3u8",
+      "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
+      "sourceCountry": "RW",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "kc2-rw-sd-rw",
+      "name": "KC2",
+      "category": "entertainment",
+      "territories": [
+        "RW"
+      ],
+      "streamUrl": "http://197.243.19.131:1935/kc2/kc2/chunklist.m3u8",
+      "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
+      "sourceCountry": "RW",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "kc2-rw-sd-rw",
+      "name": "KC2",
+      "category": "entertainment",
+      "territories": [
+        "RW"
+      ],
+      "streamUrl": "https://5c46fa289c89f.streamlock.net/kc2/kc2/chunklist.m3u8",
+      "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
+      "sourceCountry": "RW",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "rwandatv-rw-sd-rw",
+      "name": "RTV Rwanda",
+      "category": "african",
+      "territories": [
+        "RW"
+      ],
+      "streamUrl": "http://197.243.19.131:1935/rtv25/rtv/chunklist.m3u8",
+      "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
+      "sourceCountry": "RW",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "rwandatv-rw-sd-rw",
+      "name": "RTV Rwanda",
+      "category": "african",
+      "territories": [
+        "RW"
+      ],
+      "streamUrl": "https://5c46fa289c89f.streamlock.net/rtv25/rtv/playlist.m3u8",
+      "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
+      "sourceCountry": "RW",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "tv1-rw-sd-rw",
+      "name": "TV1",
+      "category": "african",
+      "territories": [
+        "RW"
+      ],
+      "streamUrl": "https://live.tv1.rw/index.m3u8",
+      "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
+      "sourceCountry": "RW",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "tv10-rw-sd-rw",
+      "name": "TV10",
+      "category": "african",
+      "territories": [
+        "RW"
+      ],
+      "streamUrl": "https://5c46fa289c89f.streamlock.net/pub1live/mystream/playlist.m3u8",
+      "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
+      "sourceCountry": "RW",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "rtnbdivertissement-bi-sd-bi",
+      "name": "RTNB Divertissement",
+      "category": "entertainment",
+      "territories": [
+        "BI"
+      ],
+      "streamUrl": "https://tv2-stream.rtnb.bi/hls/master.m3u8",
+      "source": "iptv-org/iptv streams/bi.m3u; discoverable through Famelack",
+      "sourceCountry": "BI",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "rtnbtv-bi-sd-bi",
+      "name": "RTNB TV",
+      "category": "african",
+      "territories": [
+        "BI"
+      ],
+      "streamUrl": "https://tv1-stream.rtnb.bi/hls/master.m3u8",
+      "source": "iptv-org/iptv streams/bi.m3u; discoverable through Famelack",
+      "sourceCountry": "BI",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "bujatv-bi-sd-bi",
+      "name": "Buja TV",
+      "category": "african",
+      "territories": [
+        "BI"
+      ],
+      "streamUrl": "https://cfatunwadigital.streamguys1.com/brilatv/brilatv/playlist.m3u8",
+      "source": "iptv-org/iptv streams/bi.m3u; discoverable through Famelack",
+      "sourceCountry": "BI",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "antennea-cd-sd-cd",
+      "name": "Antenne A",
+      "category": "entertainment",
+      "territories": [
+        "CD"
+      ],
+      "streamUrl": "http://51.254.199.122:8080/antenne_a-plus/index.m3u8",
+      "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
+      "sourceCountry": "CD",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "barakatelevision-cd-sd-cd",
+      "name": "Baraka Television",
+      "category": "african",
+      "territories": [
+        "CD"
+      ],
+      "streamUrl": "https://stream.berosat.live:19360/baraka-hd/baraka-hd.m3u8",
+      "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
+      "sourceCountry": "CD",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "bossbrotherstv-cd-sd-cd",
+      "name": "Boss Brothers TV",
+      "category": "african",
+      "territories": [
+        "CD"
+      ],
+      "streamUrl": "http://51.254.199.122:8080/bossbrothersTV/index.m3u8",
+      "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
+      "sourceCountry": "CD",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "congoplanettelevision-cd-sd-cd",
+      "name": "Congo Planet Télévision",
+      "category": "entertainment",
+      "territories": [
+        "CD"
+      ],
+      "streamUrl": "https://radio.congoplanet.com/Congo_Planet_TV.sdp/Congo_Planet_TV/playlist.m3u8",
+      "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
+      "sourceCountry": "CD",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "congo-planet-t-l-vision-pop-cd",
+      "name": "Congo Planet Télévision Pop",
+      "category": "entertainment",
+      "territories": [
+        "CD"
+      ],
+      "streamUrl": "https://radio.congoplanet.com/Congo_Planet_TV_Pop.sdp/Congo_Planet_TV_Pop/playlist.m3u8",
+      "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
+      "sourceCountry": "CD",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "digitalcongotv-cd-sd-cd",
+      "name": "Digital Congo TV",
+      "category": "african",
+      "territories": [
+        "CD"
+      ],
+      "streamUrl": "http://51.254.199.122:8080/DigitalCongoTV/index.m3u8",
+      "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
+      "sourceCountry": "CD",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "espoirtv-cd-sd-cd",
+      "name": "Espoir TV",
+      "category": "african",
+      "territories": [
+        "CD"
+      ],
+      "streamUrl": "https://stream.berosat.live/hls/espoir-tv-stream/espoir-tv-stream.m3u8",
+      "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
+      "sourceCountry": "CD",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "evitv-cd-sd-cd",
+      "name": "EVI TV",
+      "category": "african",
+      "territories": [
+        "CD"
+      ],
+      "streamUrl": "https://mistserver.evi-tv.com/hls/evi_tv_live/index.m3u8",
+      "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
+      "sourceCountry": "CD",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "kin24-cd-sd-cd",
+      "name": "Kin24",
+      "category": "entertainment",
+      "territories": [
+        "CD"
+      ],
+      "streamUrl": "http://51.254.199.122:8080/kin24/index.m3u8",
+      "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
+      "sourceCountry": "CD",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "lbfdrtv-cd-sd-cd",
+      "name": "LBFD RTV",
+      "category": "african",
+      "territories": [
+        "CD"
+      ],
+      "streamUrl": "https://tnt-television.com/LBFD_RTV/index.m3u8",
+      "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
+      "sourceCountry": "CD",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "lemondeen24h-cd-sd-cd",
+      "name": "Le Monde en 24h",
+      "category": "news",
+      "territories": [
+        "CD"
+      ],
+      "streamUrl": "https://stream.berosat.live/hls/monde24h-tv-index/monde24h-tv-index.m3u8",
+      "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
+      "sourceCountry": "CD",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "lollywoodhdtv-cd-sd-cd",
+      "name": "Lollywood HD TV",
+      "category": "movies",
+      "territories": [
+        "CD"
+      ],
+      "streamUrl": "https://stream.berosat.live/hls/lollywood-hd/lollywood-hd.m3u8",
+      "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
+      "sourceCountry": "CD",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "mikubatv-cd-sd-cd",
+      "name": "Mikuba TV",
+      "category": "african",
+      "territories": [
+        "CD"
+      ],
+      "streamUrl": "http://51.254.199.122:8080/MIKUBATV/index.m3u8",
+      "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
+      "sourceCountry": "CD",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "onetv-cd-sd-cd",
+      "name": "ONE-TV",
+      "category": "african",
+      "territories": [
+        "CD"
+      ],
+      "streamUrl": "https://core.live-apc.eu:5443/LiveApp/streams/backup.m3u8",
+      "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
+      "sourceCountry": "CD",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "pstvhd-cd-sd-cd",
+      "name": "PSTV HD",
+      "category": "african",
+      "territories": [
+        "CD"
+      ],
+      "streamUrl": "http://51.254.199.122:8080/PSTV/index.m3u8",
+      "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
+      "sourceCountry": "CD",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "rlprotv-cd-sd-cd",
+      "name": "RL PRO TV",
+      "category": "african",
+      "territories": [
+        "CD"
+      ],
+      "streamUrl": "https://stream.berosat.live:19360/rlpro-tv/rlpro-tv.m3u8",
+      "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
+      "sourceCountry": "CD",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "rtnc-cd-sd-cd",
+      "name": "RTNC",
+      "category": "entertainment",
+      "territories": [
+        "CD"
+      ],
+      "streamUrl": "https://kali.vdopanel.com:3850/live/masterlive.m3u8",
+      "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
+      "sourceCountry": "CD",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "rtnc3-cd-sd-cd",
+      "name": "RTNC 3",
+      "category": "entertainment",
+      "territories": [
+        "CD"
+      ],
+      "streamUrl": "http://51.254.199.122:8080/e-cableRTNC3/index.m3u8",
+      "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
+      "sourceCountry": "CD",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "rtvs1-cd-sd-cd",
+      "name": "RTVS1",
+      "category": "african",
+      "territories": [
+        "CD"
+      ],
+      "streamUrl": "http://51.254.199.122:8080/RTVS1/index.m3u8",
+      "source": "iptv-org/iptv streams/cd.m3u; discoverable through Famelack",
+      "sourceCountry": "CD",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "ssbctv-ss-sd-ss",
+      "name": "SSBC TV",
+      "category": "african",
+      "territories": [
+        "SS"
+      ],
+      "streamUrl": "http://edge02.cdn.omxx.net/live/ar/sd/xx/ssbc/index.m3u8",
+      "source": "iptv-org/iptv streams/ss.m3u; discoverable through Famelack",
+      "sourceCountry": "SS",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "addistv-et-sd-et",
+      "name": "Addis TV",
+      "category": "african",
+      "territories": [
+        "ET"
+      ],
+      "streamUrl": "https://rrsatrtmp.tulix.tv/addis1/addis1multi.smil/playlist.m3u8",
+      "source": "iptv-org/iptv streams/et.m3u; discoverable through Famelack",
+      "sourceCountry": "ET",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "ebscinema-us-sd-et",
+      "name": "EBS Cinema",
+      "category": "movies",
+      "territories": [
+        "ET"
+      ],
+      "streamUrl": "https://rpn.bozztv.com/ebstv/ebscinema/index.m3u8",
+      "source": "iptv-org/iptv streams/et.m3u; discoverable through Famelack",
+      "sourceCountry": "ET",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "ebs-us-hd-et",
+      "name": "EBS HD",
+      "category": "entertainment",
+      "territories": [
+        "ET"
+      ],
+      "streamUrl": "https://rpn.bozztv.com/ebstv/ebstv/index.m3u8",
+      "source": "iptv-org/iptv streams/et.m3u; discoverable through Famelack",
+      "sourceCountry": "ET",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "ebsmusika-us-sd-et",
+      "name": "EBS Musika",
+      "category": "music",
+      "territories": [
+        "ET"
+      ],
+      "streamUrl": "https://rpn.bozztv.com/ebstv/ebsmusika/index.m3u8",
+      "source": "iptv-org/iptv streams/et.m3u; discoverable through Famelack",
+      "sourceCountry": "ET",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "merejatv-et-sd-et",
+      "name": "Mereja TV",
+      "category": "african",
+      "territories": [
+        "ET"
+      ],
+      "streamUrl": "https://g4wlkqp8l23a-hls-live.5centscdn.com/MerejaTV/955ad3298db330b5ee880c2c9e6f23a0.sdp/playlist.m3u8",
+      "source": "iptv-org/iptv streams/et.m3u; discoverable through Famelack",
+      "sourceCountry": "ET",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "merejatv-et-sd-et",
+      "name": "Mereja TV",
+      "category": "african",
+      "territories": [
+        "ET"
+      ],
+      "streamUrl": "https://rumble.com/live-hls-dvr/4c14o3/playlist.m3u8",
+      "source": "iptv-org/iptv streams/et.m3u; discoverable through Famelack",
+      "sourceCountry": "ET",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "nesihatv-et-sd-et",
+      "name": "Nesiha TV",
+      "category": "african",
+      "territories": [
+        "ET"
+      ],
+      "streamUrl": "https://stream.cisk.tech/nasihatv/index.m3u8",
+      "source": "iptv-org/iptv streams/et.m3u; discoverable through Famelack",
+      "sourceCountry": "ET",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "arlaaditv-so-sd-so",
+      "name": "Arlaadi TV",
+      "category": "african",
+      "territories": [
+        "SO"
+      ],
+      "streamUrl": "https://ap02.iqplay.tv:8082/iqb8002/alr114iapp/playlist.m3u8",
+      "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
+      "sourceCountry": "SO",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "dacwatv-ke-sd-so",
+      "name": "Dacwa TV",
+      "category": "african",
+      "territories": [
+        "SO"
+      ],
+      "streamUrl": "https://ap02.iqplay.tv:8082/iqb8002/d13w1/playlist.m3u8",
+      "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
+      "sourceCountry": "SO",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "hirshabelletv-so-sd-so",
+      "name": "Hirshabelle TV",
+      "category": "african",
+      "territories": [
+        "SO"
+      ],
+      "streamUrl": "http://ap02.iqplay.tv:8081/iqb8002/h1rshbe1iptv/playlist.m3u8",
+      "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
+      "sourceCountry": "SO",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "puntlandtv-so-sd-so",
+      "name": "Puntland TV",
+      "category": "african",
+      "territories": [
+        "SO"
+      ],
+      "streamUrl": "http://cdn.mediavisionuae.com:1935/live/putlandtv2.stream/playlist.m3u8",
+      "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
+      "sourceCountry": "SO",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "saabtv-so-sd-so",
+      "name": "Saab TV",
+      "category": "african",
+      "territories": [
+        "SO"
+      ],
+      "streamUrl": "https://ap02.iqplay.tv:8082/iqb8002/s03btv/playlist.m3u8",
+      "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
+      "sourceCountry": "SO",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "saabtv-so-sd-so",
+      "name": "Saab TV",
+      "category": "african",
+      "territories": [
+        "SO"
+      ],
+      "streamUrl": "https://cd198.anystream.uk:9092/iqapp/s03btv/playlist.m3u8",
+      "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
+      "sourceCountry": "SO",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "sbctv-so-sd-so",
+      "name": "SBC TV",
+      "category": "african",
+      "territories": [
+        "SO"
+      ],
+      "streamUrl": "http://cdn.mediavisionuae.com:1935/live/sbctv.stream/playlist.m3u8",
+      "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
+      "sourceCountry": "SO",
+      "sourceNote": "Directory marks this stream as not 24/7",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "sntvdaljir-so-sd-so",
+      "name": "SNTV Daljir",
+      "category": "african",
+      "territories": [
+        "SO"
+      ],
+      "streamUrl": "https://ap02.iqplay.tv:8082/iqb8002/s2tve/playlist.m3u8",
+      "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
+      "sourceCountry": "SO",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "somalinationaltv-so-sd-so",
+      "name": "Somali National TV",
+      "category": "african",
+      "territories": [
+        "SO"
+      ],
+      "streamUrl": "https://ap02.iqplay.tv:8082/iqb8002/s4ne/playlist.m3u8",
+      "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
+      "sourceCountry": "SO",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
+    },
+    {
+      "id": "jubbalandtv-so-sd-so",
+      "name": "Jubbaland TV",
+      "category": "african",
+      "territories": [
+        "SO"
+      ],
+      "streamUrl": "https://cdn.mediavisionuk.com:9000/jubbaldntv/index.m3u8",
+      "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
+      "sourceCountry": "SO",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested"
     }
   ],
   "discoverySources": [
@@ -104,18 +1671,28 @@
       "id": "global-free-tv",
       "name": "Global Free TV",
       "url": "https://www.globalfreetv.com/",
-      "role": "channel-discovery-and-source-discovery",
-      "notes": "Worldwide country/category directory with public stream discovery and an HLS playlist test player. It says it is a directory, not a video host or rebroadcaster; each listing must be checked at its original source.",
-      "integration": "Do not embed or scrape its website/player as a substitute for direct broadcaster streams. Identify original stream URL and rights holder, then test in HI5TZ player."
+      "role": "discovery",
+      "notes": "Directory advertises 4,000+ public channel listings; it says video remains with broadcasters/original providers and it does not upload or rebroadcast."
     },
     {
       "id": "famelack-world-tv",
       "name": "Famelack World TV",
       "url": "https://famelack.com/",
-      "role": "channel-discovery-and-source-discovery",
-      "notes": "Worldwide TV directory based primarily on IPTV-org and other public sources; Famelack says it does not host or restream the channels and notes geographic restrictions may apply.",
-      "integration": "Use to discover channel names and original sources only. Verify direct stream, territory access, and redistribution permission before publishing."
+      "role": "discovery",
+      "notes": "Directory based primarily on IPTV-org community listings and other public sources; does not host or restream underlying content."
     }
   ],
-  "sourcePolicy": "Global Free TV and Famelack are discovery directories, not licensed channel-feed providers. Their listings are leads, not proof of ownership, permission, or playback availability in Tanzania."
+  "sourcePolicy": "Discovery directory listings and community playlists are leads only, not proof of rights or working playback. Do not promote to public tv-catalog.json until direct in-player playback is tested from the target territory and rights holder redistribution permission is documented.",
+  "coverageCountries": [
+    "TZ",
+    "KE",
+    "UG",
+    "RW",
+    "BI",
+    "CD",
+    "SS",
+    "ET",
+    "SO",
+    "DJ"
+  ]
 }

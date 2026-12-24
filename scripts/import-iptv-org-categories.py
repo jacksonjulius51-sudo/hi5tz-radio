@@ -30,6 +30,23 @@ def parse_playlist(body):
         elif line and not line.startswith("#"):
             current=None
 
+def parse_master_playlist(body):
+    current=None
+    for line in body.splitlines():
+        line=line.strip()
+        if line.startswith("#EXTINF"):
+            current=line
+        elif line.startswith("https://") and current:
+            name=current.rsplit(",",1)[-1].strip() or "TV channel"
+            tvg=re.search(r'tvg-id="([^"]+)"',current)
+            group=re.search(r'group-title="([^"]+)"',current,re.I)
+            category=slug(group.group(1)) if group else "undefined"
+            if category not in CATEGORIES: category="undefined"
+            yield name,tvg.group(1) if tvg else "",category,line
+            current=None
+        elif line and not line.startswith("#"):
+            current=None
+
 def is_us(tvg,name):
     code=re.search(r'\.([a-z]{2})(?:@|$)',tvg.lower())
     return bool(code and code.group(1)=="us") or bool(re.search(r'\b(usa|united states)\b',name,re.I))
@@ -89,6 +106,22 @@ def main():
                     "languages":[],"note":"Worldwide third-party directory candidate; includes international channels. Availability varies by country and device."})
         except Exception as e:
             print("Playlist error",cat,str(e)[:160])
+    # Also ingest unique feeds from the supplied master index. These remain
+    # unverified candidates until HD decoding, WebView CORS and app playback pass.
+    try:
+        status,body,_=get("https://iptv-org.github.io/iptv/index.m3u",8_000_000)
+        if 200<=status<300 and "#EXTM3U" in body[:4096]:
+            for name,tvg,category,url in parse_master_playlist(body):
+                if url in existing: continue
+                jobs.append({"id":slug(name)+"-"+category+"-"+hashlib.sha256(url.encode()).hexdigest()[:8],"name":name,"category":category,"streamUrl":url,
+                    "territories":TERRITORIES,"source":"iptv-org/iptv master index playlist",
+                    "sourceScope":"international-global","discoveryRegion":"worldwide",
+                    "listingType":"public-directory","technicalStatus":"pending",
+                    "languages":[],"note":"Additional feed discovered in the master index. Requires separate HD decode, Android WebView CORS, regional and in-app playback verification."})
+        else:
+            print("Master index unavailable or invalid; category imports continue")
+    except Exception as e:
+        print("Master index import error",str(e)[:160])
     print("Candidates to probe:",len(jobs))
     with concurrent.futures.ThreadPoolExecutor(max_workers=32) as pool:
         passed=[x for x in pool.map(probe,jobs) if x]

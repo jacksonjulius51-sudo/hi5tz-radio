@@ -333,17 +333,36 @@ body{background:radial-gradient(ellipse at 78% 3%,#123b67 0,transparent 34%),rad
 .collection-tile:hover,.collection-tile:focus-visible{border-color:var(--gold);outline:2px solid #e7bd6955;outline-offset:2px}
 @media(max-width:700px){.discovery{padding:35px 14px 8px}.discovery-heading{align-items:flex-start;flex-direction:column;margin-bottom:22px}.shelf-track{grid-auto-columns:154px;gap:10px}.shelf-card{min-height:156px;padding:13px}.featured-shelf .shelf-card{min-height:180px}.collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-tile{min-height:100px;padding:13px}.collection-tile span{font-size:14px}}
 
-/* IMMERSIVE WATCH MODE — open playback in place; never jump back to the page top. */
-body.watching-channel{overflow:hidden!important;overscroll-behavior:none}
-body.watching-channel>.sticky-stage{position:fixed!important;inset:0!important;z-index:9999!important;width:100%!important;height:100vh!important;height:100dvh!important;overflow-y:auto!important;display:flex!important;flex-direction:column!important;background:#020813!important;border:0!important}
-body.watching-channel>.cinema-hero,body.watching-channel>main,body.watching-channel>footer{visibility:hidden!important;pointer-events:none!important}
-body.watching-channel .sticky-stage .topbar{flex:0 0 auto;padding-inline:clamp(14px,4vw,56px)}
-body.watching-channel .sticky-stage .player-section{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;width:100%;max-width:none;min-height:0;padding:clamp(12px,2.5vh,28px) clamp(12px,4vw,56px)}
-body.watching-channel .sticky-stage .player-section>.section-head{flex:0 0 auto;margin-bottom:12px}
-body.watching-channel .sticky-stage .player{flex:0 0 auto;width:100%;max-width:1500px;margin:0 auto;padding:6px}
-body.watching-channel .sticky-stage .screen{width:100%;height:auto;aspect-ratio:16/9;max-height:calc(100dvh - 160px);min-height:180px}
-body.watching-channel #video{width:100%;height:100%;max-height:calc(100dvh - 160px);object-fit:contain;background:#000}
-body.watching-channel .close-channel{min-height:42px;padding:10px 16px;font-size:10px}
-body.watching-channel .player-status{font-size:10px}
-@media(max-width:600px){body.watching-channel .sticky-stage .topbar{height:58px;padding-inline:12px}body.watching-channel .sticky-stage .player-section{padding:10px 8px 18px;justify-content:flex-start}body.watching-channel .sticky-stage .player-section>.section-head{gap:8px;align-items:center;margin-bottom:9px}body.watching-channel .sticky-stage .player-section .section-head h2{font-size:16px}body.watching-channel #active-channel-logo{width:38px;height:38px}body.watching-channel .sticky-stage .screen{max-height:calc(100dvh - 145px);min-height:190px}body.watching-channel #video{max-height:calc(100dvh - 145px)}body.watching-channel .player-actions{gap:5px}body.watching-channel .close-channel{padding:8px 10px;font-size:8px}body.watching-channel .player-status{font-size:8px;padding:6px 7px}}
+/* FLOATING MINI-PLAYER — keep the active stream visible while browsing the catalogue. */
+.browse-hint{display:none;grid-area:hint;align-items:center;gap:10px;color:#d9bd83;font-size:9px;font-weight:900;letter-spacing:1.5px;line-height:1.5}
+.browse-hint:before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#45d483;box-shadow:0 0 12px #45d483}
+body.watching-channel{overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:auto!important}
+body.watching-channel>.sticky-stage{position:sticky!important;top:0!important;inset:auto!important;z-index:9999!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;display:block!important;background:rgba(5,18,34,.97)!important;border:0!important;border-bottom:1px solid #d9b66b55!important;box-shadow:0 12px 30px #0008!important}
+body.watching-channel>.cinema-hero,body.watching-channel>main,body.watching-channel>footer{visibility:visible!important;pointer-events:auto!important}
+body.watching-channel .sticky-stage .topbar{height:54px;padding-inline:clamp(12px,3vw,38px)}
+body.watching-channel .sticky-stage .topbar .brand img{width:34px;height:34px}
+body.watching-channel .sticky-stage .player-section{display:grid;grid-template-columns:minmax(220px,1fr) minmax(280px,min(44vw,560px));grid-template-areas:"head screen" "hint screen";align-items:center;gap:4px 20px;width:100%;max-width:none;min-height:0;margin:0;padding:8px clamp(12px,3vw,38px) 10px}
+body.watching-channel .sticky-stage .player-section>.section-head{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0}
+body.watching-channel .sticky-stage .player-section .section-head h2{font-size:clamp(14px,1.5vw,19px);margin:3px 0 0}
+body.watching-channel .sticky-stage .player-section .eyebrow{font-size:8px;letter-spacing:1.3px}
+body.watching-channel .sticky-stage .player{grid-area:screen;width:100%;max-width:none;margin:0;padding:4px;border-radius:8px}
+body.watching-channel .sticky-stage .screen{width:100%;height:auto;aspect-ratio:16/9;min-height:110px;max-height:min(34vh,320px)}
+body.watching-channel #video{width:100%;height:100%;max-height:min(34vh,320px);object-fit:contain;background:#000}
+body.watching-channel .browse-hint{display:flex}
+body.watching-channel .close-channel{min-height:36px;padding:8px 12px;font-size:9px}
+body.watching-channel .player-status{font-size:8px;padding:6px 9px;white-space:nowrap}
+body.watching-channel .cinema-hero{min-height:320px}
+@media(max-width:760px){
+ body.watching-channel .sticky-stage .topbar{height:52px;padding-inline:10px}
+ body.watching-channel .sticky-stage .player-section{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "screen" "hint";gap:5px;padding:7px 9px 8px}
+ body.watching-channel .sticky-stage .player-section>.section-head{align-items:center}
+ body.watching-channel .sticky-stage .player-section .section-head h2{font-size:14px}
+ body.watching-channel #active-channel-logo{width:32px;height:32px}
+ body.watching-channel .sticky-stage .screen{max-height:min(25vh,180px);min-height:90px}
+ body.watching-channel #video{max-height:min(25vh,180px)}
+ body.watching-channel .player-actions{gap:5px}
+ body.watching-channel .close-channel{padding:7px 9px;font-size:8px}
+ body.watching-channel .player-status{font-size:7px;padding:5px 6px}
+ body.watching-channel .browse-hint{font-size:8px;letter-spacing:1px}
+}
 @media(prefers-reduced-motion:reduce){body.watching-channel .channel-overlay{transition:none}}

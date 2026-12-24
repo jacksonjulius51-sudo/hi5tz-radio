@@ -110,7 +110,7 @@ def main():
                 channel_id += "x"
             channel["id"]=channel_id
             seen_ids.add(channel_id)
-    doc["categories"]=[buckets[k] for k in ["sports","movies","music","african","entertainment","news","kids","documentary","animation","auto","business","classic","comedy","cooking","culture","education","family","general","legislative","lifestyle","outdoor","public","relax","religious","science","series","shop","travel","weather","undefined","african"] if k in buckets]
+    doc["categories"]=[buckets[k] for k in ["sports","movies","music","african","entertainment","news","kids","documentary","animation","auto","business","classic","comedy","cooking","culture","education","family","general","legislative","lifestyle","outdoor","public","relax","religious","science","series","shop","travel","weather","undefined"] if k in buckets]
     doc["updatedAt"]=time.strftime("%Y-%m-%d",time.gmtime())
     doc["policy"]["listingMode"]="public-third-party-directory"
     doc["policy"]["sourceScope"]="Worldwide category playlists; international channels are included alongside African and regional channels."

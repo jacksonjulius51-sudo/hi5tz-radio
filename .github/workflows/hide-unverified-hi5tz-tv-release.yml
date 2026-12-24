@@ -14,18 +14,23 @@ jobs:
   hide-releases:
     runs-on: ubuntu-latest
     steps:
-      - name: Move all unverified HI5TZ TV releases to drafts
+      - name: Draft editable releases and report immutable public releases
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t release_ids < <(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[].id')
-          if [ "${#release_ids[@]}" -eq 0 ]; then
-            echo "No published releases to hide."
+          mapfile -t releases < <(gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | [.id, .tag_name, (.immutable // false)] | @tsv')
+          if [ "${#releases[@]}" -eq 0 ]; then
+            echo "No published releases found."
             exit 0
           fi
-          for release_id in "${release_ids[@]}"; do
+          for entry in "${releases[@]}"; do
+            IFS=$'\t' read -r release_id tag immutable <<< "$entry"
+            if [ "$immutable" = "true" ]; then
+              echo "Cannot change immutable release $tag through the GitHub API. Its APK is not linked from the HI5TZ TV website."
+              continue
+            fi
             gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$release_id" \
               -F draft=true \
               -F prerelease=true \

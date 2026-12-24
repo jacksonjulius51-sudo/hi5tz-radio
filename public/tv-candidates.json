@@ -98,5 +98,24 @@
       "rightsStatus": "unconfirmed",
       "playbackStatus": "untested"
     }
-  ]
+  ],
+  "discoverySources": [
+    {
+      "id": "global-free-tv",
+      "name": "Global Free TV",
+      "url": "https://www.globalfreetv.com/",
+      "role": "channel-discovery-and-source-discovery",
+      "notes": "Worldwide country/category directory with public stream discovery and an HLS playlist test player. It says it is a directory, not a video host or rebroadcaster; each listing must be checked at its original source.",
+      "integration": "Do not embed or scrape its website/player as a substitute for direct broadcaster streams. Identify original stream URL and rights holder, then test in HI5TZ player."
+    },
+    {
+      "id": "famelack-world-tv",
+      "name": "Famelack World TV",
+      "url": "https://famelack.com/",
+      "role": "channel-discovery-and-source-discovery",
+      "notes": "Worldwide TV directory based primarily on IPTV-org and other public sources; Famelack says it does not host or restream the channels and notes geographic restrictions may apply.",
+      "integration": "Use to discover channel names and original sources only. Verify direct stream, territory access, and redistribution permission before publishing."
+    }
+  ],
+  "sourcePolicy": "Global Free TV and Famelack are discovery directories, not licensed channel-feed providers. Their listings are leads, not proof of ownership, permission, or playback availability in Tanzania."
 }

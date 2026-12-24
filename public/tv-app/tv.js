@@ -1,7 +1,7 @@
 (()=>{"use strict";
 const $=s=>document.querySelector(s),grid=$("#channel-grid"),filters=$("#filters"),video=$("#video");
 let active="all",channels=[],testCandidates=[],hls=null,shownLimit=100,playTimer=null,retryCount=0,activeChannel=null;
-const FAILED_KEY="hi5tz-tv-failed-streams-v1";
+const FAILED_KEY="hi5tz-tv-failed-streams-v2";
 const failedUrls=new Set((()=>{try{return JSON.parse(localStorage.getItem(FAILED_KEY)||"[]")}catch{return []}})());
 function saveFailed(){try{localStorage.setItem(FAILED_KEY,JSON.stringify([...failedUrls]))}catch{}}
 const PAGE_SIZE=100;

@@ -42,12 +42,12 @@ jobs:
       - name: Install and launch HI5TZ TV in Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 33
+          api-level: 30
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-boot-timeout: 1200
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics
+          emulator-boot-timeout: 1800
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics -memory 2048 -cores 2
           disable-animations: true
           script: |
             set -euo pipefail
@@ -58,6 +58,9 @@ jobs:
               sleep 5
             done
             test "$(adb shell getprop sys.boot_completed | tr -d "\\r")" = "1"
+            adb shell settings put global window_animation_scale 0
+            adb shell settings put global transition_animation_scale 0
+            adb shell settings put global animator_duration_scale 0
             adb install -r hi5tz-tv-android/app/build/outputs/apk/debug/app-debug.apk
             adb shell am start -n com.hi5tz.tv/.MainActivity
             sleep 210

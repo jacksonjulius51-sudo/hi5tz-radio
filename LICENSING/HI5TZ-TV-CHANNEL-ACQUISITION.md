@@ -20,6 +20,26 @@
 - Request an authorized distribution relationship and written permission for in-player integration in both markets. Consumer access or a public endpoint is not redistribution permission.
 
 
+
+## Priority partner: SoFast — catalogue request prepared (24 December 2026)
+
+SoFast's current platform/operator catalogue page states that it offers 700+ FAST channels, 1,600+ Premium/Pay TV channels and 450+ local channels, with a combined 2,300+ TV-channel catalogue. It says rights are cleared by territory under one agreement and that delivery can be HLS, DASH or SRT with XMLTV/JSON EPG. Availability is still subject to market-by-market confirmation. Sources: https://www.sofast.tv/catalogue/ and https://www.sofast.tv/for-distributors/index.html.
+
+**Contact:** Contact@sofast.tv | +1 305 466 4141 | https://www.sofast.tv/contact/
+
+**Request for HI5TZ TV:**
+- A no-obligation channel shortlist for Tanzania (TZ) and United States (US).
+- Prioritise free-to-view FAST channels, African/local channels, Swahili-language content, news, sports, kids, movies and entertainment.
+- Confirm each channel's rights for HI5TZ's exact operating model and both territories.
+- Confirm whether HI5TZ may embed/play the supplied HLS/DASH stream inside its own website and Android app, and whether ad monetization is allowed.
+- Provide test streams, EPG (XMLTV/JSON), logos, metadata, DRM/CORS/authentication requirements, uptime/SLA and geo-blocking details.
+- State all setup fees, per-channel or per-subscriber charges, revenue share, minimum commitments, payment terms and trial options.
+- Do not assume "free-to-view" means free for HI5TZ to distribute.
+
+SoFast's current catalogue page says platforms can start with a handful of FAST channels or one VOD package and expand later. Its operator page describes modular channel selection and HLS/SRT delivery: https://www.sofast.tv/operators/.
+
+**Other parallel lead:** MwareTV licensing offers pre-integrated FAST and live-TV content with USA and Africa regions: https://mwaretv.com/en/products/licensing. Ask for a comparable TZ + US package and a written quote.
+
 ## Additional third-party catalogue and delivery partners (research: 24 December 2026)
 
 These are partner enquiries, not permission to use a consumer app's streams. Ask for an operator/distributor agreement, a channel list cleared for both TZ and US, and approved HLS/DASH endpoints.

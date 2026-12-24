@@ -109,7 +109,7 @@ def main():
     # Also ingest unique feeds from the supplied master index. These remain
     # unverified candidates until HD decoding, WebView CORS and app playback pass.
     try:
-        status,body,_=get("https://iptv-org.github.io/iptv/index.m3u",8_000_000)
+        status,body,_=get("https://iptv-org.github.io/iptv/index.m3u",64_000_000)
         if 200<=status<300 and "#EXTM3U" in body[:4096]:
             for name,tvg,category,url in parse_master_playlist(body):
                 if url in existing: continue

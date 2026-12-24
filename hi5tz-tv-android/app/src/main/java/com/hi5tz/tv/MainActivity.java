@@ -119,7 +119,7 @@ public class MainActivity extends Activity {
         smokeChannelAttempts++;
         smokePlaybackPolls = 0;
         webView.evaluateJavascript(
-            "(function(){var b=document.querySelector('.channel-card');if(!b)return 'NO_CHANNEL';var n=(b.innerText||'').replace(/\\s+/g,' ').slice(0,100);b.click();return n;})()",
+            "(function(){var cards=Array.from(document.querySelectorAll('.channel-card'));var b=cards.find(function(x){return x.dataset.hi5tzSmokeTried!=='1'});if(!b)return 'NO_UNTRIED_CHANNEL';b.dataset.hi5tzSmokeTried='1';var n=(b.innerText||'').replace(/\\s+/g,' ').slice(0,100);b.click();return n;})()",
             value -> {
                 Log.i("HI5TZ_TV_SMOKE", "PLAYBACK_TRY_" + smokeChannelAttempts + "=" + value);
                 new Handler(Looper.getMainLooper()).postDelayed(this::pollSmokePlayback, 1000);

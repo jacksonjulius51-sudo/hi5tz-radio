@@ -1,5 +1,9 @@
 name: HI5TZ TV stream checks and full catalogue audit
 on:
+  workflow_run:
+    workflows: ["HI5TZ TV public category channel import"]
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths:

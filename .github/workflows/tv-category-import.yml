@@ -54,11 +54,17 @@ jobs:
                   "label": incoming.get("label", incoming["id"].title()),
                   "channels": []
               })
-              known = {x.get("streamUrl") for x in target.get("channels", [])}
+              known = {x.get("streamUrl"): x for x in target.get("channels", []) if x.get("streamUrl")}
               for channel in incoming.get("channels", []):
-                  if channel.get("streamUrl") and channel["streamUrl"] not in known:
+                  key = channel.get("streamUrl")
+                  if not key:
+                      continue
+                  existing = known.get(key)
+                  if existing is None:
                       target.setdefault("channels", []).append(channel)
-                      known.add(channel["streamUrl"])
+                      known[key] = channel
+                  elif channel.get("id") and existing.get("id") != channel["id"]:
+                      existing["id"] = channel["id"]
           order = ["sports","movies","entertainment","news","kids","documentary","music",
                    "animation","auto","business","classic","comedy","cooking","culture",
                    "education","family","general","legislative","lifestyle","outdoor","public",

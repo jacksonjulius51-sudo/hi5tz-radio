@@ -91,3 +91,16 @@ jobs:
           make_latest: true
           draft: false
           prerelease: false
+
+      - name: Update stable latest APK download link
+        if: ${{ env.TV_RELEASE_KEYSTORE_BASE64 != '' && env.TV_RELEASE_STORE_PASSWORD != '' && env.TV_RELEASE_KEY_ALIAS != '' && env.TV_RELEASE_KEY_PASSWORD != '' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: hi5tz-tv-latest
+          name: Latest HI5TZ TV Android
+          body: Latest signed HI5TZ TV Android app. The app loads the current worldwide channel catalogue from the live service.
+          files: hi5tz-tv-android/app/build/outputs/apk/release/app-release.apk
+          overwrite_files: true
+          make_latest: false
+          draft: false
+          prerelease: false

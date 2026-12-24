@@ -10,6 +10,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
+import android.webkit.ConsoleMessage;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -28,6 +29,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         // Keep playback active without hiding Android's status and navigation bars.
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        applyTvFullscreen();
 
         webView = new WebView(this);
         webView.setFocusable(true);
@@ -41,7 +43,13 @@ public class MainActivity extends Activity {
                 pollCatalogue();
             }
         });
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onConsoleMessage(ConsoleMessage message) {
+                Log.i("HI5TZ_TV_WEB", message.message() + " @" + message.sourceId() + ":" + message.lineNumber());
+                return true;
+            }
+        });
 
         WebSettings settings = webView.getSettings();
         settings.setUserAgentString(settings.getUserAgentString() + " HI5TZTVApp/1.0");
@@ -62,6 +70,23 @@ public class MainActivity extends Activity {
             webView.restoreState(savedInstanceState);
         }
         webView.requestFocus(View.FOCUS_DOWN);
+    }
+
+    private void applyTvFullscreen() {
+        getWindow().getDecorView().setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_FULLSCREEN |
+            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
+            View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
+            View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+        );
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) applyTvFullscreen();
     }
 
     private void pollCatalogue() {

@@ -1,6 +1,7 @@
 (()=>{"use strict";
 const $=s=>document.querySelector(s),grid=$("#channel-grid"),filters=$("#filters"),video=$("#video");
-let active="all",channels=[],hls=null,shownLimit=100;\nconst PAGE_SIZE=100;
+let active="all",channels=[],hls=null,shownLimit=100;
+const PAGE_SIZE=100;
 const labels={sports:"Sports",movies:"Movies",entertainment:"Entertainment",news:"News",kids:"Kids & Family",documentary:"Documentaries",music:"Music",african:"African & Swahili",animation:"Animation",auto:"Auto",business:"Business",classic:"Classic TV",comedy:"Comedy",cooking:"Cooking",culture:"Culture",education:"Education",family:"Family",general:"General",legislative:"Public Affairs",lifestyle:"Lifestyle",outdoor:"Outdoor",public:"Public TV",relax:"Relaxation",religious:"Religious",science:"Science",series:"Series",shop:"Shopping",travel:"Travel",weather:"Weather",undefined:"Other Channels"};
 const permitted=x=>x&&x.listingType==="public-directory"&&x.technicalStatus==="manifest-reachable"&&/^https:\/\//i.test(x.streamUrl||"");
 function stop(){if(hls){hls.destroy();hls=null}video.pause();video.removeAttribute("src");video.load();video.hidden=true;$("#placeholder").hidden=false}

@@ -2,11 +2,6 @@ plugins {
     id 'com.android.application'
 }
 
-// Native VLC fallback for streams that WebView cannot decode.
-dependencies {
-    implementation 'org.videolan.android:libvlc-all:3.7.8'
-}
-
 android {
     namespace 'com.hi5tz.tv'
     compileSdk 35

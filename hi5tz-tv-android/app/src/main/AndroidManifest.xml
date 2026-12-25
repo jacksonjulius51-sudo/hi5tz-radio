@@ -13,12 +13,6 @@
         android:theme="@android:style/Theme.Material.NoActionBar"
         android:supportsRtl="true">
         <activity
-            android:name=".NativeVlcActivity"
-            android:supportsPictureInPicture="true"
-            android:resizeableActivity="true"
-            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
-            android:exported="false" />
-        <activity
             android:name=".MainActivity"
             android:supportsPictureInPicture="true"
             android:resizeableActivity="true"

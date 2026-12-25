@@ -7695,5 +7695,11 @@
       "Sony"
     ],
     "status": "candidate screening requested; no automatic publication"
+  },
+  "localChannelReview": {
+    "requestedAt": "2026-12-25",
+    "territory": "TZ",
+    "purpose": "Prioritize public Tanzanian television feeds for technical availability and rights-status review before HI5TZ TV test release.",
+    "publishRule": "Do not add candidates to the live catalogue unless HTTPS, manifest, media-segment, HD decode, Android WebView CORS, Tanzania availability, and rights checks pass."
   }
 }

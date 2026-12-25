@@ -140,7 +140,21 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void setPipPlaybackActive(boolean active) {
+        public void setPipPlaybackActive(boolean active)
+
+        @JavascriptInterface
+        public void requestPictureInPicture() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || isFinishing()) {
+                    Log.w("HI5TZ_TV_PIP", "Manual PiP is not supported on this Android version");
+                    return;
+                }
+                webView.evaluateJavascript("(function(){var v=document.querySelector('#video')||document.querySelector('video');return !!(v&&!v.paused&&!v.ended);})()", value -> {
+                    if ("true".equals(value)) enterPipNow();
+                    else Log.w("HI5TZ_TV_PIP", "Start a live channel before opening the mini player");
+                });
+            });
+        } {
             runOnUiThread(() -> {
                 pipPlaybackActive = active;
                 updatePictureInPictureParams(active);

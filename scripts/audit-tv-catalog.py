@@ -39,7 +39,7 @@ def fetch(url, limit=MAX_BYTES):
 def probe(url):
     out = {"url": url, "httpStatus": None, "playlist": "not-tested",
            "segment": "not-tested", "decode": "not-tested",
-           "sampleResolution": None, "status": "inconclusive", "reason": ""}
+           "sampleResolution": None, "sampleCodecs": None, "status": "inconclusive", "reason": ""}
     try:
         status, body, final_url = fetch(url)
         out["httpStatus"] = status
@@ -104,8 +104,14 @@ def probe(url):
                 if meta.returncode == 0:
                     try:
                         streams = json.loads(meta.stdout).get("streams", [])
-                        if streams:
-                            out["sampleResolution"] = [streams[0].get("width"), streams[0].get("height")]
+                        video = next((x for x in streams if x.get("codec_type") == "video"), None)
+                        audio = next((x for x in streams if x.get("codec_type") == "audio"), None)
+                        if video and video.get("width") and video.get("height"):
+                            out["sampleResolution"] = [video.get("width"), video.get("height")]
+                        out["sampleCodecs"] = {
+                            "video": (video or {}).get("codec_name"),
+                            "audio": (audio or {}).get("codec_name"),
+                        }
                     except Exception:
                         pass
                 out.update(decode="passed", status="working-sample",

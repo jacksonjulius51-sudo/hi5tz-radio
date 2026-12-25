@@ -5,15 +5,15 @@ ADB=(adb -s emulator-5554)
 
 wait_for_android() {
   local ready=0
-  for attempt in $(seq 1 180); do
+  for attempt in $(seq 1 240); do
     adb start-server >/dev/null 2>&1 || true
     adb reconnect offline >/dev/null 2>&1 || true
     local state
     state="$(adb -s emulator-5554 get-state 2>/dev/null || true)"
     if [ "$state" = "device" ] && timeout 12s "${ADB[@]}" shell '
       [ "$(getprop sys.boot_completed)" = "1" ] &&
-      service check package 2>&1 | grep -q found &&
-      service check settings 2>&1 | grep -q found
+      pm list packages 2>/dev/null | grep -q '^package:' &&
+      settings get system screen_off_timeout >/dev/null 2>&1
     ' >/dev/null 2>&1; then
       ready=1
       break
@@ -31,8 +31,8 @@ wait_for_android() {
 wait_for_android
 APK="hi5tz-tv-android/app/build/outputs/apk/debug/app-debug.apk"
 installed=0
-for attempt in 1 2 3 4 5 6; do
-  if timeout 90s "${ADB[@]}" install --no-streaming -r "$APK"; then
+for attempt in 1 2 3 4 5 6 7 8; do
+  if timeout 120s "${ADB[@]}" install --no-streaming -r "$APK"; then
     installed=1
     break
   fi

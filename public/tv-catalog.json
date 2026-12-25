@@ -9,7 +9,7 @@
     "targetChannels": 3020,
     "defaultTerritory": "TZ",
     "listingMode": "public-third-party-directory-hd-and-webview-cors-screened",
-    "sourceScope": "Africa-wide catalogue target of 3,020+ channel entries across West, Central, East and Southern Africa. Worldwide public directories may be used for discovery; country and territory availability must be recorded and respected.",
+    "sourceScope": "Prioritise comprehensive country-by-country local and national TV coverage for Kenya (KE), Tanzania (TZ), Uganda (UG), Rwanda (RW), Burundi (BI), South Sudan (SS), and Somalia (SO), alongside the wider Africa-wide catalogue. Include only feeds that pass the published technical, territory, and rights checks; country coverage is a goal, not a claim that every broadcaster is currently available.",
     "publishRule": "Publish only feeds that passed a short FFmpeg sample at 1280x720 or higher, an Android WebView CORS check of the HLS playlist and first media object, and the catalogue territory check. These checks do not prove continuous programming, actual in-app playback, regional access or broadcast licensing. Never bypass DRM, authentication, paywalls or geo-restrictions.",
     "rightsNotice": "Public directory listing is not proof of broadcast rights. Only streams with appropriate authorization should be distributed; remove feeds on rights complaints.",
     "coverageRegions": [
@@ -27,7 +27,17 @@
         "Android WebView HLS CORS passed"
       ],
       "note": "Featured entries are curated from the existing screened catalogue. Technical sample and CORS checks do not prove continuous playback, device playback, regional availability, audio language or distribution rights; verify these in-app before claiming fully verified."
-    }
+    },
+    "priorityLocalMarkets": [
+      "KE",
+      "TZ",
+      "UG",
+      "RW",
+      "BI",
+      "SS",
+      "SO"
+    ],
+    "localChannelCoverageNote": "Build a dedicated local/national channel collection for each priority market: Kenya, Tanzania, Uganda, Rwanda, Burundi, South Sudan and Somalia. Do not label coverage complete until channel inventory and playback checks are completed for that country."
   },
   "audit": {
     "runId": "51758102653",

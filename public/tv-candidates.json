@@ -984,7 +984,8 @@
       },
       "discoverySources": [
         "iptv-org Tanzania country playlist",
-        "iptv-org Kenya country playlist"
+        "iptv-org Kenya country playlist",
+        "iptv-org Rwanda country playlist"
       ]
     },
     {
@@ -1810,7 +1811,8 @@
       "rightsStatus": "unconfirmed",
       "playbackStatus": "untested",
       "discoverySources": [
-        "Famelack curated dataset"
+        "Famelack curated dataset",
+        "iptv-org Rwanda country playlist"
       ],
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
@@ -1835,7 +1837,10 @@
       "sourceCountry": "RW",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "iptv-org Rwanda country playlist"
+      ]
     },
     {
       "id": "isibotv-rw-sd-rw",
@@ -1850,7 +1855,8 @@
       "rightsStatus": "unconfirmed",
       "playbackStatus": "untested",
       "discoverySources": [
-        "Famelack curated dataset"
+        "Famelack curated dataset",
+        "iptv-org Rwanda country playlist"
       ],
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
@@ -1875,7 +1881,10 @@
       "sourceCountry": "RW",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "iptv-org Rwanda country playlist"
+      ]
     },
     {
       "id": "kc2-rw-sd-rw",
@@ -1918,7 +1927,10 @@
       "sourceCountry": "RW",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "iptv-org Rwanda country playlist"
+      ]
     },
     {
       "id": "rwandatv-rw-sd-rw",
@@ -1966,7 +1978,10 @@
         "status": "manifest-reachable",
         "checker": "GitHub Actions HLS probe",
         "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
-      }
+      },
+      "discoverySources": [
+        "iptv-org Rwanda country playlist"
+      ]
     },
     {
       "id": "tv10-rw-sd-rw",
@@ -1981,7 +1996,8 @@
       "rightsStatus": "unconfirmed",
       "playbackStatus": "untested",
       "discoverySources": [
-        "Famelack curated dataset"
+        "Famelack curated dataset",
+        "iptv-org Rwanda country playlist"
       ],
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
@@ -2455,7 +2471,10 @@
       "source": "iptv-org/iptv streams/ss.m3u; discoverable through Famelack",
       "sourceCountry": "SS",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "iptv-org South Sudan country playlist"
+      ]
     },
     {
       "id": "addistv-et-sd-et",
@@ -2474,7 +2493,10 @@
         "status": "not-verified",
         "checker": "GitHub Actions HLS probe",
         "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
-      }
+      },
+      "discoverySources": [
+        "iptv-org Ethiopia country playlist"
+      ]
     },
     {
       "id": "ebscinema-us-sd-et",
@@ -2508,7 +2530,8 @@
       "rightsStatus": "unconfirmed",
       "playbackStatus": "untested",
       "discoverySources": [
-        "Famelack curated dataset"
+        "Famelack curated dataset",
+        "iptv-org Ethiopia country playlist"
       ],
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
@@ -2558,7 +2581,10 @@
         "status": "not-verified",
         "checker": "GitHub Actions HLS probe",
         "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
-      }
+      },
+      "discoverySources": [
+        "iptv-org Ethiopia country playlist"
+      ]
     },
     {
       "id": "merejatv-et-sd-et",
@@ -2597,7 +2623,10 @@
         "status": "not-verified",
         "checker": "GitHub Actions HLS probe",
         "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
-      }
+      },
+      "discoverySources": [
+        "iptv-org Ethiopia country playlist"
+      ]
     },
     {
       "id": "arlaaditv-so-sd-so",
@@ -2616,7 +2645,10 @@
         "status": "not-verified",
         "checker": "GitHub Actions HLS probe",
         "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
-      }
+      },
+      "discoverySources": [
+        "iptv-org Somalia country playlist"
+      ]
     },
     {
       "id": "dacwatv-ke-sd-so",
@@ -2652,7 +2684,10 @@
       "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
       "sourceCountry": "SO",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "iptv-org Somalia country playlist"
+      ]
     },
     {
       "id": "puntlandtv-so-sd-so",
@@ -2665,7 +2700,10 @@
       "source": "iptv-org/iptv streams/so.m3u; discoverable through Famelack",
       "sourceCountry": "SO",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "iptv-org Somalia country playlist"
+      ]
     },
     {
       "id": "saabtv-so-sd-so",
@@ -2684,7 +2722,10 @@
         "status": "not-verified",
         "checker": "GitHub Actions HLS probe",
         "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
-      }
+      },
+      "discoverySources": [
+        "iptv-org Somalia country playlist"
+      ]
     },
     {
       "id": "saabtv-so-sd-so",
@@ -2724,7 +2765,10 @@
       "sourceCountry": "SO",
       "sourceNote": "Directory marks this stream as not 24/7",
       "rightsStatus": "unconfirmed",
-      "playbackStatus": "untested"
+      "playbackStatus": "untested",
+      "discoverySources": [
+        "iptv-org Somalia country playlist"
+      ]
     },
     {
       "id": "sntvdaljir-so-sd-so",
@@ -2743,7 +2787,10 @@
         "status": "not-verified",
         "checker": "GitHub Actions HLS probe",
         "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
-      }
+      },
+      "discoverySources": [
+        "iptv-org Somalia country playlist"
+      ]
     },
     {
       "id": "somalinationaltv-so-sd-so",
@@ -2762,7 +2809,10 @@
         "status": "not-verified",
         "checker": "GitHub Actions HLS probe",
         "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
-      }
+      },
+      "discoverySources": [
+        "iptv-org Somalia country playlist"
+      ]
     },
     {
       "id": "jubbalandtv-so-sd-so",
@@ -2777,7 +2827,8 @@
       "rightsStatus": "unconfirmed",
       "playbackStatus": "untested",
       "discoverySources": [
-        "Famelack curated dataset"
+        "Famelack curated dataset",
+        "iptv-org Somalia country playlist"
       ],
       "famelackValidation": "included in current Famelack country dataset; upstream validation does not guarantee HI5TZ playback",
       "languages": [
@@ -3643,7 +3694,8 @@
       "streamUrl": "http://africatv.live.net.sa:1935/live/africatv3/playlist.m3u8",
       "source": "iptv-org Nigeria country playlist",
       "discoverySources": [
-        "iptv-org Nigeria country playlist"
+        "iptv-org Nigeria country playlist",
+        "iptv-org Niger country playlist"
       ],
       "sourceCountry": "NG",
       "languages": [],
@@ -4752,6 +4804,2788 @@
       "intakeStatus": "candidate-only",
       "discoveredAt": "2026-12-24",
       "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "ecotv-1080i-mz",
+      "name": "EcoTV (1080i)",
+      "category": "african",
+      "territories": [
+        "MZ"
+      ],
+      "streamUrl": "https://streaming.ecotv.co.mz/hls/index.m3u8",
+      "source": "iptv-org Mozambique country playlist",
+      "discoverySources": [
+        "iptv-org Mozambique country playlist"
+      ],
+      "sourceCountry": "MZ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "mntv-mz",
+      "name": "MNTV",
+      "category": "african",
+      "territories": [
+        "MZ"
+      ],
+      "streamUrl": "https://www.khuwemultimedia.com/hls/mntv/mntv.m3u8",
+      "source": "iptv-org Mozambique country playlist",
+      "discoverySources": [
+        "iptv-org Mozambique country playlist"
+      ],
+      "sourceCountry": "MZ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "reino-infantil-mz",
+      "name": "Reino Infantil",
+      "category": "kids",
+      "territories": [
+        "MZ"
+      ],
+      "streamUrl": "https://www.khuwemultimedia.com/hls/reinoinfantiltv/reinoinfantiltv.m3u8",
+      "source": "iptv-org Mozambique country playlist",
+      "discoverySources": [
+        "iptv-org Mozambique country playlist"
+      ],
+      "sourceCountry": "MZ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "televisao-academica-576i-mz",
+      "name": "Televisao Academica (576i)",
+      "category": "african",
+      "territories": [
+        "MZ"
+      ],
+      "streamUrl": "https://stream-hls.castr-cdn.com/696393a1681ed8469d37aba8/live_9fb9b070eeea11f088034b4b9dd1fd84/index.m3u8",
+      "source": "iptv-org Mozambique country playlist",
+      "discoverySources": [
+        "iptv-org Mozambique country playlist"
+      ],
+      "sourceCountry": "MZ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "tv-mana-mocambique-1080p-mz",
+      "name": "TV Mana Mocambique (1080p)",
+      "category": "african",
+      "territories": [
+        "MZ"
+      ],
+      "streamUrl": "https://w2.manasat.com/tvmana-mz/smil:tvmana-mz.smil/playlist.m3u8",
+      "source": "iptv-org Mozambique country playlist",
+      "discoverySources": [
+        "iptv-org Mozambique country playlist"
+      ],
+      "sourceCountry": "MZ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "tv-vitoria-720p-mz",
+      "name": "TV Vitoria (720p)",
+      "category": "entertainment",
+      "territories": [
+        "MZ"
+      ],
+      "streamUrl": "https://stmv1.srvif.com/tvvitoriamz/tvvitoriamz/playlist.m3u8",
+      "source": "iptv-org Mozambique country playlist",
+      "discoverySources": [
+        "iptv-org Mozambique country playlist"
+      ],
+      "sourceCountry": "MZ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "tvm-mozambique-480p-mz",
+      "name": "TVM (Mozambique) (480p)",
+      "category": "african",
+      "territories": [
+        "MZ"
+      ],
+      "streamUrl": "http://196.28.226.121:1935/live/smil:Channel1.smil/playlist.m3u8",
+      "source": "iptv-org Mozambique country playlist",
+      "discoverySources": [
+        "iptv-org Mozambique country playlist"
+      ],
+      "sourceCountry": "MZ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "yadah-tv-576p-not-24-7-zw",
+      "name": "Yadah TV (576p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "ZW"
+      ],
+      "streamUrl": "https://viewmedia7219.bozztv.com/wmedia/viewmedia100/web_018/Stream/playlist.m3u8",
+      "source": "iptv-org Zimbabwe country playlist",
+      "discoverySources": [
+        "iptv-org Zimbabwe country playlist"
+      ],
+      "sourceCountry": "ZW",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "nbc-1-not-24-7-na",
+      "name": "NBC 1 [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "NA"
+      ],
+      "streamUrl": "https://hls2.nbcplus.na/hls/high_nbc1.m3u8",
+      "source": "iptv-org Namibia country playlist",
+      "discoverySources": [
+        "iptv-org Namibia country playlist"
+      ],
+      "sourceCountry": "NA",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "tjil-tv-720p-na",
+      "name": "Tjil TV (720p)",
+      "category": "music",
+      "territories": [
+        "NA"
+      ],
+      "streamUrl": "https://hls-1zdhtxpm-livepush.akamaized.net/live_cdn/nsM12Xw0C1xXdJ/em0Wx71z-ec6EWJb/rewind-3600.m3u8",
+      "source": "iptv-org Namibia country playlist",
+      "discoverySources": [
+        "iptv-org Namibia country playlist"
+      ],
+      "sourceCountry": "NA",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "kk-tv-1080p-ao",
+      "name": "KK TV (1080p)",
+      "category": "african",
+      "territories": [
+        "AO"
+      ],
+      "streamUrl": "https://w1.manasat.com/ktv-angola/smil:ktv-angola.smil/playlist.m3u8",
+      "source": "iptv-org Angola country playlist",
+      "discoverySources": [
+        "iptv-org Angola country playlist"
+      ],
+      "sourceCountry": "AO",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "muzangala-tv-1080p-ao",
+      "name": "Muzangala TV (1080p)",
+      "category": "music",
+      "territories": [
+        "AO"
+      ],
+      "streamUrl": "https://5cf4a2c2512a2.streamlock.net/tvmuzangala/tvmuzangala/playlist.m3u8",
+      "source": "iptv-org Angola country playlist",
+      "discoverySources": [
+        "iptv-org Angola country playlist"
+      ],
+      "sourceCountry": "AO",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "tv-zimbo-1080p-ao",
+      "name": "TV Zimbo (1080p)",
+      "category": "african",
+      "territories": [
+        "AO"
+      ],
+      "streamUrl": "https://sgn-cdn-video.vods2africa.com/Tv-Zimbo/index.fmp4.m3u8",
+      "source": "iptv-org Angola country playlist",
+      "discoverySources": [
+        "iptv-org Angola country playlist"
+      ],
+      "sourceCountry": "AO",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "adinkra-tv-1080p-gh",
+      "name": "Adinkra TV (1080p)",
+      "category": "african",
+      "territories": [
+        "GH"
+      ],
+      "streamUrl": "https://59d39900ebfb8.streamlock.net/adinkratvny/adinkratvny/playlist.m3u8",
+      "source": "iptv-org Ghana country playlist",
+      "discoverySources": [
+        "iptv-org Ghana country playlist"
+      ],
+      "sourceCountry": "GH",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "amenuveve-tv-1080p-gh",
+      "name": "Amenuveve TV (1080p)",
+      "category": "african",
+      "territories": [
+        "GH"
+      ],
+      "streamUrl": "https://sankofasoftcloudstream.site/live/amenuvevetv/index.m3u8",
+      "source": "iptv-org Ghana country playlist",
+      "discoverySources": [
+        "iptv-org Ghana country playlist"
+      ],
+      "sourceCountry": "GH",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "ap-tv-720p-gh",
+      "name": "AP TV (720p)",
+      "category": "entertainment",
+      "territories": [
+        "GH"
+      ],
+      "streamUrl": "https://59nyqg8elwap-hls-live.5centscdn.com/APTV/85c20905211659d143febd7c32592ee0.sdp/playlist.m3u8",
+      "source": "iptv-org Ghana country playlist",
+      "discoverySources": [
+        "iptv-org Ghana country playlist"
+      ],
+      "sourceCountry": "GH",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "gtv-ghana-540p-gh",
+      "name": "GTV (Ghana) (540p)",
+      "category": "african",
+      "territories": [
+        "GH"
+      ],
+      "streamUrl": "https://g2qd3exjy7an-hls-live.5centscdn.com/gtvghana/ghanaweb.stream/playlist.m3u8",
+      "source": "iptv-org Ghana country playlist",
+      "discoverySources": [
+        "iptv-org Ghana country playlist"
+      ],
+      "sourceCountry": "GH",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "hope4life-tv-720p-gh",
+      "name": "Hope4Life TV (720p)",
+      "category": "african",
+      "territories": [
+        "GH"
+      ],
+      "streamUrl": "http://144.217.14.88/hls/hope4life.m3u8",
+      "source": "iptv-org Ghana country playlist",
+      "discoverySources": [
+        "iptv-org Ghana country playlist"
+      ],
+      "sourceCountry": "GH",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "hope-channel-ghana-480p-gh",
+      "name": "Hope Channel Ghana (480p)",
+      "category": "african",
+      "territories": [
+        "GH"
+      ],
+      "streamUrl": "https://videodelivery.net/dfbdca87f2a6291aa4fdc8fe3290769b/manifest/video.m3u8",
+      "source": "iptv-org Ghana country playlist",
+      "discoverySources": [
+        "iptv-org Ghana country playlist"
+      ],
+      "sourceCountry": "GH",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "lixdof-tv-720p-gh",
+      "name": "Lixdof TV (720p)",
+      "category": "african",
+      "territories": [
+        "GH"
+      ],
+      "streamUrl": "https://2nbyjq47d53k-hls-live.5centscdn.com/Lixdofmultimedia/f55247a8bae691deb0ae56982af2d6bf.sdp/playlist.m3u8",
+      "source": "iptv-org Ghana country playlist",
+      "discoverySources": [
+        "iptv-org Ghana country playlist"
+      ],
+      "sourceCountry": "GH",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "mogpa-tv-gh",
+      "name": "MOGPA TV",
+      "category": "african",
+      "territories": [
+        "GH"
+      ],
+      "streamUrl": "https://bk7l2r2nyx53-hls-live.5centscdn.com/ablazetv/f7b44cfafd5c52223d5498196c8a2e7b.sdp/playlist.m3u8",
+      "source": "iptv-org Ghana country playlist",
+      "discoverySources": [
+        "iptv-org Ghana country playlist"
+      ],
+      "sourceCountry": "GH",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "mogpa-tv-plus-gh",
+      "name": "MOGPA TV Plus",
+      "category": "african",
+      "territories": [
+        "GH"
+      ],
+      "streamUrl": "https://bk7l2r2nyx53-hls-live.5centscdn.com/mogpatvplus/2567a5ec9705eb7ac2c984033e06189d.sdp/playlist.m3u8",
+      "source": "iptv-org Ghana country playlist",
+      "discoverySources": [
+        "iptv-org Ghana country playlist"
+      ],
+      "sourceCountry": "GH",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "otv-ghana-720p-gh",
+      "name": "OTV (Ghana) (720p)",
+      "category": "entertainment",
+      "territories": [
+        "GH"
+      ],
+      "streamUrl": "https://5dcabf026b188.streamlock.net/OceansTV/livestream/playlist.m3u8",
+      "source": "iptv-org Ghana country playlist",
+      "discoverySources": [
+        "iptv-org Ghana country playlist"
+      ],
+      "sourceCountry": "GH",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "pent-tv-720p-gh",
+      "name": "Pent TV (720p)",
+      "category": "african",
+      "territories": [
+        "GH"
+      ],
+      "streamUrl": "https://playlist.dacast.com/live/a72117af-d78e-7ffe-7c12-1af6cd4a8483-live-42172a86-494b-a866-498f-dbaff4b5e3c0/master.m3u8",
+      "source": "iptv-org Ghana country playlist",
+      "discoverySources": [
+        "iptv-org Ghana country playlist"
+      ],
+      "sourceCountry": "GH",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "resurrection-tv-720p-gh",
+      "name": "Resurrection TV (720p)",
+      "category": "african",
+      "territories": [
+        "GH"
+      ],
+      "streamUrl": "https://1681360479.rsc.cdn77.org/1681360479/index.m3u8",
+      "source": "iptv-org Ghana country playlist",
+      "discoverySources": [
+        "iptv-org Ghana country playlist"
+      ],
+      "sourceCountry": "GH",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "tv3-ghana-1080p-gh",
+      "name": "TV3 (Ghana) (1080p)",
+      "category": "african",
+      "territories": [
+        "GH"
+      ],
+      "streamUrl": "https://cdn.adesaplus.com/TV3/index.m3u8",
+      "source": "iptv-org Ghana country playlist",
+      "discoverySources": [
+        "iptv-org Ghana country playlist"
+      ],
+      "sourceCountry": "GH",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "7-info-1080p-ci",
+      "name": "7 Info (1080p)",
+      "category": "news",
+      "territories": [
+        "CI"
+      ],
+      "streamUrl": "https://stream.7info.net/live/7info/index.m3u8",
+      "source": "iptv-org Côte d’Ivoire country playlist",
+      "discoverySources": [
+        "iptv-org Côte d’Ivoire country playlist"
+      ],
+      "sourceCountry": "CI",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "a12-tv-ci",
+      "name": "A12 TV",
+      "category": "african",
+      "territories": [
+        "CI"
+      ],
+      "streamUrl": "https://video1.getstreamhosting.com:1936/8250/8250/manifest.m3u8",
+      "source": "iptv-org Côte d’Ivoire country playlist",
+      "discoverySources": [
+        "iptv-org Côte d’Ivoire country playlist"
+      ],
+      "sourceCountry": "CI",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "afro-magic-channel-ci",
+      "name": "Afro Magic Channel",
+      "category": "african",
+      "territories": [
+        "CI"
+      ],
+      "streamUrl": "https://video1.getstreamhosting.com:1936/8306/8306/playlist.m3u8",
+      "source": "iptv-org Côte d’Ivoire country playlist",
+      "discoverySources": [
+        "iptv-org Côte d’Ivoire country playlist"
+      ],
+      "sourceCountry": "CI",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "afroculture-tv-ci",
+      "name": "Afroculture TV",
+      "category": "african",
+      "territories": [
+        "CI"
+      ],
+      "streamUrl": "https://streamtv.cmediahosthosting.net:3836/live/myafroculturelive.m3u8",
+      "source": "iptv-org Côte d’Ivoire country playlist",
+      "discoverySources": [
+        "iptv-org Côte d’Ivoire country playlist"
+      ],
+      "sourceCountry": "CI",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "benie-tv-720p-ci",
+      "name": "Benie TV (720p)",
+      "category": "african",
+      "territories": [
+        "CI"
+      ],
+      "streamUrl": "https://tv.voozmedia.fun/benietv/index.m3u8",
+      "source": "iptv-org Côte d’Ivoire country playlist",
+      "discoverySources": [
+        "iptv-org Côte d’Ivoire country playlist"
+      ],
+      "sourceCountry": "CI",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "champion-tv-ci",
+      "name": "Champion TV",
+      "category": "african",
+      "territories": [
+        "CI"
+      ],
+      "streamUrl": "https://stream.berosat.live/hls/champion-tv/champion-tv.m3u8",
+      "source": "iptv-org Côte d’Ivoire country playlist",
+      "discoverySources": [
+        "iptv-org Côte d’Ivoire country playlist"
+      ],
+      "sourceCountry": "CI",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "exploits-tv-ci",
+      "name": "Exploits TV",
+      "category": "african",
+      "territories": [
+        "CI"
+      ],
+      "streamUrl": "https://stream.berosat.live/hls/exploits-tv/exploits-tv.m3u8",
+      "source": "iptv-org Côte d’Ivoire country playlist",
+      "discoverySources": [
+        "iptv-org Côte d’Ivoire country playlist"
+      ],
+      "sourceCountry": "CI",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "guide-love-tv-720p-ci",
+      "name": "Guide Love TV (720p)",
+      "category": "african",
+      "territories": [
+        "CI"
+      ],
+      "streamUrl": "https://video1.getstreamhosting.com:1936/8056/8056/playlist.m3u8",
+      "source": "iptv-org Côte d’Ivoire country playlist",
+      "discoverySources": [
+        "iptv-org Côte d’Ivoire country playlist"
+      ],
+      "sourceCountry": "CI",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "ivoire-channel-720p-ci",
+      "name": "Ivoire Channel (720p)",
+      "category": "music",
+      "territories": [
+        "CI"
+      ],
+      "streamUrl": "https://video1.getstreamhosting.com:1936/8244/8244/playlist.m3u8",
+      "source": "iptv-org Côte d’Ivoire country playlist",
+      "discoverySources": [
+        "iptv-org Côte d’Ivoire country playlist"
+      ],
+      "sourceCountry": "CI",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "lm-tv-french-720p-not-24-7-ci",
+      "name": "LM TV French (720p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "CI"
+      ],
+      "streamUrl": "https://video1.getstreamhosting.com:1936/8282/8282/playlist.m3u8",
+      "source": "iptv-org Côte d’Ivoire country playlist",
+      "discoverySources": [
+        "iptv-org Côte d’Ivoire country playlist"
+      ],
+      "sourceCountry": "CI",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "miracle-tv-720p-ci",
+      "name": "Miracle TV+ (720p)",
+      "category": "african",
+      "territories": [
+        "CI"
+      ],
+      "streamUrl": "https://strhlslb01.streamakaci.tv/str_mtv_mtv/str_mtv_multi/playlist.m3u8",
+      "source": "iptv-org Côte d’Ivoire country playlist",
+      "discoverySources": [
+        "iptv-org Côte d’Ivoire country playlist"
+      ],
+      "sourceCountry": "CI",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "novela-channel-720p-not-24-7-ci",
+      "name": "Novela Channel (720p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "CI"
+      ],
+      "streamUrl": "https://video1.getstreamhosting.com:1936/8284/8284/playlist.m3u8",
+      "source": "iptv-org Côte d’Ivoire country playlist",
+      "discoverySources": [
+        "iptv-org Côte d’Ivoire country playlist"
+      ],
+      "sourceCountry": "CI",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "ntv-ivory-coast-1080p-not-24-7-ci",
+      "name": "NTV (Ivory Coast) (1080p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "CI"
+      ],
+      "streamUrl": "https://strhlslb01.streamakaci.tv/str_ntv_ntv/str_ntv_ntv_multi/playlist.m3u8",
+      "source": "iptv-org Côte d’Ivoire country playlist",
+      "discoverySources": [
+        "iptv-org Côte d’Ivoire country playlist"
+      ],
+      "sourceCountry": "CI",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "reflet-tv-1080p-ci",
+      "name": "Reflet TV (1080p)",
+      "category": "african",
+      "territories": [
+        "CI"
+      ],
+      "streamUrl": "https://edge-a3.evrideo.tv/8f37c9f0-fe22-44f4-b64a-76ad11730daf_1000026630_HLS/manifest.m3u8",
+      "source": "iptv-org Côte d’Ivoire country playlist",
+      "discoverySources": [
+        "iptv-org Côte d’Ivoire country playlist"
+      ],
+      "sourceCountry": "CI",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "rti-1-1080p-ci",
+      "name": "RTI 1 (1080p)",
+      "category": "african",
+      "territories": [
+        "CI"
+      ],
+      "streamUrl": "https://video1.getstreamhosting.com:1936/8336/8336/playlist.m3u8",
+      "source": "iptv-org Côte d’Ivoire country playlist",
+      "discoverySources": [
+        "iptv-org Côte d’Ivoire country playlist"
+      ],
+      "sourceCountry": "CI",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "rtvc-720p-ci",
+      "name": "RTVC (720p)",
+      "category": "african",
+      "territories": [
+        "CI"
+      ],
+      "streamUrl": "https://cdn140m.panaccess.com/HLS/RTVC/index.m3u8",
+      "source": "iptv-org Côte d’Ivoire country playlist",
+      "discoverySources": [
+        "iptv-org Côte d’Ivoire country playlist"
+      ],
+      "sourceCountry": "CI",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "serie-max-720p-ci",
+      "name": "Serie Max (720p)",
+      "category": "african",
+      "territories": [
+        "CI"
+      ],
+      "streamUrl": "https://video1.getstreamhosting.com:1936/8330/8330/playlist.m3u8",
+      "source": "iptv-org Côte d’Ivoire country playlist",
+      "discoverySources": [
+        "iptv-org Côte d’Ivoire country playlist"
+      ],
+      "sourceCountry": "CI",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "trace-ivoire-1080p-ci",
+      "name": "Trace Ivoire (1080p)",
+      "category": "music",
+      "territories": [
+        "CI"
+      ],
+      "streamUrl": "https://channels.trace.plus/Traceprod/TRACE_IVOIRE_hd/index.m3u8",
+      "source": "iptv-org Côte d’Ivoire country playlist",
+      "discoverySources": [
+        "iptv-org Côte d’Ivoire country playlist"
+      ],
+      "sourceCountry": "CI",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "tv-al-bayane-1080p-ci",
+      "name": "TV Al Bayane (1080p)",
+      "category": "african",
+      "territories": [
+        "CI"
+      ],
+      "streamUrl": "https://api.albayane.ci/streams/tv/playlist.m3u8",
+      "source": "iptv-org Côte d’Ivoire country playlist",
+      "discoverySources": [
+        "iptv-org Côte d’Ivoire country playlist"
+      ],
+      "sourceCountry": "CI",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "a2i-music-720p-not-24-7-sn",
+      "name": "A2i Music (720p) [Not 24/7]",
+      "category": "music",
+      "territories": [
+        "SN"
+      ],
+      "streamUrl": "https://stream.sen-gt.com/A2iMusic/myStream/playlist.m3u8",
+      "source": "iptv-org Senegal country playlist",
+      "discoverySources": [
+        "iptv-org Senegal country playlist"
+      ],
+      "sourceCountry": "SN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "a2i-naija-720p-not-24-7-sn",
+      "name": "A2i Naija (720p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "SN"
+      ],
+      "streamUrl": "https://stream.sen-gt.com/A2iNaija/myStream/playlist.m3u8",
+      "source": "iptv-org Senegal country playlist",
+      "discoverySources": [
+        "iptv-org Senegal country playlist"
+      ],
+      "sourceCountry": "SN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "a2i-religion-720p-not-24-7-sn",
+      "name": "A2i Religion (720p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "SN"
+      ],
+      "streamUrl": "https://stream.sen-gt.com/A2iReligion/myStream/playlist.m3u8",
+      "source": "iptv-org Senegal country playlist",
+      "discoverySources": [
+        "iptv-org Senegal country playlist"
+      ],
+      "sourceCountry": "SN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "a2i-tv-1080p-sn",
+      "name": "A2i TV (1080p)",
+      "category": "african",
+      "territories": [
+        "SN"
+      ],
+      "streamUrl": "https://stream.sen-gt.com/A2itv/myStream/playlist.m3u8",
+      "source": "iptv-org Senegal country playlist",
+      "discoverySources": [
+        "iptv-org Senegal country playlist"
+      ],
+      "sourceCountry": "SN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "ahlou-sunnah-tv-sn",
+      "name": "Ahlou Sunnah TV",
+      "category": "african",
+      "territories": [
+        "SN"
+      ],
+      "streamUrl": "https://tv.sunnahmediagroupe.com/index.m3u8",
+      "source": "iptv-org Senegal country playlist",
+      "discoverySources": [
+        "iptv-org Senegal country playlist"
+      ],
+      "sourceCountry": "SN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "amani-tv-1080p-not-24-7-sn",
+      "name": "Amani TV (1080p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "SN"
+      ],
+      "streamUrl": "https://goccn.cloud/hls/amanitv/index.m3u8",
+      "source": "iptv-org Senegal country playlist",
+      "discoverySources": [
+        "iptv-org Senegal country playlist"
+      ],
+      "sourceCountry": "SN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "chabiba-tv-360p-not-24-7-sn",
+      "name": "Chabiba TV (360p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "SN"
+      ],
+      "streamUrl": "https://endour.net/hls/RUgLAPCbPdF5oPSTX2Hvl/index.m3u8",
+      "source": "iptv-org Senegal country playlist",
+      "discoverySources": [
+        "iptv-org Senegal country playlist"
+      ],
+      "sourceCountry": "SN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "cnm-tv-720p-not-24-7-sn",
+      "name": "CNM TV (720p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "SN"
+      ],
+      "streamUrl": "https://stream.sen-gt.com/cnmtv/myStream/playlist.m3u8",
+      "source": "iptv-org Senegal country playlist",
+      "discoverySources": [
+        "iptv-org Senegal country playlist"
+      ],
+      "sourceCountry": "SN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "diaspora-24-geo-blocked-sn",
+      "name": "Diaspora 24 [Geo-blocked]",
+      "category": "african",
+      "territories": [
+        "SN"
+      ],
+      "streamUrl": "https://vdo3.pro-fhi.net:3218/stream/play.m3u8",
+      "source": "iptv-org Senegal country playlist",
+      "discoverySources": [
+        "iptv-org Senegal country playlist"
+      ],
+      "sourceCountry": "SN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "gms-tv-1080p-sn",
+      "name": "GMS TV (1080p)",
+      "category": "african",
+      "territories": [
+        "SN"
+      ],
+      "streamUrl": "https://acasmedia6.acangroup.org/gmstv/gmstv_output/playlist.m3u8",
+      "source": "iptv-org Senegal country playlist",
+      "discoverySources": [
+        "iptv-org Senegal country playlist"
+      ],
+      "sourceCountry": "SN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "louga-tv-480p-sn",
+      "name": "Louga TV (480p)",
+      "category": "african",
+      "territories": [
+        "SN"
+      ],
+      "streamUrl": "https://stream.sen-gt.com/Mbacke/myStream/playlist.m3u8",
+      "source": "iptv-org Senegal country playlist",
+      "discoverySources": [
+        "iptv-org Senegal country playlist"
+      ],
+      "sourceCountry": "SN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "one-nation-tv-720p-not-24-7-sn",
+      "name": "One Nation TV (720p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "SN"
+      ],
+      "streamUrl": "https://endour.net/hls/One_nationtv/index.m3u8",
+      "source": "iptv-org Senegal country playlist",
+      "discoverySources": [
+        "iptv-org Senegal country playlist"
+      ],
+      "sourceCountry": "SN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "seneweb-tv-geo-blocked-sn",
+      "name": "Seneweb TV [Geo-blocked]",
+      "category": "african",
+      "territories": [
+        "SN"
+      ],
+      "streamUrl": "https://vdo2.pro-fhi.net:3297/stream/play.m3u8",
+      "source": "iptv-org Senegal country playlist",
+      "discoverySources": [
+        "iptv-org Senegal country playlist"
+      ],
+      "sourceCountry": "SN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "senjeunes-tv-480p-not-24-7-sn",
+      "name": "SenJeunes TV (480p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "SN"
+      ],
+      "streamUrl": "https://stream.sen-gt.com/senjeunestv/myStream/playlist.m3u8",
+      "source": "iptv-org Senegal country playlist",
+      "discoverySources": [
+        "iptv-org Senegal country playlist"
+      ],
+      "sourceCountry": "SN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "sunulabel-tv-480p-not-24-7-sn",
+      "name": "SunuLabel TV (480p) [Not 24/7]",
+      "category": "news",
+      "territories": [
+        "SN"
+      ],
+      "streamUrl": "https://live3.acangroup.org:1929/publiclive/sunulabel/playlist.m3u8",
+      "source": "iptv-org Senegal country playlist",
+      "discoverySources": [
+        "iptv-org Senegal country playlist"
+      ],
+      "sourceCountry": "SN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "telemusik-senegal-720p-sn",
+      "name": "TeleMusik Senegal (720p)",
+      "category": "music",
+      "territories": [
+        "SN"
+      ],
+      "streamUrl": "https://58c04fb1d143f.streamlock.net/rezopropartner_1_live/rezopropartner_1_live/playlist.m3u8",
+      "source": "iptv-org Senegal country playlist",
+      "discoverySources": [
+        "iptv-org Senegal country playlist"
+      ],
+      "sourceCountry": "SN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "mercy-tv-sierra-leone-720p-sl",
+      "name": "Mercy TV (Sierra Leone) (720p)",
+      "category": "african",
+      "territories": [
+        "SL"
+      ],
+      "streamUrl": "https://cdn-cloudfront.eu-central-1.prod.ingest.aws-infra.dacast.com/live/bff8bd53-ee89-2c76-6a51-95a0003f7d96/master.m3u8",
+      "source": "iptv-org Sierra Leone country playlist",
+      "discoverySources": [
+        "iptv-org Sierra Leone country playlist"
+      ],
+      "sourceCountry": "SL",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "qtv-gambia-720p-not-24-7-gm",
+      "name": "QTV Gambia (720p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "GM"
+      ],
+      "streamUrl": "https://player.qtv.gm/hls/live.stream.m3u8",
+      "source": "iptv-org Gambia country playlist",
+      "discoverySources": [
+        "iptv-org Gambia country playlist"
+      ],
+      "sourceCountry": "GM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "afrik-info-tv-gn",
+      "name": "Afrik Info TV",
+      "category": "news",
+      "territories": [
+        "GN"
+      ],
+      "streamUrl": "https://kali.vdopanel.com:3119/hybrid/play.m3u8",
+      "source": "iptv-org Guinea country playlist",
+      "discoverySources": [
+        "iptv-org Guinea country playlist"
+      ],
+      "sourceCountry": "GN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "atv-guinea-400p-not-24-7-gn",
+      "name": "ATV (Guinea) (400p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "GN"
+      ],
+      "streamUrl": "https://guineetvdirect.online:3320/live/atvguineelive.m3u8",
+      "source": "iptv-org Guinea country playlist",
+      "discoverySources": [
+        "iptv-org Guinea country playlist"
+      ],
+      "sourceCountry": "GN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "cavi-tv-1080p-gn",
+      "name": "Cavi TV (1080p)",
+      "category": "african",
+      "territories": [
+        "GN"
+      ],
+      "streamUrl": "https://broadlio.com/hls/tv/cavi-tv.m3u8",
+      "source": "iptv-org Guinea country playlist",
+      "discoverySources": [
+        "iptv-org Guinea country playlist"
+      ],
+      "sourceCountry": "GN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "espace-tv-1080p-gn",
+      "name": "Espace TV (1080p)",
+      "category": "news",
+      "territories": [
+        "GN"
+      ],
+      "streamUrl": "https://edge11.vedge.infomaniak.com/livecast/ik:espacetv/manifest.m3u8",
+      "source": "iptv-org Guinea country playlist",
+      "discoverySources": [
+        "iptv-org Guinea country playlist"
+      ],
+      "sourceCountry": "GN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "evasion-tv-gn",
+      "name": "Evasion TV",
+      "category": "african",
+      "territories": [
+        "GN"
+      ],
+      "streamUrl": "https://kali.vdopanel.com:3788/hybrid/play.m3u8",
+      "source": "iptv-org Guinea country playlist",
+      "discoverySources": [
+        "iptv-org Guinea country playlist"
+      ],
+      "sourceCountry": "GN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "gmd-tv-1080p-gn",
+      "name": "GMD TV (1080p)",
+      "category": "african",
+      "territories": [
+        "GN"
+      ],
+      "streamUrl": "https://srv1964792.hstgr.cloud/tv/index.m3u8",
+      "source": "iptv-org Guinea country playlist",
+      "discoverySources": [
+        "iptv-org Guinea country playlist"
+      ],
+      "sourceCountry": "GN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "guinee-tv1-1080p-gn",
+      "name": "Guinee TV1 (1080p)",
+      "category": "entertainment",
+      "territories": [
+        "GN"
+      ],
+      "streamUrl": "https://playtv4k.live/live/gtv1/index.m3u8",
+      "source": "iptv-org Guinea country playlist",
+      "discoverySources": [
+        "iptv-org Guinea country playlist"
+      ],
+      "sourceCountry": "GN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "ibm-soul-tv-1080p-gn",
+      "name": "IBM Soul TV (1080p)",
+      "category": "movies",
+      "territories": [
+        "GN"
+      ],
+      "streamUrl": "https://playtv4k.live/live/ibmsoultv/index.m3u8",
+      "source": "iptv-org Guinea country playlist",
+      "discoverySources": [
+        "iptv-org Guinea country playlist"
+      ],
+      "sourceCountry": "GN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "kaback-tv-1080p-gn",
+      "name": "Kaback TV (1080p)",
+      "category": "african",
+      "territories": [
+        "GN"
+      ],
+      "streamUrl": "https://broadlio.com/hls/tv/kaback-tv.m3u8",
+      "source": "iptv-org Guinea country playlist",
+      "discoverySources": [
+        "iptv-org Guinea country playlist"
+      ],
+      "sourceCountry": "GN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "kalac-tv-1080p-gn",
+      "name": "Kalac TV (1080p)",
+      "category": "african",
+      "territories": [
+        "GN"
+      ],
+      "streamUrl": "https://edge13.vedge.infomaniak.com/livecast/ik:kalactv/chunklist_w280736538.m3u8",
+      "source": "iptv-org Guinea country playlist",
+      "discoverySources": [
+        "iptv-org Guinea country playlist"
+      ],
+      "sourceCountry": "GN",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "canal-3-burkina-faso-bf",
+      "name": "Canal 3 (Burkina Faso)",
+      "category": "african",
+      "territories": [
+        "BF"
+      ],
+      "streamUrl": "https://cs2.push2stream.com/CANAL3BENIN/playlist.m3u8",
+      "source": "iptv-org Burkina Faso country playlist",
+      "discoverySources": [
+        "iptv-org Burkina Faso country playlist"
+      ],
+      "sourceCountry": "BF",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "filinfo-tv-720p-bf",
+      "name": "Filinfo TV (720p)",
+      "category": "news",
+      "territories": [
+        "BF"
+      ],
+      "streamUrl": "https://d3t1ss6x7vm1uz.cloudfront.net/hls/master.m3u8",
+      "source": "iptv-org Burkina Faso country playlist",
+      "discoverySources": [
+        "iptv-org Burkina Faso country playlist"
+      ],
+      "sourceCountry": "BF",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "impact-tv-burkina-faso-bf",
+      "name": "Impact TV (Burkina Faso)",
+      "category": "african",
+      "territories": [
+        "BF"
+      ],
+      "streamUrl": "https://edge11.vedge.infomaniak.com/livecast/ik:impacttv-2/manifest.m3u8",
+      "source": "iptv-org Burkina Faso country playlist",
+      "discoverySources": [
+        "iptv-org Burkina Faso country playlist"
+      ],
+      "sourceCountry": "BF",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "rtb-3-bf",
+      "name": "RTB 3",
+      "category": "african",
+      "territories": [
+        "BF"
+      ],
+      "streamUrl": "https://edge13.vedge.infomaniak.com/livecast/ik:rtb3-1/manifest.m3u8",
+      "source": "iptv-org Burkina Faso country playlist",
+      "discoverySources": [
+        "iptv-org Burkina Faso country playlist"
+      ],
+      "sourceCountry": "BF",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "rtb-360p-not-24-7-bf",
+      "name": "RTB (360p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "BF"
+      ],
+      "streamUrl": "https://edge12.vedge.infomaniak.com/livecast/ik:rtblive1_8/manifest.m3u8",
+      "source": "iptv-org Burkina Faso country playlist",
+      "discoverySources": [
+        "iptv-org Burkina Faso country playlist"
+      ],
+      "sourceCountry": "BF",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "savane-tv-bf",
+      "name": "Savane TV",
+      "category": "african",
+      "territories": [
+        "BF"
+      ],
+      "streamUrl": "https://savane24.tv:5443/LiveApp/streams/Y4fyif69Q0ll6MeH2190896734859843.m3u8",
+      "source": "iptv-org Burkina Faso country playlist",
+      "discoverySources": [
+        "iptv-org Burkina Faso country playlist"
+      ],
+      "sourceCountry": "BF",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "benin-tv-junior-720p-bj",
+      "name": "Benin TV Junior (720p)",
+      "category": "kids",
+      "territories": [
+        "BJ"
+      ],
+      "streamUrl": "https://strhls.streamakaci.tv/ortb/ortb2-multi/playlist.m3u8",
+      "source": "iptv-org Benin country playlist",
+      "discoverySources": [
+        "iptv-org Benin country playlist"
+      ],
+      "sourceCountry": "BJ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "benin-web-tv-720p-bj",
+      "name": "Benin Web TV (720p)",
+      "category": "news",
+      "territories": [
+        "BJ"
+      ],
+      "streamUrl": "https://stream.beninwebtv.bj/2/live/stream.m3u8",
+      "source": "iptv-org Benin country playlist",
+      "discoverySources": [
+        "iptv-org Benin country playlist"
+      ],
+      "sourceCountry": "BJ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "daabaaru-tv-1080p-bj",
+      "name": "Daabaaru TV (1080p)",
+      "category": "african",
+      "territories": [
+        "BJ"
+      ],
+      "streamUrl": "https://tv.daabaaru.bj/hls/live.m3u8",
+      "source": "iptv-org Benin country playlist",
+      "discoverySources": [
+        "iptv-org Benin country playlist"
+      ],
+      "sourceCountry": "BJ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "digital-channel-480p-bj",
+      "name": "Digital Channel (480p)",
+      "category": "african",
+      "territories": [
+        "BJ"
+      ],
+      "streamUrl": "https://stream.digitalchannel.bj/live/ds_64de185c18c9d786a760f01e0e592348.m3u8",
+      "source": "iptv-org Benin country playlist",
+      "discoverySources": [
+        "iptv-org Benin country playlist"
+      ],
+      "sourceCountry": "BJ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "eden-tv-540p-not-24-7-bj",
+      "name": "Eden TV (540p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "BJ"
+      ],
+      "streamUrl": "https://rtmp.edentv.bj/hls/stream.m3u8",
+      "source": "iptv-org Benin country playlist",
+      "discoverySources": [
+        "iptv-org Benin country playlist"
+      ],
+      "sourceCountry": "BJ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "hc2-tv-bj",
+      "name": "HC2 TV",
+      "category": "news",
+      "territories": [
+        "BJ"
+      ],
+      "streamUrl": "https://stream.hc2tv.bj/2/live/stream.m3u8",
+      "source": "iptv-org Benin country playlist",
+      "discoverySources": [
+        "iptv-org Benin country playlist"
+      ],
+      "sourceCountry": "BJ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "icone-tv-1080p-bj",
+      "name": "ICONE TV (1080p)",
+      "category": "news",
+      "territories": [
+        "BJ"
+      ],
+      "streamUrl": "https://lecteur.iconetv.bj/hls/live/streamafrika.m3u8",
+      "source": "iptv-org Benin country playlist",
+      "discoverySources": [
+        "iptv-org Benin country playlist"
+      ],
+      "sourceCountry": "BJ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "kassouatv-720p-bj",
+      "name": "KassouaTV (720p)",
+      "category": "african",
+      "territories": [
+        "BJ"
+      ],
+      "streamUrl": "https://playtv4k.live/live/kassouatv/index.m3u8",
+      "source": "iptv-org Benin country playlist",
+      "discoverySources": [
+        "iptv-org Benin country playlist"
+      ],
+      "sourceCountry": "BJ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "le-nouveau-manager-tv-bj",
+      "name": "Le Nouveau Manager TV",
+      "category": "african",
+      "territories": [
+        "BJ"
+      ],
+      "streamUrl": "https://lnmlive.com/live/lnmtv.m3u8",
+      "source": "iptv-org Benin country playlist",
+      "discoverySources": [
+        "iptv-org Benin country playlist"
+      ],
+      "sourceCountry": "BJ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "ortb-tv-1080i-bj",
+      "name": "ORTB TV (1080i)",
+      "category": "african",
+      "territories": [
+        "BJ"
+      ],
+      "streamUrl": "https://strhls.streamakaci.tv/ortb/ortb1-multi/playlist.m3u8",
+      "source": "iptv-org Benin country playlist",
+      "discoverySources": [
+        "iptv-org Benin country playlist"
+      ],
+      "sourceCountry": "BJ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "speedline-tv-bj",
+      "name": "Speedline TV",
+      "category": "african",
+      "territories": [
+        "BJ"
+      ],
+      "streamUrl": "https://cdn-us-east-prod-ingest-infra-dacast-com.akamaized.net/dbe59037-07a0-4f1c-82a2-7de94b4b62d2/index.m3u8",
+      "source": "iptv-org Benin country playlist",
+      "discoverySources": [
+        "iptv-org Benin country playlist"
+      ],
+      "sourceCountry": "BJ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "tvc-benin-720p-bj",
+      "name": "TVC Benin (720p)",
+      "category": "african",
+      "territories": [
+        "BJ"
+      ],
+      "streamUrl": "https://live.tvcbenin.com/direct/729c37a1d3319ee21991227b1f84c687.sdp/playlist.m3u8",
+      "source": "iptv-org Benin country playlist",
+      "discoverySources": [
+        "iptv-org Benin country playlist"
+      ],
+      "sourceCountry": "BJ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "ac-tv-480p-not-24-7-tg",
+      "name": "AC TV (480p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "TG"
+      ],
+      "streamUrl": "https://ssh101stream.ssh101.com/akamaissh101/ssh101/actvstream/playlist.m3u8",
+      "source": "iptv-org Togo country playlist",
+      "discoverySources": [
+        "iptv-org Togo country playlist"
+      ],
+      "sourceCountry": "TG",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "chandel-tv-720p-tg",
+      "name": "Chandel TV (720p)",
+      "category": "entertainment",
+      "territories": [
+        "TG"
+      ],
+      "streamUrl": "https://kali.vdopanel.com:3660/live/vj6jlam1rlive.m3u8",
+      "source": "iptv-org Togo country playlist",
+      "discoverySources": [
+        "iptv-org Togo country playlist"
+      ],
+      "sourceCountry": "TG",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "dynamic-gospel-tv-480p-not-24-7-tg",
+      "name": "Dynamic Gospel TV (480p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "TG"
+      ],
+      "streamUrl": "https://ssh101stream.ssh101.com/akamaissh101/ssh101/tvdynamicstream/playlist.m3u8",
+      "source": "iptv-org Togo country playlist",
+      "discoverySources": [
+        "iptv-org Togo country playlist"
+      ],
+      "sourceCountry": "TG",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "nw-economie-576p-tg",
+      "name": "NW Economie (576p)",
+      "category": "african",
+      "territories": [
+        "TG"
+      ],
+      "streamUrl": "https://hls.newworldtv.com/nw-economie/video/live.m3u8",
+      "source": "iptv-org Togo country playlist",
+      "discoverySources": [
+        "iptv-org Togo country playlist"
+      ],
+      "sourceCountry": "TG",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "nw-info-2-576p-tg",
+      "name": "NW Info 2 (576p)",
+      "category": "news",
+      "territories": [
+        "TG"
+      ],
+      "streamUrl": "https://hls.newworldtv.com/nw-info-2/video/live.m3u8",
+      "source": "iptv-org Togo country playlist",
+      "discoverySources": [
+        "iptv-org Togo country playlist"
+      ],
+      "sourceCountry": "TG",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "nw-info-576p-tg",
+      "name": "NW Info (576p)",
+      "category": "news",
+      "territories": [
+        "TG"
+      ],
+      "streamUrl": "https://hls.newworldtv.com/nw-info/video/live.m3u8",
+      "source": "iptv-org Togo country playlist",
+      "discoverySources": [
+        "iptv-org Togo country playlist"
+      ],
+      "sourceCountry": "TG",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "nw-magazine-576p-tg",
+      "name": "NW Magazine (576p)",
+      "category": "entertainment",
+      "territories": [
+        "TG"
+      ],
+      "streamUrl": "https://hls.newworldtv.com/nw-magazine/video/live.m3u8",
+      "source": "iptv-org Togo country playlist",
+      "discoverySources": [
+        "iptv-org Togo country playlist"
+      ],
+      "sourceCountry": "TG",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "rt-jva-720p-not-24-7-tg",
+      "name": "RT JVA (720p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "TG"
+      ],
+      "streamUrl": "https://cdn140m.panaccess.com/HLS/RTVJA/index.m3u8",
+      "source": "iptv-org Togo country playlist",
+      "discoverySources": [
+        "iptv-org Togo country playlist"
+      ],
+      "sourceCountry": "TG",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "sos-docteur-tv-480p-not-24-7-tg",
+      "name": "SOS Docteur TV (480p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "TG"
+      ],
+      "streamUrl": "https://wmoy82n4y2a7-hls-live.5centscdn.com/sostv/live.stream/playlist.m3u8",
+      "source": "iptv-org Togo country playlist",
+      "discoverySources": [
+        "iptv-org Togo country playlist"
+      ],
+      "sourceCountry": "TG",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "television-espoir-47-720p-tg",
+      "name": "Television Espoir 47 (720p)",
+      "category": "african",
+      "territories": [
+        "TG"
+      ],
+      "streamUrl": "https://cdn140m.panaccess.com/HLS/Espoir47/index.m3u8",
+      "source": "iptv-org Togo country playlist",
+      "discoverySources": [
+        "iptv-org Togo country playlist"
+      ],
+      "sourceCountry": "TG",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "tvt-togo-720p-not-24-7-tg",
+      "name": "TVT (Togo) (720p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "TG"
+      ],
+      "streamUrl": "http://69.64.57.208/tvt/playlist.m3u8",
+      "source": "iptv-org Togo country playlist",
+      "discoverySources": [
+        "iptv-org Togo country playlist"
+      ],
+      "sourceCountry": "TG",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "dounia-tv-ne",
+      "name": "Dounia TV",
+      "category": "african",
+      "territories": [
+        "NE"
+      ],
+      "streamUrl": "https://live20.bozztv.com/dvrfl06/astv/astv-douniatv/index.m3u8",
+      "source": "iptv-org Niger country playlist",
+      "discoverySources": [
+        "iptv-org Niger country playlist"
+      ],
+      "sourceCountry": "NE",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "saraounia-tv-ne",
+      "name": "Saraounia TV",
+      "category": "african",
+      "territories": [
+        "NE"
+      ],
+      "streamUrl": "https://live20.bozztv.com/dvrfl06/astv/astv-saraouna/index.m3u8",
+      "source": "iptv-org Niger country playlist",
+      "discoverySources": [
+        "iptv-org Niger country playlist"
+      ],
+      "sourceCountry": "NE",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "storychannel-tv-720p-ne",
+      "name": "StoryChannel TV (720p)",
+      "category": "african",
+      "territories": [
+        "NE"
+      ],
+      "streamUrl": "https://136044159.r.cdnsun.net/storychannel.m3u8",
+      "source": "iptv-org Niger country playlist",
+      "discoverySources": [
+        "iptv-org Niger country playlist",
+        "iptv-org Mali country playlist",
+        "iptv-org Mauritania country playlist"
+      ],
+      "sourceCountry": "NE",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "tal-tv-1080p-ne",
+      "name": "Tal TV (1080p)",
+      "category": "entertainment",
+      "territories": [
+        "NE"
+      ],
+      "streamUrl": "https://mediaserver1.castpin.com/hls/taltv/index.m3u8",
+      "source": "iptv-org Niger country playlist",
+      "discoverySources": [
+        "iptv-org Niger country playlist"
+      ],
+      "sourceCountry": "NE",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "tele-sahel-1080p-ne",
+      "name": "Tele Sahel (1080p)",
+      "category": "african",
+      "territories": [
+        "NE"
+      ],
+      "streamUrl": "https://mediaserver1.castpin.com/hls/telesahel/index.m3u8",
+      "source": "iptv-org Niger country playlist",
+      "discoverySources": [
+        "iptv-org Niger country playlist"
+      ],
+      "sourceCountry": "NE",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "d3-tv-720p-ml",
+      "name": "D3 TV (720p)",
+      "category": "entertainment",
+      "territories": [
+        "ML"
+      ],
+      "streamUrl": "https://lbgo.bozztv.com/ssh101/ssh101/d3tvnet/playlist.m3u8",
+      "source": "iptv-org Mali country playlist",
+      "discoverySources": [
+        "iptv-org Mali country playlist"
+      ],
+      "sourceCountry": "ML",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "meie-tv-mali-1080p-ml",
+      "name": "Meie TV Mali (1080p)",
+      "category": "african",
+      "territories": [
+        "ML"
+      ],
+      "streamUrl": "https://meietv.eglisemeiemali.org/hls/meie.m3u8",
+      "source": "iptv-org Mali country playlist",
+      "discoverySources": [
+        "iptv-org Mali country playlist"
+      ],
+      "sourceCountry": "ML",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "ortm-1-ml",
+      "name": "ORTM 1",
+      "category": "african",
+      "territories": [
+        "ML"
+      ],
+      "streamUrl": "https://cs2.push2stream.com/ORTM-DVR/playlist.m3u8",
+      "source": "iptv-org Mali country playlist",
+      "discoverySources": [
+        "iptv-org Mali country playlist"
+      ],
+      "sourceCountry": "ML",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "tm1-tv-360p-not-24-7-ml",
+      "name": "TM1 TV (360p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "ML"
+      ],
+      "streamUrl": "http://69.64.57.208/tm1/playlist.m3u8",
+      "source": "iptv-org Mali country playlist",
+      "discoverySources": [
+        "iptv-org Mali country playlist"
+      ],
+      "sourceCountry": "ML",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "sahara-24-1080p-mr",
+      "name": "Sahara 24 (1080p)",
+      "category": "news",
+      "territories": [
+        "MR"
+      ],
+      "streamUrl": "https://live.saharamedias.net:3317/live/shara24live.m3u8",
+      "source": "iptv-org Mauritania country playlist",
+      "discoverySources": [
+        "iptv-org Mauritania country playlist"
+      ],
+      "sourceCountry": "MR",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "acn-tv-1080p-cm",
+      "name": "ACN TV (1080p)",
+      "category": "news",
+      "territories": [
+        "CM"
+      ],
+      "streamUrl": "https://cdn.acnlive.net/LiveApp/streams/hold_the_line.m3u8",
+      "source": "iptv-org Cameroon country playlist",
+      "discoverySources": [
+        "iptv-org Cameroon country playlist"
+      ],
+      "sourceCountry": "CM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "afrique54-tv-720p-cm",
+      "name": "Afrique54 TV (720p)",
+      "category": "news",
+      "territories": [
+        "CM"
+      ],
+      "streamUrl": "https://video1.getstreamhosting.com:1936/8318/8318/playlist.m3u8",
+      "source": "iptv-org Cameroon country playlist",
+      "discoverySources": [
+        "iptv-org Cameroon country playlist"
+      ],
+      "sourceCountry": "CM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "afrique-media-720p-cm",
+      "name": "Afrique Media (720p)",
+      "category": "news",
+      "territories": [
+        "CM"
+      ],
+      "streamUrl": "https://cloud.odysee.live/content/fe06b3cdc9412e359368b2455b6ea5e93856e382/master.m3u8",
+      "source": "iptv-org Cameroon country playlist",
+      "discoverySources": [
+        "iptv-org Cameroon country playlist"
+      ],
+      "sourceCountry": "CM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "allo-cine-1080p-cm",
+      "name": "Allo Cine (1080p)",
+      "category": "movies",
+      "territories": [
+        "CM"
+      ],
+      "streamUrl": "https://d1yl6bf4hrzbr0.cloudfront.net/v1/master/3722c60a815c199d9c0ef36c5b73da68a62b09d1/cc-5km3zs4zs9sp0/allo.m3u8",
+      "source": "iptv-org Cameroon country playlist",
+      "discoverySources": [
+        "iptv-org Cameroon country playlist"
+      ],
+      "sourceCountry": "CM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "balafon-tv-geo-blocked-cm",
+      "name": "Balafon TV [Geo-blocked]",
+      "category": "news",
+      "territories": [
+        "CM"
+      ],
+      "streamUrl": "https://broadcasting-channels.com:9044/hls/test.m3u8",
+      "source": "iptv-org Cameroon country playlist",
+      "discoverySources": [
+        "iptv-org Cameroon country playlist"
+      ],
+      "sourceCountry": "CM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "cam-10-tv-720p-cm",
+      "name": "CAM 10 TV (720p)",
+      "category": "african",
+      "territories": [
+        "CM"
+      ],
+      "streamUrl": "https://stream.it-innov.com/cam10tv/index.m3u8",
+      "source": "iptv-org Cameroon country playlist",
+      "discoverySources": [
+        "iptv-org Cameroon country playlist"
+      ],
+      "sourceCountry": "CM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "crtv-cameroon-1080p-cm",
+      "name": "CRTV (Cameroon) (1080p)",
+      "category": "african",
+      "territories": [
+        "CM"
+      ],
+      "streamUrl": "https://10gb1.acangroup.org:1929/crtv/crtv_all/playlist.m3u8",
+      "source": "iptv-org Cameroon country playlist",
+      "discoverySources": [
+        "iptv-org Cameroon country playlist"
+      ],
+      "sourceCountry": "CM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "crtv-news-1080p-cm",
+      "name": "CRTV News (1080p)",
+      "category": "news",
+      "territories": [
+        "CM"
+      ],
+      "streamUrl": "https://live1.acangroup.org:1929/publiclive/crtv_news/playlist.m3u8",
+      "source": "iptv-org Cameroon country playlist",
+      "discoverySources": [
+        "iptv-org Cameroon country playlist"
+      ],
+      "sourceCountry": "CM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "crtv-sports-and-entertainment-sd-360p-cm",
+      "name": "CRTV Sports and Entertainment SD (360p)",
+      "category": "sports",
+      "territories": [
+        "CM"
+      ],
+      "streamUrl": "https://live1.acangroup.org:1929/publiclive/crtv_sport/playlist.m3u8",
+      "source": "iptv-org Cameroon country playlist",
+      "discoverySources": [
+        "iptv-org Cameroon country playlist"
+      ],
+      "sourceCountry": "CM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "dream-channel-1080p-cm",
+      "name": "Dream Channel (1080p)",
+      "category": "african",
+      "territories": [
+        "CM"
+      ],
+      "streamUrl": "https://webtv.dreamtv.cm/memfs/e4f1dd84-8a47-4164-add4-d024efd9a1fa.m3u8",
+      "source": "iptv-org Cameroon country playlist",
+      "discoverySources": [
+        "iptv-org Cameroon country playlist"
+      ],
+      "sourceCountry": "CM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "for-you-tv-cm",
+      "name": "For You TV",
+      "category": "news",
+      "territories": [
+        "CM"
+      ],
+      "streamUrl": "https://stream.az-multimedia.com:3325/live/foryoutvlive.m3u8",
+      "source": "iptv-org Cameroon country playlist",
+      "discoverySources": [
+        "iptv-org Cameroon country playlist"
+      ],
+      "sourceCountry": "CM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "kemet-tv-cm",
+      "name": "Kemet TV",
+      "category": "african",
+      "territories": [
+        "CM"
+      ],
+      "streamUrl": "https://kemettv.cm/memfs/4e7fb105-9f92-4e8d-a7cd-09923f17a577.m3u8",
+      "source": "iptv-org Cameroon country playlist",
+      "discoverySources": [
+        "iptv-org Cameroon country playlist"
+      ],
+      "sourceCountry": "CM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "laura-dave-media-tv-720p-cm",
+      "name": "Laura Dave Media TV (720p)",
+      "category": "african",
+      "territories": [
+        "CM"
+      ],
+      "streamUrl": "https://streaming.lauradavemedia.com/ldm/index.m3u8",
+      "source": "iptv-org Cameroon country playlist",
+      "discoverySources": [
+        "iptv-org Cameroon country playlist"
+      ],
+      "sourceCountry": "CM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "my-righteous-tv-cm",
+      "name": "My Righteous TV",
+      "category": "african",
+      "territories": [
+        "CM"
+      ],
+      "streamUrl": "https://live20.bozztv.com/ssh101/ssh101/myrighteous/playlist.m3u8",
+      "source": "iptv-org Cameroon country playlist",
+      "discoverySources": [
+        "iptv-org Cameroon country playlist"
+      ],
+      "sourceCountry": "CM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "my-tv-channel-720p-not-24-7-cm",
+      "name": "My TV Channel (720p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "CM"
+      ],
+      "streamUrl": "http://connectiktv.ddns.net:5000/mytvchannel/@mytvchannel/playlist.m3u8",
+      "source": "iptv-org Cameroon country playlist",
+      "discoverySources": [
+        "iptv-org Cameroon country playlist"
+      ],
+      "sourceCountry": "CM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "panafrican-media-tv-480p-cm",
+      "name": "Panafrican Media TV (480p)",
+      "category": "news",
+      "territories": [
+        "CM"
+      ],
+      "streamUrl": "https://live20.bozztv.com/giatv/giatv-pmtv/pmtv/playlist.m3u8",
+      "source": "iptv-org Cameroon country playlist",
+      "discoverySources": [
+        "iptv-org Cameroon country playlist"
+      ],
+      "sourceCountry": "CM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "play-tv-cameroon-720p-not-24-7-cm",
+      "name": "Play TV (Cameroon) (720p) [Not 24/7]",
+      "category": "music",
+      "territories": [
+        "CM"
+      ],
+      "streamUrl": "http://connectiktv.ddns.net:5000/playtv/@playtv/playlist.m3u8",
+      "source": "iptv-org Cameroon country playlist",
+      "discoverySources": [
+        "iptv-org Cameroon country playlist"
+      ],
+      "sourceCountry": "CM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "plex-tv-720p-cm",
+      "name": "PLEX TV (720p)",
+      "category": "entertainment",
+      "territories": [
+        "CM"
+      ],
+      "streamUrl": "http://connectiktv.ddns.net:5000/plextv/@plextv/playlist.m3u8",
+      "source": "iptv-org Cameroon country playlist",
+      "discoverySources": [
+        "iptv-org Cameroon country playlist"
+      ],
+      "sourceCountry": "CM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "tr24-television-720p-cm",
+      "name": "TR24 Television (720p)",
+      "category": "entertainment",
+      "territories": [
+        "CM"
+      ],
+      "streamUrl": "https://stream.it-innov.com/tr24/index.m3u8",
+      "source": "iptv-org Cameroon country playlist",
+      "discoverySources": [
+        "iptv-org Cameroon country playlist"
+      ],
+      "sourceCountry": "CM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "beb-tv-720p-cg",
+      "name": "Beb TV (720p)",
+      "category": "african",
+      "territories": [
+        "CG"
+      ],
+      "streamUrl": "https://live-hls-qunv.livepush.io/live_cdn/em8A-kbzIfHqu73/index.m3u8",
+      "source": "iptv-org Republic of the Congo country playlist",
+      "discoverySources": [
+        "iptv-org Republic of the Congo country playlist"
+      ],
+      "sourceCountry": "CG",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "drtv-international-cg",
+      "name": "DRTV International",
+      "category": "african",
+      "territories": [
+        "CG"
+      ],
+      "streamUrl": "https://vps122407.serveur-vps.net/hls/drtv.m3u8",
+      "source": "iptv-org Republic of the Congo country playlist",
+      "discoverySources": [
+        "iptv-org Republic of the Congo country playlist"
+      ],
+      "sourceCountry": "CG",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "esaie-45-tele-cg",
+      "name": "Esaie 45 Tele",
+      "category": "african",
+      "territories": [
+        "CG"
+      ],
+      "streamUrl": "https://stream.berosat.live/hls/esaie45-tv/esaie45-tv.m3u8",
+      "source": "iptv-org Republic of the Congo country playlist",
+      "discoverySources": [
+        "iptv-org Republic of the Congo country playlist"
+      ],
+      "sourceCountry": "CG",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "ev-tele-720p-cg",
+      "name": "Ev-tele (720p)",
+      "category": "african",
+      "territories": [
+        "CG"
+      ],
+      "streamUrl": "https://playtv4k.live/live/EVTELE/index.m3u8",
+      "source": "iptv-org Republic of the Congo country playlist",
+      "discoverySources": [
+        "iptv-org Republic of the Congo country playlist"
+      ],
+      "sourceCountry": "CG",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "tele-congo-720p-cg",
+      "name": "Tele Congo (720p)",
+      "category": "african",
+      "territories": [
+        "CG"
+      ],
+      "streamUrl": "http://51.254.199.122:8080/telecongo/index.m3u8",
+      "source": "iptv-org Republic of the Congo country playlist",
+      "discoverySources": [
+        "iptv-org Republic of the Congo country playlist"
+      ],
+      "sourceCountry": "CG",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "soltv-equatorial-guinea-720p-gq",
+      "name": "SolTV (Equatorial Guinea) (720p)",
+      "category": "entertainment",
+      "territories": [
+        "GQ"
+      ],
+      "streamUrl": "https://stream.solmediaeg.com/soltv/soltv.m3u8",
+      "source": "iptv-org Equatorial Guinea country playlist",
+      "discoverySources": [
+        "iptv-org Equatorial Guinea country playlist"
+      ],
+      "sourceCountry": "GQ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "tvge-gq",
+      "name": "TVGE",
+      "category": "african",
+      "territories": [
+        "GQ"
+      ],
+      "streamUrl": "http://rtmp.ott.mx1.com/tvge1/tvge1/playlist.m3u8",
+      "source": "iptv-org Equatorial Guinea country playlist",
+      "discoverySources": [
+        "iptv-org Equatorial Guinea country playlist"
+      ],
+      "sourceCountry": "GQ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "tele-tchad-1080p-td",
+      "name": "Tele Tchad (1080p)",
+      "category": "african",
+      "territories": [
+        "TD"
+      ],
+      "streamUrl": "https://strhlslb01.streamakaci.tv/str_tchad_tchad/str_tchad_multi/playlist.m3u8",
+      "source": "iptv-org Chad country playlist",
+      "discoverySources": [
+        "iptv-org Chad country playlist"
+      ],
+      "sourceCountry": "TD",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-25",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
     }
   ],
   "discoverySources": [
@@ -4802,7 +7636,39 @@
     "SS",
     "ET",
     "SO",
-    "DJ"
+    "DJ",
+    "ZA",
+    "BW",
+    "MW",
+    "MZ",
+    "ZM",
+    "ZW",
+    "NA",
+    "LS",
+    "SZ",
+    "AO",
+    "NG",
+    "GH",
+    "CI",
+    "SN",
+    "SL",
+    "LR",
+    "GM",
+    "GN",
+    "GW",
+    "BF",
+    "BJ",
+    "TG",
+    "NE",
+    "ML",
+    "MR",
+    "CM",
+    "CG",
+    "GA",
+    "GQ",
+    "CF",
+    "TD",
+    "ST"
   ],
   "latestTechnicalCheck": {
     "runId": 51512852618,

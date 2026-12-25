@@ -1,0 +1,41 @@
+{
+  "territory": "TZ",
+  "updatedAt": "2026-12-25",
+  "status": "test-only",
+  "note": "Only Mahaasin TV passed HLS, Android WebView CORS and an 8-second FFmpeg sample at 1280x720. Its broadcast rights remain unconfirmed, so it is not included in the approved live catalogue. Other named local feeds failed the current endpoint checks.",
+  "channels": [
+    {
+      "id": "mahaasin-tv",
+      "name": "Mahaasin TV",
+      "category": "african",
+      "streamUrl": "https://mahaasintv.livebox.co.in/mahaasintvhls/mahaasintv.m3u8",
+      "rightsStatus": "unconfirmed",
+      "auditNote": "HLS manifest and media segment reachable; WebView CORS passed; FFmpeg decoded an 8-second 1280x720 sample. Rights review is still pending.",
+      "testNote": "TEST ONLY — HLS, Android WebView CORS and an 8-second FFmpeg sample passed at 1280×720. Broadcast rights are not yet confirmed; this is not an approved channel."
+    },
+    {
+      "id": "tbc1",
+      "name": "TBC1",
+      "category": "news",
+      "streamUrl": null,
+      "rightsStatus": "unconfirmed",
+      "auditNote": "Primary candidate timed out; alternate candidate returned HTTP 404. Waiting for a verified official feed."
+    },
+    {
+      "id": "tbc2",
+      "name": "TBC2",
+      "category": "entertainment",
+      "streamUrl": null,
+      "rightsStatus": "unconfirmed",
+      "auditNote": "Both candidate URLs returned HTTP 404. Waiting for a verified official feed."
+    },
+    {
+      "id": "tanzania-safari-channel",
+      "name": "Tanzania Safari Channel",
+      "category": "documentary",
+      "streamUrl": null,
+      "rightsStatus": "unconfirmed",
+      "auditNote": "Both candidate URLs returned HTTP 404. Waiting for a verified official feed."
+    }
+  ]
+}

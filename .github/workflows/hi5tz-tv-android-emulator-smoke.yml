@@ -72,11 +72,18 @@ jobs:
             adb shell am force-stop com.hi5tz.tv
             adb shell am start -W -n com.hi5tz.tv/.MainActivity
             for second in $(seq 1 1300); do
-              adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I > /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
+              adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I HI5TZ_TV_PIP:I HI5TZ_VLC:I > /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
+              if [ ! -f /tmp/hi5tz-smoke/pip-verified.txt ] && grep -Eq 'CHANNEL_PLAYBACK_OK_[0-9]+=' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log; then
+                adb shell input keyevent 3
+                sleep 3
+                adb logcat -d -s HI5TZ_TV_PIP:I > /tmp/hi5tz-smoke/pip.log
+                if grep -q 'ENTERED' /tmp/hi5tz-smoke/pip.log; then touch /tmp/hi5tz-smoke/pip-verified.txt; fi
+                adb shell am start -W -n com.hi5tz.tv/.MainActivity || true
+              fi
               if grep -q 'CHANNEL_PLAYBACK_COMPLETE=50' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log; then break; fi
               sleep 1
             done
-            adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I > /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
+            adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I HI5TZ_TV_PIP:I HI5TZ_VLC:I > /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
             adb shell dumpsys activity activities > /tmp/hi5tz-smoke/activities.txt
             adb shell dumpsys webviewupdate > /tmp/hi5tz-smoke/webview.txt || true
             cat /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
@@ -85,6 +92,7 @@ jobs:
             grep -Eq 'CHANNEL_PLAYBACK_TRY_50=' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
             grep -Eq 'CHANNEL_PLAYBACK_COMPLETE=50' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
             grep -Eq 'CHANNEL_PLAYBACK_SUCCESSES=(4[0-9]|50)/50' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
+            test -f /tmp/hi5tz-smoke/pip-verified.txt
 
       - name: Upload emulator diagnostics
         if: always()

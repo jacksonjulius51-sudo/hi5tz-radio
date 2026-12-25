@@ -62,11 +62,11 @@ def discover_official_sources(candidate):
             page_checks.append({"url": url, "error": str(error)[:180]})
             continue
         decoded = html.unescape(body).replace("\\/", "/")
-        for match in re.findall(r'https?://[^\\s"\\'<>\\\\]+', decoded, re.I):
-            candidate_url = match.rstrip(");,]}\\\'")
-            if re.search(r'\\.m3u8(?:[?#]|$)', candidate_url, re.I):
+        for match in re.findall(r"""https?://[^\s"'<>\\]+""", decoded, re.I):
+            candidate_url = match.rstrip(");,]}'")
+            if re.search(r"""\.m3u8(?:[?#]|$)""", candidate_url, re.I):
                 found_streams.add(candidate_url)
-        for raw in re.findall(r'''(?:src|href)\\s*=\\s*["']([^"']+)["']''', decoded, re.I):
+        for raw in re.findall(r'''(?:src|href)\s*=\s*["']([^"']+)["']''', decoded, re.I):
             absolute = urljoin(final_url, html.unescape(raw))
             if not absolute.startswith("https://"):
                 continue

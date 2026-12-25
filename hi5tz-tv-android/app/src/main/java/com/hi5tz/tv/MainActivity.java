@@ -114,8 +114,9 @@ public class MainActivity extends Activity {
     // Debug/emulator-only playback test. Release builds never auto-select channels.
     private void startSmokePlaybackAttempt() {
         if (webView == null) return;
-        if (smokeChannelAttempts >= 5) {
-            Log.i("HI5TZ_TV_SMOKE", "NEWS_PLAYBACK_HD_SUCCESSES=" + smokeHdSuccesses + "/5");
+        if (smokeChannelAttempts >= 50) {
+            Log.i("HI5TZ_TV_SMOKE", "CHANNEL_PLAYBACK_COMPLETE=50");
+            Log.i("HI5TZ_TV_SMOKE", "CHANNEL_PLAYBACK_HD_SUCCESSES=" + smokeHdSuccesses + "/50");
             return;
         }
         smokeChannelAttempts++;
@@ -123,7 +124,7 @@ public class MainActivity extends Activity {
         webView.evaluateJavascript(
             "(function(){var news=Array.from(document.querySelectorAll('.news-feature-shelf [data-id]'));var grid=Array.from(document.querySelectorAll('.channel-card'));var cards=news.concat(grid);var b=cards.find(function(x){return x.dataset.hi5tzSmokeTried!=='1'});if(!b)return 'NO_UNTRIED_NEWS_CHANNEL';b.dataset.hi5tzSmokeTried='1';var n=(b.innerText||'').replace(/\\s+/g,' ').slice(0,100);b.click();return n;})()",
             value -> {
-                Log.i("HI5TZ_TV_SMOKE", "NEWS_PLAYBACK_TRY_" + smokeChannelAttempts + "=" + value);
+                Log.i("HI5TZ_TV_SMOKE", "CHANNEL_PLAYBACK_TRY_" + smokeChannelAttempts + "=" + value);
                 new Handler(Looper.getMainLooper()).postDelayed(this::pollSmokePlayback, 1000);
             }
         );
@@ -137,16 +138,16 @@ public class MainActivity extends Activity {
             value -> {
                 if (value != null && value.contains("HD_OK:")) {
                     smokeHdSuccesses++;
-                    Log.i("HI5TZ_TV_SMOKE", "NEWS_PLAYBACK_HD_OK_" + smokeChannelAttempts + "=" + value);
+                    Log.i("HI5TZ_TV_SMOKE", "CHANNEL_PLAYBACK_HD_OK_" + smokeChannelAttempts + "=" + value);
                     startSmokePlaybackAttempt();
                     return;
                 }
                 if (smokePlaybackPolls >= 20) {
-                    Log.i("HI5TZ_TV_SMOKE", "NEWS_PLAYBACK_ATTEMPT_TIMEOUT_" + smokeChannelAttempts + "=" + value);
+                    Log.i("HI5TZ_TV_SMOKE", "CHANNEL_PLAYBACK_ATTEMPT_TIMEOUT_" + smokeChannelAttempts + "=" + value);
                     startSmokePlaybackAttempt();
                     return;
                 }
-                if (smokePlaybackPolls % 5 == 0) Log.i("HI5TZ_TV_SMOKE", "NEWS_PLAYBACK_POLL_" + smokeChannelAttempts + "=" + value);
+                if (smokePlaybackPolls % 5 == 0) Log.i("HI5TZ_TV_SMOKE", "CHANNEL_PLAYBACK_POLL_" + smokeChannelAttempts + "=" + value);
                 new Handler(Looper.getMainLooper()).postDelayed(this::pollSmokePlayback, 1000);
             }
         );

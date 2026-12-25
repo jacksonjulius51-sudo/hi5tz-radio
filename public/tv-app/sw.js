@@ -1,5 +1,5 @@
-const CACHE="hi5tz-tv-v22";
-const CORE=["/tv-app/","/tv-app/tv.css?v=28","/tv-app/tv.js?v=42","/tv-app/manifest.webmanifest","/hi5tz-tv-official-logo.webp"];
+const CACHE="hi5tz-tv-v23";
+const CORE=["/tv-app/","/tv-app/tv.css?v=29","/tv-app/tv.js?v=43","/tv-app/manifest.webmanifest","/hi5tz-tv-official-logo.webp"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{
   const cache=await caches.open(CACHE);
   await cache.addAll(CORE);

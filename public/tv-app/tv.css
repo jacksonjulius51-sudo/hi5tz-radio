@@ -471,3 +471,13 @@ body.hi5tz-mini-mode>.sticky-stage #video{max-height:150px!important}
 /* HI5TZ expanded feature surfaces */
 #hi5tz-ambient{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at center,#17375a 0%,#07172b 58%,#030a13 100%);color:#e7bd69;text-align:center;cursor:pointer}
 #hi5tz-ambient[hidden]{display:none}.ambient-brand{font:900 clamp(34px,8vw,72px) Manrope;letter-spacing:-2px}.ambient-brand b{color:#fff}.ambient-clock{font:300 clamp(54px,13vw,110px) Manrope;color:#f5f7fb;letter-spacing:3px}.ambient-brand+ .ambient-clock{margin-top:14px}#hi5tz-ambient small{color:#aebfd0;letter-spacing:2px;font-size:10px}
+
+/* Playback controls stay below the video frame, never over the native controls. */
+.hi5tz-volume{display:flex;align-items:center;gap:12px;min-height:42px;padding:7px 12px;border-top:1px solid #38bdf844;background:#06172b;color:#e8c47d;font:800 9px Manrope,sans-serif;letter-spacing:1px}
+.hi5tz-volume input{flex:1;min-width:80px;accent-color:#38bdf8;cursor:pointer}
+.hi5tz-volume button{border:1px solid #38bdf877;border-radius:6px;padding:7px 11px;background:#0b2440;color:#d8f2ff;font:800 9px Manrope;cursor:pointer}
+.hi5tz-volume output{min-width:38px;text-align:right;color:#8bdcff;font-variant-numeric:tabular-nums}
+.hi5tz-volume label{white-space:nowrap}
+@media(max-width:600px){.hi5tz-volume{gap:8px;padding:6px 9px}.hi5tz-volume label{font-size:8px}.hi5tz-volume button{padding:7px 9px}}
+/* Do not interrupt channel launch/close with full-screen modal overlays. */
+#channel-launch,#channel-exit{display:none!important}

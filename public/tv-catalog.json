@@ -13,6 +13,7 @@
     "publishRule": "Publish only feeds that passed a short FFmpeg sample at 1280x720 or higher, an Android WebView CORS check of the HLS playlist and first media object, and the catalogue territory check. These checks do not prove continuous programming, actual in-app playback, regional access or broadcast licensing. Never bypass DRM, authentication, paywalls or geo-restrictions.",
     "rightsNotice": "Public directory listing is not proof of broadcast rights. Only streams with appropriate authorization should be distributed; remove feeds on rights complaints.",
     "coverageRegions": [
+      "North Africa",
       "West Africa",
       "Central Africa",
       "East Africa",
@@ -37,7 +38,9 @@
       "SS",
       "SO"
     ],
-    "localChannelCoverageNote": "Build a dedicated local/national channel collection for each priority market: Kenya, Tanzania, Uganda, Rwanda, Burundi, South Sudan and Somalia. Do not label coverage complete until channel inventory and playback checks are completed for that country."
+    "localChannelCoverageNote": "HI5TZ TV must build local/national TV collections for every African country across all five African regions (North, West, Central, East and Southern Africa), not only the seven East African priority markets. Every country should have its own browseable country section. Do not claim a country is complete until its broadcaster inventory has been researched and its feeds have passed technical, territory and rights checks.",
+    "localChannelCoverage": "continent-wide-country-by-country",
+    "localCoverageRequirement": "All African countries in all five regions; the seven East African markets are an initial priority, not the limit."
   },
   "audit": {
     "runId": "51758102653",

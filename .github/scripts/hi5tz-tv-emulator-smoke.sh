@@ -44,9 +44,9 @@ test "$installed" = "1"
 
 timeout 20s "${ADB[@]}" logcat -c || true
 timeout 20s "${ADB[@]}" shell am force-stop com.hi5tz.tv || true
-timeout 30s "${ADB[@]}" shell am start -n com.hi5tz.tv/.MainActivity > /tmp/hi5tz-smoke/launch.txt 2>&1 || true
 
-# Keep a live logcat stream so emulator diagnostics survive slow or intermittent ADB responses.
+# Start capturing diagnostics before launch so a fast WebView page load cannot
+# emit PAGE_FINISHED or catalogue-ready events before logcat is attached.
 "${ADB[@]}" logcat -v time -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I HI5TZ_TV_PIP:I HI5TZ_VLC:I > /tmp/hi5tz-smoke/hi5tz-tv-smoke.log 2>&1 &
 LOGCAT_PID=$!
 cleanup() {
@@ -54,6 +54,8 @@ cleanup() {
   wait "$LOGCAT_PID" >/dev/null 2>&1 || true
 }
 trap cleanup EXIT
+
+timeout 30s "${ADB[@]}" shell am start -n com.hi5tz.tv/.MainActivity > /tmp/hi5tz-smoke/launch.txt 2>&1 || true
 
 for second in $(seq 1 1300); do
   if [ ! -f /tmp/hi5tz-smoke/pip-verified.txt ] && grep -Eq 'CHANNEL_PLAYBACK_OK_[0-9]+=' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log; then

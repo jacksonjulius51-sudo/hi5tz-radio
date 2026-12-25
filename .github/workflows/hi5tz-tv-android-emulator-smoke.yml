@@ -22,7 +22,7 @@ concurrency:
 jobs:
   install-and-load:
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 50
     env:
       ANDROID_I_WANT_MY_TCG: "yes"
     steps:

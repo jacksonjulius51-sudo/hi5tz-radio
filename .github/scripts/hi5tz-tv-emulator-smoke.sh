@@ -42,8 +42,9 @@ for attempt in 1 2; do
     cat "/tmp/hi5tz-smoke/install-attempt-$attempt.txt"
     installed=1
     break
+  else
+    status=$?
   fi
-  status=$?
   echo "Install attempt $attempt failed (exit $status)."
   cat "/tmp/hi5tz-smoke/install-attempt-$attempt.txt" || true
   adb devices -l || true

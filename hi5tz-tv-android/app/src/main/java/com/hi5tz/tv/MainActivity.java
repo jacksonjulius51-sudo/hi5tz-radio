@@ -160,6 +160,20 @@ public class MainActivity extends Activity {
                 }
             });
         }
+
+        @JavascriptInterface
+        public boolean openNativePlayer(String streamUrl, String channelTitle) {
+            Uri uri = Uri.parse(streamUrl == null ? "" : streamUrl);
+            if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null) return false;
+            runOnUiThread(() -> {
+                Intent intent = new Intent(MainActivity.this, NativeVlcActivity.class);
+                intent.putExtra(NativeVlcActivity.EXTRA_STREAM_URL, uri.toString());
+                intent.putExtra(NativeVlcActivity.EXTRA_CHANNEL_TITLE,
+                    channelTitle == null ? "HI5TZ TV" : channelTitle);
+                startActivity(intent);
+            });
+            return true;
+        }
     }
 
     private void startNativeVoiceSearch(String language) {

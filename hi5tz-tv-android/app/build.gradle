@@ -35,3 +35,8 @@ android {
         }
     }
 }
+
+// Native VLC fallback for streams the Android WebView cannot decode.
+dependencies {
+    implementation 'org.videolan.android:libvlc-all:3.7.8'
+}

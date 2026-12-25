@@ -37,6 +37,15 @@ android {
             }
         }
     }
+
+    // Compress VLC native libraries inside the downloadable APK.
+    // Android extracts them at install time; this keeps both ARM ABIs
+    // while reducing the transfer size toward the requested ~45 MB.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
 }
 
 // Native VLC fallback for streams the Android WebView cannot decode.

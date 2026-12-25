@@ -230,7 +230,7 @@ footer{padding:26px clamp(14px,4vw,54px)}
 /* CINEMATIC EDITION — immersive editorial landing experience */
 :root{--gold:#e8c47d;--ink:#050b14;--muted:#a9b7c8}
 body{background:#050b14;color:#f7f5ef;font-family:'DM Sans',sans-serif}
-.sticky-stage{position:relative;top:auto;background:rgba(5,11,20,.94);border-bottom:1px solid rgba(232,196,125,.18);box-shadow:0 12px 36px #0008}
+.sticky-stage{position:sticky;top:0;z-index:999;background:rgba(5,11,20,.96);backdrop-filter:blur(18px);border-bottom:1px solid rgba(232,196,125,.18);box-shadow:0 12px 36px #0008}
 .sticky-stage .topbar{height:76px;padding-inline:clamp(20px,6vw,100px)}
 .sticky-stage .brand{font-size:22px;letter-spacing:.3px}.sticky-stage .brand img{width:48px;height:48px}
 .region{color:#e8c47d}

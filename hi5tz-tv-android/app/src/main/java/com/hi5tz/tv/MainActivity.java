@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.app.PictureInPictureParams;
 import android.content.pm.ApplicationInfo;
 import android.content.res.Configuration;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.os.Build;
 import android.util.Rational;
@@ -13,6 +15,13 @@ import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.view.Gravity;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.webkit.CookieManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.WebChromeClient;
@@ -23,6 +32,8 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
     private static final String TV_URL = "https://hi5tz-radio-website-production.up.railway.app/tv-app/";
     private WebView webView;
+    private FrameLayout appRoot;
+    private View splashView;
     private int smokePolls = 0;
     private int smokeChannelAttempts = 0;
     private int smokePlaybackPolls = 0;
@@ -44,6 +55,7 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 Log.i("HI5TZ_TV_SMOKE", "PAGE_FINISHED:" + url);
+                hideSplashScreen();
                 smokePolls = 0;
                 pollCatalogue();
             }
@@ -68,13 +80,80 @@ public class MainActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         CookieManager.getInstance().setAcceptCookie(true);
 
-        setContentView(webView);
+        appRoot = new FrameLayout(this);
+        appRoot.addView(webView, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+        splashView = createSplashScreen();
+        appRoot.addView(splashView, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+        setContentView(appRoot);
+        new Handler(Looper.getMainLooper()).postDelayed(this::hideSplashScreen, 12000);
         if (savedInstanceState == null) {
             webView.loadUrl(TV_URL);
         } else {
             webView.restoreState(savedInstanceState);
         }
         webView.requestFocus(View.FOCUS_DOWN);
+    }
+
+
+    // Branded native launch screen using the exact official HI5TZ TV launcher artwork.
+    private View createSplashScreen() {
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setGravity(Gravity.CENTER);
+        panel.setBackgroundColor(Color.rgb(7, 23, 43));
+        int pad = dp(24);
+        panel.setPadding(pad, pad, pad, pad);
+
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.hi5tz_launcher);
+        logo.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        panel.addView(logo, new LinearLayout.LayoutParams(dp(124), dp(124)));
+
+        TextView title = new TextView(this);
+        title.setText("HI5TZ TV");
+        title.setTextColor(Color.rgb(231, 189, 105));
+        title.setTextSize(28);
+        title.setGravity(Gravity.CENTER);
+        title.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
+        LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        titleParams.topMargin = dp(14);
+        panel.addView(title, titleParams);
+
+        TextView tagline = new TextView(this);
+        tagline.setText("THE WORLD ON ONE SCREEN");
+        tagline.setTextColor(Color.rgb(225, 235, 245));
+        tagline.setTextSize(11);
+        tagline.setLetterSpacing(0.16f);
+        tagline.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams taglineParams = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        taglineParams.topMargin = dp(7);
+        panel.addView(tagline, taglineParams);
+
+        ProgressBar progress = new ProgressBar(this);
+        progress.setIndeterminateTintList(ColorStateList.valueOf(Color.rgb(231, 189, 105)));
+        LinearLayout.LayoutParams progressParams = new LinearLayout.LayoutParams(dp(34), dp(34));
+        progressParams.topMargin = dp(28);
+        panel.addView(progress, progressParams);
+        return panel;
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    private void hideSplashScreen() {
+        if (splashView == null || appRoot == null) return;
+        View splash = splashView;
+        splashView = null;
+        splash.animate().alpha(0f).setDuration(360).withEndAction(() -> appRoot.removeView(splash)).start();
     }
 
     private void applyTvFullscreen() {

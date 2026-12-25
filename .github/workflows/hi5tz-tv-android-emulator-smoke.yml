@@ -1,0 +1,87 @@
+# Release verification rerun against the latest main-branch catalogue.
+name: HI5TZ TV Android emulator install smoke test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "hi5tz-tv-android/**"
+      - "public/tv-app/**"
+      - "public/tv-catalog.json"
+      - ".github/workflows/hi5tz-tv-android-emulator-smoke.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hi5tz-tv-android-emulator-smoke
+  cancel-in-progress: true
+
+jobs:
+  install-and-load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ANDROID_I_WANT_MY_TCG: "yes"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Validate television player JavaScript
+        run: node --check public/tv-app/tv.js
+
+      - name: Build Android debug APK
+        run: gradle -p hi5tz-tv-android assembleDebug
+
+      - name: Install and launch HI5TZ TV in Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics -memory 2048 -cores 2
+          disable-animations: true
+          script: |
+            set -eu
+            mkdir -p /tmp/hi5tz-smoke
+            adb wait-for-device
+            adb shell 'until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 5; done'
+            adb shell settings put global window_animation_scale 0
+            adb shell settings put global transition_animation_scale 0
+            adb shell settings put global animator_duration_scale 0
+            adb logcat -c
+            adb install -r hi5tz-tv-android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell am force-stop com.hi5tz.tv
+            adb shell am start -W -n com.hi5tz.tv/.MainActivity
+            for second in $(seq 1 1300); do
+              adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I > /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
+              if grep -q 'CHANNEL_PLAYBACK_COMPLETE=50' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log; then break; fi
+              sleep 1
+            done
+            adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I > /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
+            adb shell dumpsys activity activities > /tmp/hi5tz-smoke/activities.txt
+            adb shell dumpsys webviewupdate > /tmp/hi5tz-smoke/webview.txt || true
+            cat /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
+            grep -Eq 'PAGE_FINISHED:https://' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
+            grep -Eq 'CARDS=[1-9][0-9]*' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
+            grep -Eq 'CHANNEL_PLAYBACK_TRY_50=' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
+            grep -Eq 'CHANNEL_PLAYBACK_COMPLETE=50' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log\n            grep -Eq 'CHANNEL_PLAYBACK_HD_SUCCESSES=(4[0-9]|50)/50' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
+
+      - name: Upload emulator diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: HI5TZ-TV-Emulator-Diagnostics
+          path: /tmp/hi5tz-smoke/
+          if-no-files-found: ignore

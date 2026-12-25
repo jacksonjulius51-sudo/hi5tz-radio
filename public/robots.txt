@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Sitemap: https://hi5tz-radio-website-production.up.railway.app/sitemap.xml

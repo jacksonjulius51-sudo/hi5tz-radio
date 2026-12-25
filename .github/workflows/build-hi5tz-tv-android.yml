@@ -1,0 +1,73 @@
+name: Build HI5TZ TV Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'hi5tz-tv-android/**'
+      - 'public/tv-app/**'
+      - 'public/tv-catalog.json'
+      - '.github/workflows/hi5tz-tv-android-emulator-smoke.yml'
+      - '.github/workflows/build-hi5tz-tv-android.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build-tv-apk:
+    runs-on: ubuntu-latest
+    env:
+      TV_RELEASE_KEYSTORE_BASE64: ${{ secrets.TV_RELEASE_KEYSTORE_BASE64 }}
+      TV_RELEASE_STORE_PASSWORD: ${{ secrets.TV_RELEASE_STORE_PASSWORD }}
+      TV_RELEASE_KEY_ALIAS: hi5tz-tv
+      TV_RELEASE_KEY_PASSWORD: ${{ secrets.TV_RELEASE_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Validate TV player JavaScript
+        run: node --check public/tv-app/tv.js
+
+      - name: Build HI5TZ TV debug APK
+        run: gradle -p hi5tz-tv-android assembleDebug
+
+      - name: Upload HI5TZ TV debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HI5TZ-TV-Android-Debug
+          path: hi5tz-tv-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Prepare and validate release signing key
+        if: ${{ env.TV_RELEASE_KEYSTORE_BASE64 != '' && env.TV_RELEASE_STORE_PASSWORD != '' && env.TV_RELEASE_KEY_ALIAS != '' && env.TV_RELEASE_KEY_PASSWORD != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          KEYSTORE="$RUNNER_TEMP/hi5tz-tv-release.jks"
+          printf '%s' "$TV_RELEASE_KEYSTORE_BASE64" | python3 -c 'import base64,re,sys; s=sys.stdin.read(); s=re.sub(r"[^A-Za-z0-9_+/=-]", "", s); s=s.replace("_","/").replace("-","+"); s=s.split("=")[0]; s += "=" * ((-len(s)) % 4); sys.stdout.buffer.write(base64.b64decode(s))' > "$KEYSTORE"
+          chmod 600 "$KEYSTORE"
+          test -s "$KEYSTORE"
+          keytool -list -storetype PKCS12 -keystore "$KEYSTORE" -storepass "$TV_RELEASE_STORE_PASSWORD"
+          keytool -list -storetype PKCS12 -keystore "$KEYSTORE" -storepass "$TV_RELEASE_STORE_PASSWORD" -alias "$TV_RELEASE_KEY_ALIAS"
+
+      - name: Build signed HI5TZ TV release APK
+        if: ${{ env.TV_RELEASE_KEYSTORE_BASE64 != '' && env.TV_RELEASE_STORE_PASSWORD != '' && env.TV_RELEASE_KEY_ALIAS != '' && env.TV_RELEASE_KEY_PASSWORD != '' }}
+        env:
+          TV_RELEASE_KEYSTORE_PATH: ${{ runner.temp }}/hi5tz-tv-release.jks
+        run: gradle -p hi5tz-tv-android assembleRelease
+
+      - name: Upload signed HI5TZ TV release APK
+        if: ${{ env.TV_RELEASE_KEYSTORE_BASE64 != '' && env.TV_RELEASE_STORE_PASSWORD != '' && env.TV_RELEASE_KEY_ALIAS != '' && env.TV_RELEASE_KEY_PASSWORD != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: HI5TZ-TV-Signed-Release
+          path: hi5tz-tv-android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error

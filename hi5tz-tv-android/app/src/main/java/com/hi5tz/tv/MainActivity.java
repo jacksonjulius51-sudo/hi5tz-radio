@@ -52,6 +52,7 @@ public class MainActivity extends Activity {
     private int smokePlaybackPolls = 0;
     private int smokeHdSuccesses = 0;
     private boolean smokePlaybackStarted = false;
+    private volatile boolean pipPlaybackActive = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -135,6 +136,14 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void startVoiceSearch(String language) {
             runOnUiThread(() -> startNativeVoiceSearch(language));
+        }
+
+        @JavascriptInterface
+        public void setPipPlaybackActive(boolean active) {
+            runOnUiThread(() -> {
+                pipPlaybackActive = active;
+                updatePictureInPictureParams(active);
+            });
         }
     }
 
@@ -273,25 +282,48 @@ public class MainActivity extends Activity {
         if (hasFocus) applyTvFullscreen();
     }
 
+    // Update PiP parameters while playback is active, before the viewer presses Home.
+    private void updatePictureInPictureParams(boolean active) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || isFinishing()) return;
+        try {
+            PictureInPictureParams.Builder params = new PictureInPictureParams.Builder()
+                .setAspectRatio(new Rational(16, 9));
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                params.setAutoEnterEnabled(active);
+            }
+            setPictureInPictureParams(params.build());
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            Log.w("HI5TZ_TV_PIP", "Could not update picture-in-picture parameters", e);
+        }
+    }
+
+    private void enterPipNow() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || isFinishing() || isInPictureInPictureMode()) return;
+        try {
+            PictureInPictureParams.Builder params = new PictureInPictureParams.Builder()
+                .setAspectRatio(new Rational(16, 9));
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) params.setAutoEnterEnabled(true);
+            enterPictureInPictureMode(params.build());
+        } catch (IllegalStateException | IllegalArgumentException e) {
+            Log.w("HI5TZ_TV_PIP", "Picture-in-picture unavailable", e);
+        }
+    }
+
     // Keep an actively playing channel visible in a floating PiP window when the
     // viewer presses Home or switches to another app.
     @Override
     public void onUserLeaveHint() {
         super.onUserLeaveHint();
         if (webView == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.O || isInPictureInPictureMode()) return;
+        if (pipPlaybackActive) {
+            enterPipNow();
+            return;
+        }
+        // Fallback for browser-driven playback started before the bridge reports state.
         webView.evaluateJavascript(
-            "(function(){var v=document.querySelector('#video');return !!(v&&!v.paused&&!v.ended);})()",
+            "(function(){var v=document.querySelector('#video')||document.querySelector('video');return !!(v&&!v.paused&&!v.ended);})()",
             value -> {
-                if ("true".equals(value) && !isFinishing()) {
-                    try {
-                        PictureInPictureParams.Builder params = new PictureInPictureParams.Builder()
-                            .setAspectRatio(new Rational(16, 9));
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) params.setAutoEnterEnabled(true);
-                        enterPictureInPictureMode(params.build());
-                    } catch (IllegalStateException | IllegalArgumentException e) {
-                        Log.w("HI5TZ_TV_PIP", "Picture-in-picture unavailable", e);
-                    }
-                }
+                if ("true".equals(value) && !isFinishing()) enterPipNow();
             }
         );
     }

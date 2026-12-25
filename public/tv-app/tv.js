@@ -1,5 +1,10 @@
 (()=>{"use strict";
 const $=s=>document.querySelector(s),grid=$("#channel-grid"),filters=$("#filters"),video=$("#video"),restore=$("#restore-channels"),shelves=$("#discovery-shelves");
+function updateNativePipState(active){try{if(window.HI5TZNative&&typeof window.HI5TZNative.setPipPlaybackActive==="function")window.HI5TZNative.setPipPlaybackActive(!!active)}catch(_){}}
+if(video){
+  video.addEventListener("playing",()=>updateNativePipState(true));
+  ["pause","ended","emptied","error"].forEach(eventName=>video.addEventListener(eventName,()=>updateNativePipState(false)));
+}
 let active="all",channels=[],testCandidates=[],hls=null,shownLimit=100,playTimer=null,retryCount=0,activeChannel=null,logoIndex=new Map();
 const FAILED_KEY="hi5tz-tv-failed-streams-v5";
 const failedUrls=new Set((()=>{try{return JSON.parse(localStorage.getItem(FAILED_KEY)||"[]")}catch{return []}})());

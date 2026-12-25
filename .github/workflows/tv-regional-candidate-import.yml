@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Import Tanzania, East/Central Africa and Swahili third-party feeds
+      - name: Import local TV feeds across West, Central, East and Southern Africa
         run: python scripts/import-regional-tv-candidates.py
       - name: Save candidate intake
         run: |

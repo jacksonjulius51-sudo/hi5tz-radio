@@ -39,6 +39,16 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebViewClient;
 import android.webkit.WebResourceRequest;
 
+import androidx.mediarouter.app.MediaRouteButton;
+import com.google.android.gms.cast.MediaInfo;
+import com.google.android.gms.cast.MediaLoadRequestData;
+import com.google.android.gms.cast.MediaMetadata;
+import com.google.android.gms.cast.framework.CastButtonFactory;
+import com.google.android.gms.cast.framework.CastContext;
+import com.google.android.gms.cast.framework.CastSession;
+import com.google.android.gms.cast.framework.SessionManagerListener;
+import com.google.android.gms.cast.framework.media.RemoteMediaClient;
+
 public class MainActivity extends Activity {
     private static final String TV_URL = "https://hi5tz-radio-website-production.up.railway.app/tv-app/";
     private WebView webView;
@@ -54,6 +64,22 @@ public class MainActivity extends Activity {
     private int smokeHdSuccesses = 0;
     private boolean smokePlaybackStarted = false;
     private volatile boolean pipPlaybackActive = false;
+    private CastContext castContext;
+    private MediaRouteButton castRouteButton;
+    private String pendingCastUrl = "";
+    private String pendingCastTitle = "";
+    private boolean resumeLocalAfterCast = false;
+    private final SessionManagerListener<CastSession> castSessionListener = new SessionManagerListener<CastSession>() {
+        @Override public void onSessionStarting(CastSession session) {}
+        @Override public void onSessionStarted(CastSession session, String sessionId) { loadPendingCastMedia(session); }
+        @Override public void onSessionStartFailed(CastSession session, int error) { showCastError(); }
+        @Override public void onSessionEnding(CastSession session) {}
+        @Override public void onSessionEnded(CastSession session, int error) { resumeLocalPlaybackAfterCast(); }
+        @Override public void onSessionResuming(CastSession session, String sessionId) {}
+        @Override public void onSessionResumed(CastSession session, boolean wasSuspended) { loadPendingCastMedia(session); }
+        @Override public void onSessionResumeFailed(CastSession session, int error) { showCastError(); }
+        @Override public void onSessionSuspended(CastSession session, int reason) {}
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -120,6 +146,7 @@ public class MainActivity extends Activity {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         ));
         setContentView(appRoot);
+        initializeCastFramework();
         new Handler(Looper.getMainLooper()).postDelayed(this::hideSplashScreen, 12000);
         if (savedInstanceState == null) {
             webView.loadUrl(TV_URL);
@@ -148,17 +175,106 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void castStream(String streamUrl, String title, boolean wasPlaying) {
+            runOnUiThread(() -> startCastStream(streamUrl, title, wasPlaying));
+        }
+
+        @JavascriptInterface
         public void openCastSettings() {
-            runOnUiThread(() -> {
-                try {
-                    startActivity(new Intent("android.settings.CAST_SETTINGS"));
-                } catch (ActivityNotFoundException error) {
-                    Log.w("HI5TZ_TV_CAST", "System Cast settings are unavailable", error);
-                    if (webView != null) webView.evaluateJavascript(
-                        "if(window.hi5tzNativeCastError)window.hi5tzNativeCastError();", null
-                    );
-                }
-            });
+            runOnUiThread(MainActivity.this::openNativeCastSettings);
+        }
+    }
+
+    private void initializeCastFramework() {
+        try {
+            castContext = CastContext.getSharedInstance(this);
+            castContext.getSessionManager().addSessionManagerListener(castSessionListener, CastSession.class);
+            castRouteButton = new MediaRouteButton(this);
+            CastButtonFactory.setUpMediaRouteButton(this, castRouteButton);
+            castRouteButton.setAlpha(0.01f);
+            castRouteButton.setFocusable(false);
+            castRouteButton.setClickable(true);
+            appRoot.addView(castRouteButton, new FrameLayout.LayoutParams(1, 1, Gravity.TOP | Gravity.END));
+        } catch (RuntimeException error) {
+            castContext = null;
+            castRouteButton = null;
+            Log.w("HI5TZ_TV_CAST", "Google Cast framework is unavailable; system screen-cast fallback will be used", error);
+        }
+    }
+
+    private void startCastStream(String streamUrl, String title, boolean wasPlaying) {
+        if (streamUrl == null || !streamUrl.startsWith("https://")) {
+            showCastError();
+            return;
+        }
+        pendingCastUrl = streamUrl;
+        pendingCastTitle = title == null ? "HI5TZ TV Live" : title;
+        resumeLocalAfterCast = wasPlaying;
+        if (castContext == null || castRouteButton == null) initializeCastFramework();
+        if (castContext == null || castRouteButton == null) {
+            openNativeCastSettings();
+            return;
+        }
+        try {
+            CastSession current = castContext.getSessionManager().getCurrentCastSession();
+            if (current != null && current.isConnected()) {
+                loadPendingCastMedia(current);
+                return;
+            }
+            if (!castRouteButton.performClick()) openNativeCastSettings();
+        } catch (RuntimeException error) {
+            Log.w("HI5TZ_TV_CAST", "Could not start Google Cast session", error);
+            openNativeCastSettings();
+        }
+    }
+
+    private void loadPendingCastMedia(CastSession session) {
+        if (session == null || pendingCastUrl.isEmpty()) return;
+        try {
+            RemoteMediaClient remote = session.getRemoteMediaClient();
+            if (remote == null) {
+                showCastError();
+                return;
+            }
+            MediaMetadata metadata = new MediaMetadata(MediaMetadata.MEDIA_TYPE_TV_SHOW);
+            metadata.putString(MediaMetadata.KEY_TITLE, pendingCastTitle);
+            MediaInfo media = new MediaInfo.Builder(pendingCastUrl)
+                .setContentType("application/x-mpegURL")
+                .setStreamType(MediaInfo.STREAM_TYPE_LIVE)
+                .setMetadata(metadata)
+                .build();
+            remote.load(new MediaLoadRequestData.Builder().setMediaInfo(media).build());
+            if (resumeLocalAfterCast && webView != null) {
+                webView.evaluateJavascript("(function(){var v=document.querySelector('#video');if(v)v.pause();})()", null);
+            }
+            Log.i("HI5TZ_TV_CAST", "MEDIA_LOAD_SENT:" + pendingCastTitle);
+        } catch (RuntimeException error) {
+            Log.w("HI5TZ_TV_CAST", "Could not load the live stream on the Cast receiver", error);
+            showCastError();
+        }
+    }
+
+    private void resumeLocalPlaybackAfterCast() {
+        if (resumeLocalAfterCast && webView != null) {
+            webView.evaluateJavascript("(function(){var v=document.querySelector('#video');if(v)v.play().catch(function(){});})()", null);
+        }
+        resumeLocalAfterCast = false;
+        pendingCastUrl = "";
+        pendingCastTitle = "";
+    }
+
+    private void showCastError() {
+        if (webView != null) webView.evaluateJavascript(
+            "if(window.hi5tzNativeCastError)window.hi5tzNativeCastError();", null
+        );
+    }
+
+    private void openNativeCastSettings() {
+        try {
+            startActivity(new Intent("android.settings.CAST_SETTINGS"));
+        } catch (ActivityNotFoundException error) {
+            Log.w("HI5TZ_TV_CAST", "System Cast settings are unavailable", error);
+            showCastError();
         }
     }
 
@@ -452,6 +568,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (castContext != null) {
+            try { castContext.getSessionManager().removeSessionManagerListener(castSessionListener, CastSession.class); }
+            catch (RuntimeException error) { Log.w("HI5TZ_TV_CAST", "Could not detach Cast listener", error); }
+        }
         if (webView != null) {
             webView.destroy();
             webView = null;

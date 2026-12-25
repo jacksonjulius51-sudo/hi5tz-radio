@@ -308,6 +308,52 @@ syncPublishedTvCatalog();
 app.get("/tv-catalog.json", (req, res) => {
   res.set("Cache-Control", "no-store").json(readTvCatalog());
 });
+const HI5TZ_SCORE_LEAGUES = [
+  ["eng.1","English Premier League"],["esp.1","Spanish La Liga"],
+  ["ger.1","German Bundesliga"],["ita.1","Italian Serie A"],
+  ["fra.1","French Ligue 1"],["uefa.champions","UEFA Champions League"],
+  ["africa.caf.nations","Africa Cup of Nations"]
+];
+let hi5tzScoreCache = { at: 0, events: [], sources: [], errors: [] };
+app.get("/api/sports/scores", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const now = Date.now();
+  if (now - hi5tzScoreCache.at < 60000) return res.json({ ...hi5tzScoreCache, cached: true });
+  const settled = await Promise.allSettled(HI5TZ_SCORE_LEAGUES.map(async ([league, name]) => {
+    const response = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/" + league + "/scoreboard", {
+      headers: { "User-Agent": "HI5TZ-TV/1.0" }, signal: AbortSignal.timeout(9000)
+    });
+    if (!response.ok) throw new Error(name + " returned HTTP " + response.status);
+    const data = await response.json();
+    return (data.events || []).map(event => {
+      const comp = (event.competitions || [])[0] || {};
+      const teams = comp.competitors || [];
+      const home = teams.find(team => team.homeAway === "home") || teams[0] || {};
+      const away = teams.find(team => team.homeAway === "away") || teams[1] || {};
+      return {
+        id: String(event.id || ""), league: name, name: String(event.name || ""),
+        date: event.date || null, status: comp.status?.type?.detail || comp.status?.type?.description || "Scheduled",
+        state: comp.status?.type?.state || "pre",
+        home: String(home.team?.displayName || home.team?.name || "Home"),
+        away: String(away.team?.displayName || away.team?.name || "Away"),
+        homeScore: home.score == null ? null : String(home.score),
+        awayScore: away.score == null ? null : String(away.score)
+      };
+    });
+  }));
+  const events = [], sources = [], errors = [];
+  settled.forEach((result, index) => {
+    if (result.status === "fulfilled") { sources.push(HI5TZ_SCORE_LEAGUES[index][1]); events.push(...result.value); }
+    else errors.push(result.reason?.message || HI5TZ_SCORE_LEAGUES[index][1] + " unavailable");
+  });
+  events.sort((a,b) => {
+    const rank = x => x.state === "in" ? 0 : x.state === "pre" ? 1 : 2;
+    return rank(a)-rank(b) || String(a.date||"").localeCompare(String(b.date||""));
+  });
+  hi5tzScoreCache = { at: now, events: events.slice(0, 100), sources, errors };
+  res.json({ ...hi5tzScoreCache, cached: false });
+});
+
 app.use(express.static(path.join(__dirname, "public")));
 
 const readTracks = () => JSON.parse(fs.readFileSync(DB_FILE, "utf8"));

@@ -394,7 +394,7 @@ public class MainActivity extends Activity {
         smokeChannelAttempts++;
         smokePlaybackPolls = 0;
         webView.evaluateJavascript(
-            "(function(){var cards=Array.from(document.querySelectorAll('.channel-card'));var b=cards.find(function(x){return x.dataset.hi5tzSmokeTried!=='1'});if(!b)return 'NO_UNTRIED_CHANNEL';var id=b.dataset.id;cards.filter(function(x){return x.dataset.id===id}).forEach(function(x){x.dataset.hi5tzSmokeTried='1'});var n=(b.innerText||'').replace(/\\s+/g,' ').slice(0,100);b.click();return n;})()",
+            "(function(){var cards=Array.from(document.querySelectorAll('.channel-card'));var priority=cards.find(function(x){return x.dataset.hi5tzSmokeTried!=='1'&&/BBC News Europe|Al Jazeera/i.test(x.innerText||'')});var b=priority||cards.find(function(x){return x.dataset.hi5tzSmokeTried!=='1'});if(!b)return 'NO_UNTRIED_CHANNEL';var id=b.dataset.id;cards.filter(function(x){return x.dataset.id===id}).forEach(function(x){x.dataset.hi5tzSmokeTried='1'});var n=(b.innerText||'').replace(/\\s+/g,' ').slice(0,100);b.click();return (priority?'PRIORITY:':'')+n;})()",
             value -> {
                 Log.i("HI5TZ_TV_SMOKE", "CHANNEL_PLAYBACK_TRY_" + smokeChannelAttempts + "=" + value);
                 new Handler(Looper.getMainLooper()).postDelayed(this::pollSmokePlayback, 1000);

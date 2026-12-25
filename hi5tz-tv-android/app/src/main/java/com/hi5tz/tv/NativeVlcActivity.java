@@ -16,6 +16,7 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.widget.SeekBar;
 
 import org.videolan.libvlc.LibVLC;
 import org.videolan.libvlc.Media;
@@ -33,7 +34,9 @@ public class NativeVlcActivity extends Activity {
     private VLCVideoLayout videoLayout;
     private LinearLayout topBar, bottomBar;
     private TextView statusView;
-    private Button playPauseButton;
+    private Button playPauseButton, muteButton;
+    private SeekBar volumeSeek;
+    private int lastVolume = 100;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -71,6 +74,34 @@ public class NativeVlcActivity extends Activity {
         bottomBar.addView(statusView,new LinearLayout.LayoutParams(0,-2,1f));
         playPauseButton=makeButton("PAUSE");playPauseButton.setOnClickListener(v->togglePlayback());
         bottomBar.addView(playPauseButton);
+        volumeSeek=new SeekBar(this);
+        volumeSeek.setMax(100);
+        volumeSeek.setProgress(100);
+        volumeSeek.setContentDescription("Volume");
+        volumeSeek.setFocusable(true);
+        volumeSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+            @Override public void onProgressChanged(SeekBar seekBar,int progress,boolean fromUser){
+                if(fromUser&&mediaPlayer!=null){
+                    mediaPlayer.setVolume(progress);
+                    if(progress>0)lastVolume=progress;
+                    if(muteButton!=null)muteButton.setText(progress==0?"UNMUTE":"MUTE");
+                }
+            }
+            @Override public void onStartTrackingTouch(SeekBar seekBar){}
+            @Override public void onStopTrackingTouch(SeekBar seekBar){}
+        });
+        bottomBar.addView(volumeSeek,new LinearLayout.LayoutParams(dp(128),dp(48)));
+        muteButton=makeButton("MUTE");
+        muteButton.setOnClickListener(v->{
+            if(mediaPlayer==null||volumeSeek==null)return;
+            if(mediaPlayer.getVolume()>0){
+                lastVolume=Math.max(1,mediaPlayer.getVolume());
+                mediaPlayer.setVolume(0);volumeSeek.setProgress(0);muteButton.setText("UNMUTE");
+            }else{
+                mediaPlayer.setVolume(lastVolume);volumeSeek.setProgress(lastVolume);muteButton.setText("MUTE");
+            }
+        });
+        bottomBar.addView(muteButton);
         root.addView(bottomBar,new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM));
         setContentView(root);
 

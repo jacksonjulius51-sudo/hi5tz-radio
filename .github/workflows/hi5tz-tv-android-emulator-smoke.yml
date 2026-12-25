@@ -40,7 +40,7 @@ jobs:
             SDKMANAGER="$(find /usr/local/lib/android/sdk /opt/android-sdk -name sdkmanager -type f 2>/dev/null | head -n 1)"
           fi
           test -x "$SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses >/dev/null
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
           "$SDKMANAGER" --install "platforms;android-36" "build-tools;36.0.0"
 
       - uses: gradle/actions/setup-gradle@v4

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Discover East/Central African and Swahili IPTV feeds into an unapproved intake queue."""
+"""Discover local IPTV feeds across West, Central, East and Southern Africa into an unapproved intake queue."""
 import json, re, time
 from pathlib import Path
 from urllib.request import Request, urlopen

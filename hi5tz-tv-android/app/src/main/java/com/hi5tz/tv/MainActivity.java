@@ -146,6 +146,20 @@ public class MainActivity extends Activity {
                 updatePictureInPictureParams(active);
             });
         }
+
+        @JavascriptInterface
+        public void openCastSettings() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent("android.settings.CAST_SETTINGS"));
+                } catch (ActivityNotFoundException error) {
+                    Log.w("HI5TZ_TV_CAST", "System Cast settings are unavailable", error);
+                    if (webView != null) webView.evaluateJavascript(
+                        "if(window.hi5tzNativeCastError)window.hi5tzNativeCastError();", null
+                    );
+                }
+            });
+        }
     }
 
     private void startNativeVoiceSearch(String language) {

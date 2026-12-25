@@ -140,7 +140,12 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void setPipPlaybackActive(boolean active)
+        public void setPipPlaybackActive(boolean active) {
+            runOnUiThread(() -> {
+                pipPlaybackActive = active;
+                updatePictureInPictureParams(active);
+            });
+        }
 
         @JavascriptInterface
         public void requestPictureInPicture() {
@@ -153,11 +158,6 @@ public class MainActivity extends Activity {
                     if ("true".equals(value)) enterPipNow();
                     else Log.w("HI5TZ_TV_PIP", "Start a live channel before opening the mini player");
                 });
-            });
-        } {
-            runOnUiThread(() -> {
-                pipPlaybackActive = active;
-                updatePictureInPictureParams(active);
             });
         }
 

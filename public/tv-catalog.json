@@ -32,7 +32,8 @@
       "not-hls": 1
     },
     "restoredFromAuditCommit": "97f809388fc8a8d4d7cad3259eceb1439b22eada",
-    "restoreNote": "Restored only unique HTTPS feeds with FFmpeg HD sample >=1280x720 and Android WebView CORS pass. This does not prove continuous playback, country availability or distribution rights."
+    "restoreNote": "Restored only unique HTTPS feeds with FFmpeg HD sample >=1280x720 and Android WebView CORS pass. This does not prove continuous playback, country availability or distribution rights.",
+    "clientAssetRevision": "tv-app-v46 / service-worker-v27 / official-logo-manifest"
   },
   "categories": [
     {

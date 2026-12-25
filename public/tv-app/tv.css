@@ -89,7 +89,7 @@ body{background:radial-gradient(ellipse at 82% 0%,#102c49 0,transparent 35%),var
 .screen-logo{font-size:clamp(24px,4vw,36px)}
 .screen-placeholder p{margin:7px 0 0;font-size:12px}
 .channels{max-width:1400px;padding:26px clamp(14px,4vw,54px) 56px}
-.channels-heading{display:grid;grid-template-columns:1fr minmax(220px,360px);align-items:end;gap:18px;margin-bottom:16px}
+.channels-heading{display:grid;grid-template-columns:1fr;align-items:end;gap:18px;margin-bottom:16px}
 .channels-heading .section-head{margin:0;align-items:end}
 .channels-heading .section-head h2{font-size:clamp(23px,3vw,30px);margin-top:5px}
 .search{width:100%;min-height:46px;border-radius:12px;padding:0 15px;background:#0c2139;border-color:#29445f;box-shadow:0 6px 18px #0003}

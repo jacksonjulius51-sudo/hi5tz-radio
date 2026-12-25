@@ -12,7 +12,21 @@ const permitted=x=>x&&x.listingType==="public-directory"&&x.technicalStatus==="m
 function clearTimer(){if(playTimer){clearTimeout(playTimer);playTimer=null}}
 function normName(s){return String(s||"").toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g," ").replace(/\b(hd|sd|4k|uhd|fhd|1080p|720p|live|tv|channel)\b/g," ").replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ")}
 function buildLogoIndex(meta,logos){const byId=new Map();for(const l of logos||[]){if(!l||!l.channel||!/^https:\/\//i.test(l.url||""))continue;const old=byId.get(l.channel),score=(l.in_use?100000:0)+(Number(l.width)||0)*(Number(l.height)||0);if(!old||score>old.score)byId.set(l.channel,{url:l.url,score})}for(const c of meta||[]){const logo=byId.get(c.id);if(logo)[c.name,...(c.alt_names||[])].forEach(n=>{const k=normName(n);if(k&&!logoIndex.has(k))logoIndex.set(k,logo.url)})}}
-function channelLogo(x){return x.logoUrl&&/^https:\/\//i.test(x.logoUrl)?x.logoUrl:(logoIndex.get(normName(x.name))||"")}
+function channelLogo(x){
+  if(x.logoUrl&&/^https:\/\//i.test(x.logoUrl))return x.logoUrl;
+  const name=normName(x.name),exact=logoIndex.get(name);
+  if(exact)return exact;
+  // Public catalogue labels often append region/quality suffixes to a brand.
+  const aliases=[];
+  if(/^bbc news(?: |$)/.test(name))aliases.push("bbc news");
+  if(/^bbc world(?: |$)/.test(name))aliases.push("bbc world");
+  if(/^al jazeera(?: |$)/.test(name))aliases.push("al jazeera");
+  for(const alias of aliases){const hit=logoIndex.get(alias);if(hit)return hit}
+  // Use the closest brand-prefix match rather than an unrelated logo.
+  const candidates=[...logoIndex.entries()].filter(([key])=>key.length>=5&&(name.startsWith(key+" ")||key.startsWith(name+" ")));
+  candidates.sort((a,b)=>Math.min(name.length,b[0].length)-Math.min(name.length,a[0].length));
+  return candidates[0]?.[1]||"";
+}
 function initials(s){return String(s||"TV").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"TV"}
 function safeName(s){return String(s||"Channel").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function logoMarkup(x,extra=""){const url=channelLogo(x);return url?'<img class="channel-logo '+extra+'" src="'+url.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" alt="'+safeName(x.name)+' logo" loading="lazy" decoding="async">':'<span class="channel-logo-fallback '+extra+'" aria-label="Logo unavailable">'+initials(x.name)+'</span>'}

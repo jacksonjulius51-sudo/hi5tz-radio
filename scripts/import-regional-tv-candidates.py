@@ -5,8 +5,9 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 SOURCES = [
- ("iptv-org Tanzania country playlist","https://iptv-org.github.io/iptv/countries/tz.m3u","TZ"),
+ # East Africa
  ("iptv-org Kenya country playlist","https://iptv-org.github.io/iptv/countries/ke.m3u","KE"),
+ ("iptv-org Tanzania country playlist","https://iptv-org.github.io/iptv/countries/tz.m3u","TZ"),
  ("iptv-org Uganda country playlist","https://iptv-org.github.io/iptv/countries/ug.m3u","UG"),
  ("iptv-org Rwanda country playlist","https://iptv-org.github.io/iptv/countries/rw.m3u","RW"),
  ("iptv-org Burundi country playlist","https://iptv-org.github.io/iptv/countries/bi.m3u","BI"),
@@ -15,6 +16,12 @@ SOURCES = [
  ("iptv-org Ethiopia country playlist","https://iptv-org.github.io/iptv/countries/et.m3u","ET"),
  ("iptv-org Somalia country playlist","https://iptv-org.github.io/iptv/countries/so.m3u","SO"),
  ("iptv-org Djibouti country playlist","https://iptv-org.github.io/iptv/countries/dj.m3u","DJ"),
+ ("iptv-org Eritrea country playlist","https://iptv-org.github.io/iptv/countries/er.m3u","ER"),
+ ("iptv-org Comoros country playlist","https://iptv-org.github.io/iptv/countries/km.m3u","KM"),
+ ("iptv-org Madagascar country playlist","https://iptv-org.github.io/iptv/countries/mg.m3u","MG"),
+ ("iptv-org Mauritius country playlist","https://iptv-org.github.io/iptv/countries/mu.m3u","MU"),
+ ("iptv-org Seychelles country playlist","https://iptv-org.github.io/iptv/countries/sc.m3u","SC"),
+ # Southern Africa
  ("iptv-org South Africa country playlist","https://iptv-org.github.io/iptv/countries/za.m3u","ZA"),
  ("iptv-org Botswana country playlist","https://iptv-org.github.io/iptv/countries/bw.m3u","BW"),
  ("iptv-org Malawi country playlist","https://iptv-org.github.io/iptv/countries/mw.m3u","MW"),
@@ -25,6 +32,7 @@ SOURCES = [
  ("iptv-org Lesotho country playlist","https://iptv-org.github.io/iptv/countries/ls.m3u","LS"),
  ("iptv-org Eswatini country playlist","https://iptv-org.github.io/iptv/countries/sz.m3u","SZ"),
  ("iptv-org Angola country playlist","https://iptv-org.github.io/iptv/countries/ao.m3u","AO"),
+ # West Africa
  ("iptv-org Nigeria country playlist","https://iptv-org.github.io/iptv/countries/ng.m3u","NG"),
  ("iptv-org Ghana country playlist","https://iptv-org.github.io/iptv/countries/gh.m3u","GH"),
  ("iptv-org Côte d’Ivoire country playlist","https://iptv-org.github.io/iptv/countries/ci.m3u","CI"),
@@ -40,6 +48,8 @@ SOURCES = [
  ("iptv-org Niger country playlist","https://iptv-org.github.io/iptv/countries/ne.m3u","NE"),
  ("iptv-org Mali country playlist","https://iptv-org.github.io/iptv/countries/ml.m3u","ML"),
  ("iptv-org Mauritania country playlist","https://iptv-org.github.io/iptv/countries/mr.m3u","MR"),
+ ("iptv-org Cabo Verde country playlist","https://iptv-org.github.io/iptv/countries/cv.m3u","CV"),
+ # Central Africa
  ("iptv-org Cameroon country playlist","https://iptv-org.github.io/iptv/countries/cm.m3u","CM"),
  ("iptv-org Republic of the Congo country playlist","https://iptv-org.github.io/iptv/countries/cg.m3u","CG"),
  ("iptv-org Gabon country playlist","https://iptv-org.github.io/iptv/countries/ga.m3u","GA"),
@@ -97,7 +107,8 @@ def main():
     "note":"Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."}
    candidates.append(item); known[stream]=item; n+=1; added+=1
   counts[source]=n
- doc["coverageCountries"]=["TZ","KE","UG","RW","BI","CD","SS","ET","SO","DJ","ZA","BW","MW","MZ","ZM","ZW","NA","LS","SZ","AO","NG","GH","CI","SN","SL","LR","GM","GN","GW","BF","BJ","TG","NE","ML","MR","CM","CG","GA","GQ","CF","TD","ST"]
+ doc["coverageRegions"]=["West Africa","Central Africa","East Africa","Southern Africa"]
+ doc["coverageCountries"]=["KE","TZ","UG","RW","BI","CD","SS","ET","SO","DJ","ER","KM","MG","MU","SC","ZA","BW","MW","MZ","ZM","ZW","NA","LS","SZ","AO","NG","GH","CI","SN","SL","LR","GM","GN","GW","BF","BJ","TG","NE","ML","MR","CV","CM","CG","GA","GQ","CF","TD","ST"]
  doc["updatedAt"]=time.strftime("%Y-%m-%d",time.gmtime())
  doc["purpose"]="Third-party channel intake inventory. Imported entries are candidates only, never approved for public playback automatically."
  doc["publicationRule"]="Do not copy a candidate into tv-catalog.json until HI5TZ Android in-app playback is tested from Tanzania at the claimed resolution and channel distribution status is reviewed."

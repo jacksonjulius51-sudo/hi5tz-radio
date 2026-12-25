@@ -494,3 +494,5 @@ body.hi5tz-mini-mode>.sticky-stage #video{max-height:150px!important}
 .local-region-card{border-color:#806c48}
 .local-region-card small{display:block;max-width:220px;white-space:normal;line-height:1.4;color:#d8bd82}
 .local-country-empty{padding:14px 16px;border:1px dashed #29415c;border-radius:8px;color:#8fa2b8;font-size:12px;line-height:1.5;max-width:720px}
+
+.local-official-link{display:inline-flex;align-items:center;margin-top:8px;padding:7px 9px;border:1px solid var(--gold);border-radius:5px;color:var(--gold);font-size:9px;font-weight:800;letter-spacing:.6px;text-decoration:none}.local-official-link:focus,.local-official-link:hover{background:#e7bd691a;outline:2px solid var(--gold);outline-offset:2px}

@@ -64,7 +64,8 @@ if(window.Hls&&Hls.isSupported()){hls=new Hls({enableWorker:true,lowLatencyMode:
 }
 function channelDiscoveryScore(x){const n=String(x.name||"");const known=/\b(bbc|cnn|al jazeera|bloomberg|abc news|pbs|discovery|cartoon network|espn|eurosport|zee cinema|africa 24|afro.?land|mbc|ki\w+|the weather channel|weather channel|food network|bbc food|cnbc|dw |deutsche welle|france 24|sky news|euronews|fox news|national geographic|nat geo|history channel|animal planet|nickelodeon|disney|mtv|trace|tbn|3abn|qvc|hgtv|fashiontv)\b/i.test(n);const hd=/\b(2160p|4k)\b/i.test(n)?4:/\b(1080p|1080i)\b/i.test(n)?3:/\b(720p)\b/i.test(n)?2:1;const africa=/\b(africa|african|swahili|east africa|west africa|south africa|kenya|uganda|tanzania|ghana|nigeria|rwanda|congo|senegal|zambia|zimbabwe)\b/i.test(n);return(known?100:0)+(africa?18:0)+hd}
 
-function officialLinkMarkup(x){const url=String(x.officialWebsite||"");if(!/^https:\/\/[a-z0-9.-]+(?::\\d+)?(?:\\/[^\\s"'<>]*)?(?:\\?[^\\s"'<>]*)?$/i.test(url))return "";return '<a class="local-official-link" href="'+url.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" rel="noopener noreferrer">OPEN OFFICIAL WATCH PAGE ↗</a>'}\nfunction renderLocalRegionShelves(){
+function officialLinkMarkup(x){const url=String(x.officialWebsite||"");if(!/^https:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[^\s"'<>]*)?(?:\?[^\s"'<>]*)?$/i.test(url))return "";return '<a class="local-official-link" href="'+url.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" rel="noopener noreferrer">OPEN OFFICIAL WATCH PAGE ↗</a>'}
+function renderLocalRegionShelves(){
   if(!localRegions.length)return "";
   const out=[];
   const query=$("#search")?$("#search").value.trim().toLowerCase():"";

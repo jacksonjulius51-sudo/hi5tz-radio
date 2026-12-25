@@ -267,7 +267,8 @@
       "technicalStatus": "not-verified",
       "rightsStatus": "unconfirmed",
       "source": "iptv-org/iptv streams/tz.m3u",
-      "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline.",
+      "officialWebsite": "https://dodomafm.co.tz/dodomatv"
     },
     {
       "id": "ibn-tv",
@@ -303,7 +304,8 @@
       "technicalStatus": "manifest-reachable",
       "rightsStatus": "unconfirmed",
       "source": "iptv-org/iptv streams/tz.m3u",
-      "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification.",
+      "officialWebsite": "https://mahaasintv.livebox.co.in/"
     },
     {
       "id": "tanzania-safari-channel",
@@ -315,7 +317,8 @@
       "technicalStatus": "not-verified",
       "rightsStatus": "unconfirmed",
       "source": "iptv-org/iptv streams/tz.m3u and FreeIPTV Swahili directory",
-      "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline.",
+      "officialWebsite": "https://www.tanzaniasafarichannel.go.tz/watch-live.html"
     },
     {
       "id": "tbc1",
@@ -327,7 +330,8 @@
       "technicalStatus": "not-verified",
       "rightsStatus": "unconfirmed",
       "source": "iptv-org/iptv streams/tz.m3u",
-      "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline.",
+      "officialWebsite": "https://www.tbc.go.tz/"
     },
     {
       "id": "tbc2",
@@ -339,7 +343,8 @@
       "technicalStatus": "not-verified",
       "rightsStatus": "unconfirmed",
       "source": "iptv-org/iptv streams/tz.m3u",
-      "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline.",
+      "officialWebsite": "https://www.tbc.go.tz/"
     },
     {
       "id": "tanzaniasafarichannel-tz-sd-tz",
@@ -351,7 +356,8 @@
       "technicalStatus": "not-verified",
       "rightsStatus": "unconfirmed",
       "source": "iptv-org/iptv streams/tz.m3u; discoverable through Famelack",
-      "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline.",
+      "officialWebsite": "https://www.tanzaniasafarichannel.go.tz/watch-live.html"
     },
     {
       "id": "tbc1-tz-hd-tz",
@@ -4527,7 +4533,8 @@
       "technicalStatus": "not-verified",
       "rightsStatus": "unconfirmed",
       "source": "official broadcaster website",
-      "note": "No authorized direct stream URL supplied. Discover only publicly exposed official embeds; never bypass DRM, login or subscription."
+      "note": "No authorized direct stream URL supplied. Discover only publicly exposed official embeds; never bypass DRM, login or subscription.",
+      "officialWebsite": "https://www.itv.co.tz/itv-popote"
     },
     {
       "id": "capital-tv-tanzania",
@@ -4539,7 +4546,8 @@
       "technicalStatus": "not-verified",
       "rightsStatus": "unconfirmed",
       "source": "official broadcaster website",
-      "note": "No authorized direct stream URL supplied. Discover only publicly exposed official embeds; never bypass DRM, login or subscription."
+      "note": "No authorized direct stream URL supplied. Discover only publicly exposed official embeds; never bypass DRM, login or subscription.",
+      "officialWebsite": "https://www.itv.co.tz/itv-popote"
     },
     {
       "id": "azam-tv-tanzania",
@@ -4551,7 +4559,8 @@
       "technicalStatus": "not-verified",
       "rightsStatus": "unconfirmed",
       "source": "official broadcaster website",
-      "note": "No authorized direct stream URL supplied. Discover only publicly exposed official embeds; never bypass DRM, login or subscription."
+      "note": "No authorized direct stream URL supplied. Discover only publicly exposed official embeds; never bypass DRM, login or subscription.",
+      "officialWebsite": "https://www.azamtv.co.tz/"
     },
     {
       "id": "citizen-tv-ke-official-intake",
@@ -4563,7 +4572,60 @@
       "technicalStatus": "official-feed-needed",
       "rightsStatus": "unconfirmed",
       "source": "Requested Kenyan broadcaster intake",
-      "note": "Citizen TV is specifically requested. No verified, authorized public stream URL is currently recorded; do not substitute YouTube downloads, unofficial restreams, or bypass access controls."
+      "note": "Official Citizen Digital live-TV page. The broadcaster controls availability and any account or membership requirements.",
+      "officialWebsite": "https://citizen.digital/tv/citizen-tv-live-15"
+    },
+    {
+      "id": "kbc-channel-1-ke-official-intake",
+      "name": "KBC Channel 1",
+      "countryCode": "KE",
+      "country": "Kenya",
+      "region": "East Africa",
+      "streamUrl": null,
+      "technicalStatus": "official-page-available",
+      "rightsStatus": "unconfirmed",
+      "source": "Official broadcaster website",
+      "officialWebsite": "https://stream.kbc.go.ke/",
+      "note": "Official KBC live portal. This is a broadcaster-hosted page, not an extracted raw stream."
+    },
+    {
+      "id": "ntv-kenya-ke-official-intake",
+      "name": "NTV Kenya",
+      "countryCode": "KE",
+      "country": "Kenya",
+      "region": "East Africa",
+      "streamUrl": null,
+      "technicalStatus": "official-page-available",
+      "rightsStatus": "unconfirmed",
+      "source": "Official broadcaster website",
+      "officialWebsite": "https://ntvkenya.co.ke/live/",
+      "note": "Official NTV Kenya live page. This is a broadcaster-hosted page, not an extracted raw stream."
+    },
+    {
+      "id": "ktn-home-ke-official-intake",
+      "name": "KTN",
+      "countryCode": "KE",
+      "country": "Kenya",
+      "region": "East Africa",
+      "streamUrl": null,
+      "technicalStatus": "official-page-available",
+      "rightsStatus": "unconfirmed",
+      "source": "Official broadcaster website",
+      "officialWebsite": "https://www.standardmedia.co.ke/ktnhome/live",
+      "note": "Official Standard Media KTN live page. This is a broadcaster-hosted page, not an extracted raw stream."
+    },
+    {
+      "id": "tv47-ke-official-intake",
+      "name": "TV47",
+      "countryCode": "KE",
+      "country": "Kenya",
+      "region": "East Africa",
+      "streamUrl": null,
+      "technicalStatus": "official-page-available",
+      "rightsStatus": "unconfirmed",
+      "source": "Official broadcaster website",
+      "officialWebsite": "https://www.tv47.digital/",
+      "note": "Official TV47 website. Open its own live/watch section; no raw stream is approved for redistribution."
     }
   ]
 }

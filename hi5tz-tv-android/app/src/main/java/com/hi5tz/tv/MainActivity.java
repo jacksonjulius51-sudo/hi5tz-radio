@@ -1,9 +1,12 @@
 package com.hi5tz.tv;
 
 import android.app.Activity;
+import android.app.PictureInPictureParams;
 import android.content.pm.ApplicationInfo;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.os.Build;
+import android.util.Rational;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
@@ -91,6 +94,36 @@ public class MainActivity extends Activity {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) applyTvFullscreen();
+    }
+
+    // Keep an actively playing channel visible in a floating PiP window when the
+    // viewer presses Home or switches to another app.
+    @Override
+    public void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (webView == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.O || isInPictureInPictureMode()) return;
+        webView.evaluateJavascript(
+            "(function(){var v=document.querySelector('#video');return !!(v&&!v.paused&&!v.ended);})()",
+            value -> {
+                if ("true".equals(value) && !isFinishing()) {
+                    try {
+                        PictureInPictureParams.Builder params = new PictureInPictureParams.Builder()
+                            .setAspectRatio(new Rational(16, 9));
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) params.setAutoEnterEnabled(true);
+                        enterPictureInPictureMode(params.build());
+                    } catch (IllegalStateException | IllegalArgumentException e) {
+                        Log.w("HI5TZ_TV_PIP", "Picture-in-picture unavailable", e);
+                    }
+                }
+            }
+        );
+    }
+
+    @Override
+    public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, Configuration newConfig) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
+        Log.i("HI5TZ_TV_PIP", isInPictureInPictureMode ? "ENTERED" : "EXITED");
+        if (!isInPictureInPictureMode && webView != null) webView.requestFocus(View.FOCUS_DOWN);
     }
 
     private void pollCatalogue() {

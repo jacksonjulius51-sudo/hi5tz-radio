@@ -467,3 +467,7 @@ body.hi5tz-mini-mode>.sticky-stage #video{max-height:150px!important}
 .sticky-search:focus-within{border-color:var(--gold);box-shadow:0 0 0 2px #e7bd6933,0 5px 16px #0003}
 @media(min-width:1100px) and (min-height:650px){.sticky-search-wrap{max-width:1440px;padding-inline:64px}.sticky-search{min-height:50px}.sticky-search input{font-size:17px}}
 @media(max-width:760px){.sticky-search-wrap{padding:0 12px 10px}.sticky-search{min-height:40px}.sticky-search input{font-size:14px}}
+
+/* HI5TZ expanded feature surfaces */
+#hi5tz-ambient{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(ellipse at center,#17375a 0%,#07172b 58%,#030a13 100%);color:#e7bd69;text-align:center;cursor:pointer}
+#hi5tz-ambient[hidden]{display:none}.ambient-brand{font:900 clamp(34px,8vw,72px) Manrope;letter-spacing:-2px}.ambient-brand b{color:#fff}.ambient-clock{font:300 clamp(54px,13vw,110px) Manrope;color:#f5f7fb;letter-spacing:3px}.ambient-brand+ .ambient-clock{margin-top:14px}#hi5tz-ambient small{color:#aebfd0;letter-spacing:2px;font-size:10px}

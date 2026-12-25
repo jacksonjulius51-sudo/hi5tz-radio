@@ -22,6 +22,10 @@
           "name": "Burundi"
         },
         {
+          "code": "KM",
+          "name": "Comoros"
+        },
+        {
           "code": "DJ",
           "name": "Djibouti"
         },
@@ -40,6 +44,10 @@
         {
           "code": "RW",
           "name": "Rwanda"
+        },
+        {
+          "code": "SC",
+          "name": "Seychelles"
         },
         {
           "code": "SO",
@@ -89,6 +97,10 @@
         {
           "code": "MW",
           "name": "Malawi"
+        },
+        {
+          "code": "MU",
+          "name": "Mauritius"
         },
         {
           "code": "MZ",

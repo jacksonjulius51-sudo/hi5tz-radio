@@ -68,7 +68,24 @@ jobs:
             adb wait-for-device
             adb shell 'until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 5; done'
             adb logcat -c
-            adb install -r hi5tz-tv-android/app/build/outputs/apk/debug/app-debug.apk
+            APK="hi5tz-tv-android/app/build/outputs/apk/debug/app-debug.apk"
+            # Use non-streaming install: avoids emulator package-manager pipe resets.
+            installed=0
+            for attempt in 1 2 3 4 5; do
+              adb wait-for-device
+              adb shell 'until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 5; done'
+              if adb shell pm path android >/dev/null 2>&1 && adb install --no-streaming -r "$APK"; then
+                installed=1
+                break
+              fi
+              echo "Install attempt $attempt failed; restarting package manager/emulator before retry."
+              adb shell stop || true
+              sleep 3
+              adb shell start || true
+              sleep 12
+              adb wait-for-device || true
+            done
+            test "$installed" = "1"
             adb shell am force-stop com.hi5tz.tv
             adb shell am start -W -n com.hi5tz.tv/.MainActivity
             for second in $(seq 1 1300); do

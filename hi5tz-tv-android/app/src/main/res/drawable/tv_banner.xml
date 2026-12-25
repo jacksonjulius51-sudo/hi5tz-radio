@@ -21,7 +21,7 @@
         </shape>
     </item>
     <item
-        android:drawable="@drawable/hi5tz_launcher"
+        android:drawable="@drawable/hi5tz_icon"
         android:gravity="center"
         android:width="108dp"
         android:height="108dp" />

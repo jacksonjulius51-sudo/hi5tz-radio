@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   install-and-load:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
       ANDROID_I_WANT_MY_TCG: "yes"
@@ -52,6 +52,12 @@ jobs:
 
       - name: Build Android debug APK
         run: gradle -p hi5tz-tv-android assembleDebug
+
+      - name: Reset ADB before emulator boot
+        run: |
+          adb kill-server || true
+          adb start-server
+          adb version
 
       - name: Install and launch HI5TZ TV in Android emulator
         uses: reactivecircus/android-emulator-runner@v2

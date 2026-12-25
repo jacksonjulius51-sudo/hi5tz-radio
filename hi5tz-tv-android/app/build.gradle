@@ -2,6 +2,8 @@ plugins {
     id 'com.android.application'
 }
 
+def tvAbis = project.hasProperty('tvReleaseArmOnly') ? ['armeabi-v7a', 'arm64-v8a'] : ['armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64']
+
 android {
     namespace 'com.hi5tz.tv'
     compileSdk 36
@@ -10,8 +12,9 @@ android {
         applicationId 'com.hi5tz.tv'
         minSdk 23
         targetSdk 35
-        versionCode 12
-        versionName '1.1.1'
+        ndk { abiFilters(*tvAbis) }
+        versionCode 13
+        versionName '1.2.0-test1'
     }
 
     signingConfigs {

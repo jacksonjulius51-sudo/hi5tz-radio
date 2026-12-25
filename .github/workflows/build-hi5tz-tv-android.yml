@@ -73,7 +73,7 @@ jobs:
         if: ${{ env.TV_RELEASE_KEYSTORE_BASE64 != '' && env.TV_RELEASE_STORE_PASSWORD != '' && env.TV_RELEASE_KEY_ALIAS != '' && env.TV_RELEASE_KEY_PASSWORD != '' }}
         env:
           TV_RELEASE_KEYSTORE_PATH: ${{ runner.temp }}/hi5tz-tv-release.jks
-        run: gradle -p hi5tz-tv-android assembleRelease
+        run: gradle -p hi5tz-tv-android assembleRelease -PtvReleaseArmOnly=true
 
       - name: Upload signed HI5TZ TV release APK
         if: ${{ env.TV_RELEASE_KEYSTORE_BASE64 != '' && env.TV_RELEASE_STORE_PASSWORD != '' && env.TV_RELEASE_KEY_ALIAS != '' && env.TV_RELEASE_KEY_PASSWORD != '' }}

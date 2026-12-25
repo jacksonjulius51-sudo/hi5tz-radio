@@ -49,17 +49,13 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-boot-timeout: 600
+          emulator-boot-timeout: 900
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics -memory 2048 -cores 2
-          disable-animations: true
           script: |
             set -eu
             mkdir -p /tmp/hi5tz-smoke
             adb wait-for-device
             adb shell 'until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 5; done'
-            adb shell settings put global window_animation_scale 0
-            adb shell settings put global transition_animation_scale 0
-            adb shell settings put global animator_duration_scale 0
             adb logcat -c
             adb install -r hi5tz-tv-android/app/build/outputs/apk/debug/app-debug.apk
             adb shell am force-stop com.hi5tz.tv

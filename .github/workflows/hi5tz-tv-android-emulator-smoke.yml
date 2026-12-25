@@ -23,7 +23,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      # GitHub-hosted Linux runners do not expose KVM; force the emulator's supported TCG mode.
       ANDROID_I_WANT_MY_TCG: "yes"
     steps:
       - uses: actions/checkout@v4
@@ -54,15 +53,10 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics -memory 2048 -cores 2
           disable-animations: true
           script: |
-            set -euo pipefail
+            set -eu
             mkdir -p /tmp/hi5tz-smoke
             adb wait-for-device
-            for attempt in $(seq 1 60); do
-              BOOT_COMPLETED="$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d "\\r")"
-              if [ "$BOOT_COMPLETED" = "1" ]; then break; fi
-              sleep 5
-            done
-            test "$(adb shell getprop sys.boot_completed | tr -d "\\r")" = "1"
+            adb shell 'until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 5; done'
             adb shell settings put global window_animation_scale 0
             adb shell settings put global transition_animation_scale 0
             adb shell settings put global animator_duration_scale 0
@@ -70,12 +64,7 @@ jobs:
             adb install -r hi5tz-tv-android/app/build/outputs/apk/debug/app-debug.apk
             adb shell am force-stop com.hi5tz.tv
             adb shell am start -W -n com.hi5tz.tv/.MainActivity
-            for second in $(seq 1 240); do
-              adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I > /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
-              if grep -Eq 'NEWS_PLAYBACK_HD_SUCCESSES=[1-5]/5' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log; then break; fi
-              if grep -Eq 'NEWS_PLAYBACK_HD_SUCCESSES=0/5' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log; then break; fi
-              sleep 1
-            done
+            sleep 180
             adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I > /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
             adb shell dumpsys activity activities > /tmp/hi5tz-smoke/activities.txt
             adb shell dumpsys webviewupdate > /tmp/hi5tz-smoke/webview.txt || true

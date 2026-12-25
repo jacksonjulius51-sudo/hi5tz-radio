@@ -72,7 +72,9 @@
 /* Modern sticky player layout: keep station identity and playback visible while browsing. */
 html{scroll-padding-top:var(--sticky-offset,520px)}
 body{background:radial-gradient(ellipse at 82% 0%,#102c49 0,transparent 35%),var(--bg)}
-.sticky-stage{position:sticky;top:0;z-index:30;background:rgba(5,18,34,.96);backdrop-filter:blur(18px);border-bottom:1px solid #d9b66b30;box-shadow:0 14px 36px #0005}
+.sticky-stage{position:relative;z-index:auto;background:rgba(5,18,34,.96);backdrop-filter:blur(18px);border-bottom:1px solid #d9b66b30;box-shadow:0 14px 36px #0005}
+.sticky-search-wrap{position:sticky;top:0;z-index:30;padding:10px clamp(14px,4vw,54px);background:rgba(5,18,34,.96);backdrop-filter:blur(18px);border-bottom:1px solid #d9b66b30;box-shadow:0 10px 28px #0005}
+.sticky-search{max-width:1400px;margin:0 auto}
 .sticky-stage .topbar{position:relative;top:auto;height:68px;padding:0 clamp(16px,4vw,54px);border-bottom:1px solid #ffffff12;background:transparent}
 .sticky-stage .brand img{width:42px;height:42px;object-fit:contain}
 .sticky-stage .brand small{letter-spacing:1.8px}

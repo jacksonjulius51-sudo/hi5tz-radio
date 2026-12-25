@@ -4626,6 +4626,84 @@
       "source": "Official broadcaster website",
       "officialWebsite": "https://www.tv47.digital/",
       "note": "Official TV47 website. Open its own live/watch section; no raw stream is approved for redistribution."
+    },
+    {
+      "id": "inooro-tv-ke-official-intake",
+      "name": "Inooro TV",
+      "countryCode": "KE",
+      "country": "Kenya",
+      "region": "East Africa",
+      "streamUrl": null,
+      "technicalStatus": "official-page-available",
+      "rightsStatus": "unconfirmed",
+      "source": "Official broadcaster website",
+      "officialWebsite": "https://citizen.digital/tv/inooro-tv-14",
+      "note": "Citizen Digital official Inooro TV page."
+    },
+    {
+      "id": "ramogi-tv-ke-official-intake",
+      "name": "Ramogi TV",
+      "countryCode": "KE",
+      "country": "Kenya",
+      "region": "East Africa",
+      "streamUrl": null,
+      "technicalStatus": "official-page-available",
+      "rightsStatus": "unconfirmed",
+      "source": "Official broadcaster website",
+      "officialWebsite": "https://citizen.digital/tv/ramogi-tv-19",
+      "note": "Citizen Digital official Ramogi TV page."
+    },
+    {
+      "id": "tbc1-tz-official-intake",
+      "name": "TBC1",
+      "countryCode": "TZ",
+      "country": "Tanzania",
+      "region": "East Africa",
+      "streamUrl": null,
+      "technicalStatus": "official-page-available",
+      "rightsStatus": "unconfirmed",
+      "source": "Official broadcaster website",
+      "officialWebsite": "https://www.tbc.go.tz/",
+      "note": "Official Tanzania Broadcasting Corporation website; no direct authorized stream URL is recorded."
+    },
+    {
+      "id": "tbc2-tz-official-intake",
+      "name": "TBC2",
+      "countryCode": "TZ",
+      "country": "Tanzania",
+      "region": "East Africa",
+      "streamUrl": null,
+      "technicalStatus": "official-page-available",
+      "rightsStatus": "unconfirmed",
+      "source": "Official broadcaster website",
+      "officialWebsite": "https://www.tbc.go.tz/",
+      "note": "Official Tanzania Broadcasting Corporation website; no direct authorized stream URL is recorded."
+    },
+    {
+      "id": "itv-tz-official-intake",
+      "name": "ITV Tanzania",
+      "countryCode": "TZ",
+      "country": "Tanzania",
+      "region": "East Africa",
+      "streamUrl": null,
+      "technicalStatus": "official-page-available",
+      "rightsStatus": "unconfirmed",
+      "source": "Official broadcaster website",
+      "officialWebsite": "https://www.itv.co.tz/",
+      "note": "Official ITV Tanzania website; direct stream availability and distribution rights need confirmation."
+    },
+    {
+      "id": "azam-tv-tz-official-intake",
+      "name": "Azam TV",
+      "countryCode": "TZ",
+      "country": "Tanzania",
+      "region": "East Africa",
+      "streamUrl": null,
+      "technicalStatus": "official-page-available",
+      "rightsStatus": "unconfirmed",
+      "source": "Official broadcaster website",
+      "officialWebsite": "https://www.azamtv.co.tz/",
+      "note": "Official Azam TV website; service may require an account or paid package."
     }
   ]
 }

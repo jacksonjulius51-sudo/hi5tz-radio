@@ -496,3 +496,10 @@ body.hi5tz-mini-mode>.sticky-stage #video{max-height:150px!important}
 .local-country-empty{padding:14px 16px;border:1px dashed #29415c;border-radius:8px;color:#8fa2b8;font-size:12px;line-height:1.5;max-width:720px}
 
 .local-official-link{display:inline-flex;align-items:center;margin-top:8px;padding:7px 9px;border:1px solid var(--gold);border-radius:5px;color:var(--gold);font-size:9px;font-weight:800;letter-spacing:.6px;text-decoration:none}.local-official-link:focus,.local-official-link:hover{background:#e7bd691a;outline:2px solid var(--gold);outline-offset:2px}
+
+/* HI5TZ TV live sports score cards */
+.live-scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:16px 0}
+.live-score-card{padding:14px 16px;border:1px solid rgba(231,189,105,.24);border-radius:12px;background:linear-gradient(145deg,rgba(13,37,64,.96),rgba(5,19,36,.96));color:#f3f6fb}
+.live-score-card small{display:block;color:#e7bd69;font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.live-score-card div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;font-weight:600}
+.live-score-card b{font-variant-numeric:tabular-nums;font-size:18px;color:#e7bd69}

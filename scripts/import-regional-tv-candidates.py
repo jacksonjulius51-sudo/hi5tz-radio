@@ -8,13 +8,46 @@ SOURCES = [
  ("iptv-org Tanzania country playlist","https://iptv-org.github.io/iptv/countries/tz.m3u","TZ"),
  ("iptv-org Kenya country playlist","https://iptv-org.github.io/iptv/countries/ke.m3u","KE"),
  ("iptv-org Uganda country playlist","https://iptv-org.github.io/iptv/countries/ug.m3u","UG"),
- ("iptv-org South Africa country playlist","https://iptv-org.github.io/iptv/countries/za.m3u","ZA"),
- ("iptv-org Nigeria country playlist","https://iptv-org.github.io/iptv/countries/ng.m3u","NG"),
- ("iptv-org Botswana country playlist","https://iptv-org.github.io/iptv/countries/bw.m3u","BW"),
- ("iptv-org Malawi country playlist","https://iptv-org.github.io/iptv/countries/mw.m3u","MW"),
+ ("iptv-org Rwanda country playlist","https://iptv-org.github.io/iptv/countries/rw.m3u","RW"),
  ("iptv-org Burundi country playlist","https://iptv-org.github.io/iptv/countries/bi.m3u","BI"),
  ("iptv-org DR Congo country playlist","https://iptv-org.github.io/iptv/countries/cd.m3u","CD"),
- ("iptv-org Swahili language playlist","https://iptv-org.github.io/iptv/languages/swa.m3u",""),
+ ("iptv-org South Sudan country playlist","https://iptv-org.github.io/iptv/countries/ss.m3u","SS"),
+ ("iptv-org Ethiopia country playlist","https://iptv-org.github.io/iptv/countries/et.m3u","ET"),
+ ("iptv-org Somalia country playlist","https://iptv-org.github.io/iptv/countries/so.m3u","SO"),
+ ("iptv-org Djibouti country playlist","https://iptv-org.github.io/iptv/countries/dj.m3u","DJ"),
+ ("iptv-org South Africa country playlist","https://iptv-org.github.io/iptv/countries/za.m3u","ZA"),
+ ("iptv-org Botswana country playlist","https://iptv-org.github.io/iptv/countries/bw.m3u","BW"),
+ ("iptv-org Malawi country playlist","https://iptv-org.github.io/iptv/countries/mw.m3u","MW"),
+ ("iptv-org Mozambique country playlist","https://iptv-org.github.io/iptv/countries/mz.m3u","MZ"),
+ ("iptv-org Zambia country playlist","https://iptv-org.github.io/iptv/countries/zm.m3u","ZM"),
+ ("iptv-org Zimbabwe country playlist","https://iptv-org.github.io/iptv/countries/zw.m3u","ZW"),
+ ("iptv-org Namibia country playlist","https://iptv-org.github.io/iptv/countries/na.m3u","NA"),
+ ("iptv-org Lesotho country playlist","https://iptv-org.github.io/iptv/countries/ls.m3u","LS"),
+ ("iptv-org Eswatini country playlist","https://iptv-org.github.io/iptv/countries/sz.m3u","SZ"),
+ ("iptv-org Angola country playlist","https://iptv-org.github.io/iptv/countries/ao.m3u","AO"),
+ ("iptv-org Nigeria country playlist","https://iptv-org.github.io/iptv/countries/ng.m3u","NG"),
+ ("iptv-org Ghana country playlist","https://iptv-org.github.io/iptv/countries/gh.m3u","GH"),
+ ("iptv-org Côte d’Ivoire country playlist","https://iptv-org.github.io/iptv/countries/ci.m3u","CI"),
+ ("iptv-org Senegal country playlist","https://iptv-org.github.io/iptv/countries/sn.m3u","SN"),
+ ("iptv-org Sierra Leone country playlist","https://iptv-org.github.io/iptv/countries/sl.m3u","SL"),
+ ("iptv-org Liberia country playlist","https://iptv-org.github.io/iptv/countries/lr.m3u","LR"),
+ ("iptv-org Gambia country playlist","https://iptv-org.github.io/iptv/countries/gm.m3u","GM"),
+ ("iptv-org Guinea country playlist","https://iptv-org.github.io/iptv/countries/gn.m3u","GN"),
+ ("iptv-org Guinea-Bissau country playlist","https://iptv-org.github.io/iptv/countries/gw.m3u","GW"),
+ ("iptv-org Burkina Faso country playlist","https://iptv-org.github.io/iptv/countries/bf.m3u","BF"),
+ ("iptv-org Benin country playlist","https://iptv-org.github.io/iptv/countries/bj.m3u","BJ"),
+ ("iptv-org Togo country playlist","https://iptv-org.github.io/iptv/countries/tg.m3u","TG"),
+ ("iptv-org Niger country playlist","https://iptv-org.github.io/iptv/countries/ne.m3u","NE"),
+ ("iptv-org Mali country playlist","https://iptv-org.github.io/iptv/countries/ml.m3u","ML"),
+ ("iptv-org Mauritania country playlist","https://iptv-org.github.io/iptv/countries/mr.m3u","MR"),
+ ("iptv-org Cameroon country playlist","https://iptv-org.github.io/iptv/countries/cm.m3u","CM"),
+ ("iptv-org Republic of the Congo country playlist","https://iptv-org.github.io/iptv/countries/cg.m3u","CG"),
+ ("iptv-org Gabon country playlist","https://iptv-org.github.io/iptv/countries/ga.m3u","GA"),
+ ("iptv-org Equatorial Guinea country playlist","https://iptv-org.github.io/iptv/countries/gq.m3u","GQ"),
+ ("iptv-org Central African Republic country playlist","https://iptv-org.github.io/iptv/countries/cf.m3u","CF"),
+ ("iptv-org Chad country playlist","https://iptv-org.github.io/iptv/countries/td.m3u","TD"),
+ ("iptv-org São Tomé and Príncipe country playlist","https://iptv-org.github.io/iptv/countries/st.m3u","ST"),
+ ("iptv-org Swahili language playlist","https://iptv-org.github.io/iptv/languages/swa.m3u","")
 ]
 HEADERS={"User-Agent":"HI5TZ-TV-regional-source-discovery/1.0","Accept":"*/*"}
 CATEGORY={"sports":"sports","sport":"sports","movies":"movies","movie":"movies","music":"music","news":"news","kids":"kids","children":"kids","documentary":"documentary","entertainment":"entertainment"}
@@ -64,6 +97,7 @@ def main():
     "note":"Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."}
    candidates.append(item); known[stream]=item; n+=1; added+=1
   counts[source]=n
+ doc["coverageCountries"]=["TZ","KE","UG","RW","BI","CD","SS","ET","SO","DJ","ZA","BW","MW","MZ","ZM","ZW","NA","LS","SZ","AO","NG","GH","CI","SN","SL","LR","GM","GN","GW","BF","BJ","TG","NE","ML","MR","CM","CG","GA","GQ","CF","TD","ST"]
  doc["updatedAt"]=time.strftime("%Y-%m-%d",time.gmtime())
  doc["purpose"]="Third-party channel intake inventory. Imported entries are candidates only, never approved for public playback automatically."
  doc["publicationRule"]="Do not copy a candidate into tv-catalog.json until HI5TZ Android in-app playback is tested from Tanzania at the claimed resolution and channel distribution status is reviewed."

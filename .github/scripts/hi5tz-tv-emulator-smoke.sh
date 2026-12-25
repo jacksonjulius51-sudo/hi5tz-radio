@@ -34,23 +34,27 @@ wait_for_android() {
 wait_for_android
 APK="hi5tz-tv-android/app/build/outputs/apk/debug/app-debug.apk"
 test -s "$APK"
+echo "Smoke APK size: $(stat -c%s "$APK") bytes"
 installed=0
-for attempt in 1 2 3; do
-  echo "APK install attempt $attempt/3"
-  if timeout 90s "${ADB[@]}" install --no-streaming -r "$APK"; then
+for attempt in 1 2; do
+  echo "APK install attempt $attempt/2"
+  if timeout 240s "${ADB[@]}" install --no-streaming -r "$APK" > "/tmp/hi5tz-smoke/install-attempt-$attempt.txt" 2>&1; then
+    cat "/tmp/hi5tz-smoke/install-attempt-$attempt.txt"
     installed=1
     break
   fi
-  echo "Install attempt $attempt failed."
+  status=$?
+  echo "Install attempt $attempt failed (exit $status)."
+  cat "/tmp/hi5tz-smoke/install-attempt-$attempt.txt" || true
   adb devices -l || true
   "${ADB[@]}" shell getprop sys.boot_completed || true
-  if [ "$attempt" -lt 3 ]; then
+  if [ "$attempt" -lt 2 ]; then
     wait_for_android
     sleep 5
   fi
 done
 if [ "$installed" != "1" ]; then
-  "${ADB[@]}" logcat -d -t 500 > /tmp/hi5tz-smoke/install-failure-logcat.txt 2>&1 || true
+  "${ADB[@]}" logcat -d -t 800 > /tmp/hi5tz-smoke/install-failure-logcat.txt 2>&1 || true
   exit 1
 fi
 

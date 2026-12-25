@@ -458,3 +458,12 @@ body.hi5tz-mini-mode>.sticky-stage #video{max-height:150px!important}
 .teletext-screen small{color:#65d5d1}
 .classic-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
 @media(max-width:600px){body.hi5tz-mini-mode>.sticky-stage .player-section{grid-template-columns:1fr!important}body.hi5tz-mini-mode>.sticky-stage .screen{max-height:110px!important}}
+
+/* Keep the channel search permanently visible inside the sticky TV header. */
+.sticky-search-wrap{max-width:1120px;margin:0 auto;padding:0 clamp(14px,4vw,54px) 12px;background:rgba(5,18,34,.96)}
+.sticky-search{display:flex;width:100%;min-height:42px;align-items:center;gap:10px;padding:0 14px;border:1px solid #38516d;border-radius:9px;background:#0b2038;box-shadow:0 5px 16px #0003}
+.sticky-search input{width:100%;min-width:0;font-size:14px;color:#fff}
+.sticky-search input::placeholder{color:#9bacc0}
+.sticky-search:focus-within{border-color:var(--gold);box-shadow:0 0 0 2px #e7bd6933,0 5px 16px #0003}
+@media(min-width:1100px) and (min-height:650px){.sticky-search-wrap{max-width:1440px;padding-inline:64px}.sticky-search{min-height:50px}.sticky-search input{font-size:17px}}
+@media(max-width:760px){.sticky-search-wrap{padding:0 12px 10px}.sticky-search{min-height:40px}.sticky-search input{font-size:14px}}

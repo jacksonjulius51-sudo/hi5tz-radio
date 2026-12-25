@@ -1,3 +1,4 @@
+# Release verification rerun against the latest main-branch catalogue.
 name: HI5TZ TV Android emulator install smoke test
 
 on:

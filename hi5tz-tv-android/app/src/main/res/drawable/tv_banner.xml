@@ -20,4 +20,9 @@
             <stroke android:width="2dp" android:color="#E7BD69" />
         </shape>
     </item>
+    <item
+        android:drawable="@drawable/hi5tz_launcher"
+        android:gravity="center"
+        android:width="108dp"
+        android:height="108dp" />
 </layer-list>

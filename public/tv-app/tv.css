@@ -422,3 +422,19 @@ body.watching-channel>.sticky-stage{position:fixed!important}
   }
   .channels-heading .search{min-height:46px}
 }
+
+/* HI5TZ premium feature controls */
+.my-hi5tz-tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 12px}
+.my-hi5tz-tools button,.hi5tz-feature-panel button{border:1px solid #d9b66b66;border-radius:999px;background:linear-gradient(145deg,#102b47,#07172b);color:#f5dfad;padding:10px 14px;font:800 9px Manrope,sans-serif;letter-spacing:1px;cursor:pointer}
+.my-hi5tz-tools button:hover,.my-hi5tz-tools button:focus-visible,.my-hi5tz-tools .tool-active{border-color:#e7bd69;background:linear-gradient(120deg,#e7bd69,#b98228);color:#07172b;outline:none}
+.hi5tz-feature-panel{margin:12px 0 18px;padding:18px;border:1px solid #d9b66b66;border-radius:12px;background:linear-gradient(145deg,#102b47,#07172b);color:#f5f7fa;box-shadow:0 16px 40px #0006}
+.feature-panel-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.feature-panel-head h3{margin:0;color:#e7bd69;font:800 17px Manrope}
+.feature-panel-head button{padding:7px 11px}
+.hi5tz-feature-panel p,.settings-note{color:#b9c8d8;font-size:12px;line-height:1.7}
+.guide-row,.settings-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid #ffffff20}
+.guide-row{flex-wrap:wrap}
+.guide-row small{color:#d9b66b}
+.settings-row p{margin:5px 0 0;color:#aebfd0;font-size:11px}
+.settings-row button{white-space:nowrap}
+@media(max-width:600px){.my-hi5tz-tools{gap:6px}.my-hi5tz-tools button{padding:9px 11px;font-size:8px}.settings-row{align-items:flex-start}}

@@ -29,7 +29,8 @@
         "status": "not-verified",
         "checker": "GitHub Actions HLS probe",
         "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
-      }
+      },
+      "officialWebsite": "https://dodomafm.co.tz/dodomatv"
     },
     {
       "id": "ibn-tv",
@@ -86,7 +87,8 @@
         "status": "manifest-reachable",
         "checker": "GitHub Actions HLS probe",
         "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
-      }
+      },
+      "officialWebsite": "https://mahaasintv.livebox.co.in/"
     },
     {
       "id": "tanzania-safari-channel",
@@ -110,7 +112,8 @@
       },
       "discoverySources": [
         "iptv-org Tanzania country playlist"
-      ]
+      ],
+      "officialWebsite": "https://www.tanzaniasafarichannel.go.tz/watch-live.html"
     },
     {
       "id": "tbc1",
@@ -134,7 +137,8 @@
       },
       "discoverySources": [
         "iptv-org Tanzania country playlist"
-      ]
+      ],
+      "officialWebsite": "https://www.tbc.go.tz/"
     },
     {
       "id": "tbc2",
@@ -158,7 +162,8 @@
       },
       "discoverySources": [
         "iptv-org Tanzania country playlist"
-      ]
+      ],
+      "officialWebsite": "https://www.tbc.go.tz/"
     },
     {
       "id": "tanzaniasafarichannel-tz-sd-tz",
@@ -177,7 +182,8 @@
         "status": "not-verified",
         "checker": "GitHub Actions HLS probe",
         "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
-      }
+      },
+      "officialWebsite": "https://www.tanzaniasafarichannel.go.tz/watch-live.html"
     },
     {
       "id": "tbc1-tz-hd-tz",
@@ -7586,6 +7592,60 @@
       "intakeStatus": "candidate-only",
       "discoveredAt": "2026-12-25",
       "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "itv-tanzania",
+      "name": "ITV Tanzania",
+      "category": "news",
+      "territories": [
+        "TZ"
+      ],
+      "officialWebsite": "https://www.itv.co.tz/itv-popote",
+      "source": "official broadcaster website",
+      "sourceNote": "Official ITV Popote page advertises live ITV and Capital TV. Use official service; no direct stream or subscription bypass.",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "not-added",
+      "technicalCheck": {
+        "status": "not-verified",
+        "checker": "pending",
+        "note": "No authorized direct stream URL supplied. Discover only publicly exposed official embeds; never bypass DRM, login or subscription."
+      }
+    },
+    {
+      "id": "capital-tv-tanzania",
+      "name": "Capital TV Tanzania",
+      "category": "entertainment",
+      "territories": [
+        "TZ"
+      ],
+      "officialWebsite": "https://www.itv.co.tz/itv-popote",
+      "source": "official broadcaster website",
+      "sourceNote": "Official ITV Popote page advertises live ITV and Capital TV. Use official service; no direct stream or subscription bypass.",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "not-added",
+      "technicalCheck": {
+        "status": "not-verified",
+        "checker": "pending",
+        "note": "No authorized direct stream URL supplied. Discover only publicly exposed official embeds; never bypass DRM, login or subscription."
+      }
+    },
+    {
+      "id": "azam-tv-tanzania",
+      "name": "Azam TV Tanzania",
+      "category": "entertainment",
+      "territories": [
+        "TZ"
+      ],
+      "officialWebsite": "https://www.azamtv.co.tz/",
+      "source": "official broadcaster website",
+      "sourceNote": "Official subscription TV platform. Do not scrape or bypass protected streams; source discovery only.",
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "not-added",
+      "technicalCheck": {
+        "status": "not-verified",
+        "checker": "pending",
+        "note": "No authorized direct stream URL supplied. Discover only publicly exposed official embeds; never bypass DRM, login or subscription."
+      }
     }
   ],
   "discoverySources": [
@@ -7700,6 +7760,15 @@
     "requestedAt": "2026-12-25",
     "territory": "TZ",
     "purpose": "Prioritize public Tanzanian television feeds for technical availability and rights-status review before HI5TZ TV test release.",
-    "publishRule": "Do not add candidates to the live catalogue unless HTTPS, manifest, media-segment, HD decode, Android WebView CORS, Tanzania availability, and rights checks pass."
+    "publishRule": "Do not add candidates to the live catalogue unless HTTPS, manifest, media-segment, HD decode, Android WebView CORS, Tanzania availability, and rights checks pass.",
+    "officialSourceDiscoveryAddedAt": "2026-12-25",
+    "officialSources": [
+      "https://dodomafm.co.tz/dodomatv",
+      "https://www.tbc.go.tz/",
+      "https://www.tanzaniasafarichannel.go.tz/watch-live.html",
+      "https://www.itv.co.tz/itv-popote",
+      "https://www.azamtv.co.tz/"
+    ],
+    "publicationRule": "Official page discovery is not permission to rebroadcast. Promote only feeds with verified rights, HD decoding, WebView CORS and in-app playback."
   }
 }

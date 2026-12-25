@@ -9,7 +9,9 @@ import json
 import subprocess
 import time
 from urllib.error import HTTPError, URLError
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
+import re
+import html
 from urllib.request import Request, urlopen
 
 ORIGIN = "https://hi5tz-radio-website-production.up.railway.app"
@@ -20,9 +22,12 @@ with open("public/tv-candidates.json", encoding="utf-8") as handle:
     document = json.load(handle)
 
 items, seen = [], set()
+official_candidates = []
 for candidate in document.get("candidates", []):
     if "TZ" not in (candidate.get("territories") or []):
         continue
+    if candidate.get("officialWebsite"):
+        official_candidates.append(candidate)
     for url in [candidate.get("streamUrl")] + (candidate.get("alternateStreams") or []):
         if url and url.startswith("https://") and url not in seen:
             seen.add(url)
@@ -33,6 +38,67 @@ for candidate in document.get("candidates", []):
                 "territories": candidate.get("territories", []),
                 "rightsStatus": candidate.get("rightsStatus", "unconfirmed"),
                 "url": url,
+            })
+
+def fetch_official_page(url):
+    request = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml,*/*"})
+    with urlopen(request, timeout=TIMEOUT) as response:
+        return response.status, response.geturl(), response.read(1_500_000).decode("utf-8", "replace")
+
+def discover_official_sources(candidate):
+    root = candidate["officialWebsite"]
+    queue = [(root, 0)]
+    visited = set()
+    found_streams, found_embeds, page_checks = set(), set(), []
+    while queue and len(visited) < 8:
+        url, depth = queue.pop(0)
+        if url in visited:
+            continue
+        visited.add(url)
+        try:
+            status, final_url, body = fetch_official_page(url)
+            page_checks.append({"url": url, "finalUrl": final_url, "httpStatus": status})
+        except Exception as error:
+            page_checks.append({"url": url, "error": str(error)[:180]})
+            continue
+        decoded = html.unescape(body).replace("\\/", "/")
+        for match in re.findall(r'https?://[^\\s"\\'<>\\\\]+', decoded, re.I):
+            candidate_url = match.rstrip(");,]}\\\'")
+            if re.search(r'\\.m3u8(?:[?#]|$)', candidate_url, re.I):
+                found_streams.add(candidate_url)
+        for raw in re.findall(r'''(?:src|href)\\s*=\\s*["']([^"']+)["']''', decoded, re.I):
+            absolute = urljoin(final_url, html.unescape(raw))
+            if not absolute.startswith("https://"):
+                continue
+            parsed = urlparse(absolute)
+            if parsed.path.lower().endswith(".m3u8"):
+                found_streams.add(absolute)
+            elif depth < 2 and (raw.startswith("//") or parsed.netloc == urlparse(final_url).netloc):
+                if re.search(r'iframe|embed|player|live|stream', raw, re.I):
+                    found_embeds.add(absolute)
+                    queue.append((absolute, depth + 1))
+        if depth == 0:
+            scripts = re.findall(r'''<script[^>]+src=["']([^"']+)["']''', decoded, re.I)
+            for raw in scripts[:8]:
+                absolute = urljoin(final_url, html.unescape(raw))
+                if absolute.startswith("https://") and urlparse(absolute).netloc == urlparse(final_url).netloc:
+                    queue.append((absolute, depth + 1))
+    return {"officialWebsite": root, "pagesChecked": page_checks,
+            "embedPages": sorted(found_embeds), "discoveredHlsUrls": sorted(found_streams)}
+
+official_discoveries = []
+for candidate in official_candidates:
+    discovery = discover_official_sources(candidate)
+    official_discoveries.append({"id": candidate.get("id"), "name": candidate.get("name"), **discovery})
+    for url in discovery["discoveredHlsUrls"]:
+        if url not in seen:
+            seen.add(url)
+            items.append({
+                "id": candidate.get("id"), "name": candidate.get("name"),
+                "category": candidate.get("category"),
+                "territories": candidate.get("territories", []),
+                "rightsStatus": candidate.get("rightsStatus", "unconfirmed"),
+                "url": url, "discoveredFromOfficialWebsite": candidate.get("officialWebsite")
             })
 
 def fetch(url, limit=65536):

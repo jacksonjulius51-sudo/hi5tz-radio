@@ -53,8 +53,8 @@ jobs:
       - name: Validate television player JavaScript
         run: node --check public/tv-app/tv.js && node --check public/tv-app/sw.js
 
-      - name: Build Android debug APK
-        run: gradle -p hi5tz-tv-android assembleDebug
+      - name: Build Android emulator APK
+        run: gradle -p hi5tz-tv-android -PtvSmokeX86Only assembleDebug
 
       - name: Reset ADB before emulator boot
         run: |
@@ -66,11 +66,11 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
-          target: google_apis
+          target: default
           arch: x86_64
           profile: pixel_2
           emulator-boot-timeout: 600
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics -memory 3072 -cores 2
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics -memory 4096 -cores 4
           disable-animations: false
           script: bash .github/scripts/hi5tz-tv-emulator-smoke.sh
 

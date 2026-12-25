@@ -483,3 +483,14 @@ body.hi5tz-mini-mode>.sticky-stage #video{max-height:150px!important}
 @media(max-width:600px){.hi5tz-volume{gap:8px;padding:6px 9px}.hi5tz-volume label{font-size:8px}.hi5tz-volume button{padding:7px 9px}}
 /* Do not interrupt channel launch/close with full-screen modal overlays. */
 #channel-launch,#channel-exit{display:none!important}
+
+/* African regional local and national broadcaster discovery shelves */
+.local-region-shelf{margin-top:28px;padding-top:20px;border-top:1px solid #29415c}
+.local-region-shelf .shelf-heading h3{color:var(--gold)}
+.local-country-block{margin:16px 0 22px}
+.local-country-heading{display:flex;align-items:center;gap:12px;margin:0 0 10px;color:#f3f6fb}
+.local-country-heading b{font:800 15px Manrope,sans-serif}
+.local-country-heading small{font-size:10px;letter-spacing:.6px;color:#91a7bd}
+.local-region-card{border-color:#806c48}
+.local-region-card small{display:block;max-width:220px;white-space:normal;line-height:1.4;color:#d8bd82}
+.local-country-empty{padding:14px 16px;border:1px dashed #29415c;border-radius:8px;color:#8fa2b8;font-size:12px;line-height:1.5;max-width:720px}

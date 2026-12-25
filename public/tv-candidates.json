@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-24",
+  "updatedAt": "2026-12-25",
   "purpose": "Third-party channel intake inventory. Imported entries are candidates only, never approved for public playback automatically.",
   "publicationRule": "Do not copy a candidate into tv-catalog.json until HI5TZ Android in-app playback is tested from Tanzania at the claimed resolution and channel distribution status is reviewed.",
   "candidates": [

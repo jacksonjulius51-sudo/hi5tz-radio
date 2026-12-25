@@ -98,8 +98,8 @@ def probe(url):
         try:
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=FFMPEG_TIMEOUT)
             if p.returncode == 0:
-                meta = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
-                    "-show_entries", "stream=width,height", "-of", "json", url],
+                meta = subprocess.run(["ffprobe", "-v", "error",
+                    "-show_entries", "stream=codec_type,codec_name,width,height", "-of", "json", url],
                     capture_output=True, text=True, timeout=FFMPEG_TIMEOUT)
                 if meta.returncode == 0:
                     try:

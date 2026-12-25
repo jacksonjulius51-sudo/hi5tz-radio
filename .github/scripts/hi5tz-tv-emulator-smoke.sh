@@ -1,18 +1,24 @@
 #!/usr/bin/env bash
 set -euo pipefail
 mkdir -p /tmp/hi5tz-smoke
+ADB=(adb -s emulator-5554)
+
 wait_for_android() {
   local ready=0
-  for attempt in $(seq 1 90); do
+  for attempt in $(seq 1 180); do
     adb start-server >/dev/null 2>&1 || true
     adb reconnect offline >/dev/null 2>&1 || true
     local state
-    state="$(adb get-state 2>/dev/null || true)"
-    if [ "$state" = "device" ] && adb shell 'test "$(getprop sys.boot_completed)" = "1"' >/dev/null 2>&1; then
+    state="$(adb -s emulator-5554 get-state 2>/dev/null || true)"
+    if [ "$state" = "device" ] && timeout 12s "${ADB[@]}" shell '
+      [ "$(getprop sys.boot_completed)" = "1" ] &&
+      service check package 2>&1 | grep -q found &&
+      service check settings 2>&1 | grep -q found
+    ' >/dev/null 2>&1; then
       ready=1
       break
     fi
-    if [ "$state" = "offline" ] && [ "$attempt" -eq 15 ]; then
+    if [ "$state" = "offline" ] && [ "$attempt" -eq 30 ]; then
       adb kill-server || true
       sleep 2
       adb start-server || true
@@ -21,41 +27,52 @@ wait_for_android() {
   done
   test "$ready" = "1"
 }
+
 wait_for_android
-adb logcat -c
 APK="hi5tz-tv-android/app/build/outputs/apk/debug/app-debug.apk"
 installed=0
-for attempt in 1 2 3 4 5; do
-  wait_for_android
-  if adb shell pm path android >/dev/null 2>&1 && adb install --no-streaming -r "$APK"; then
+for attempt in 1 2 3 4 5 6; do
+  if timeout 90s "${ADB[@]}" install --no-streaming -r "$APK"; then
     installed=1
     break
   fi
-  echo "Install attempt $attempt failed; restarting package manager before retry."
-  adb shell stop || true
-  sleep 3
-  adb shell start || true
-  sleep 12
-  adb wait-for-device || true
+  echo "Install attempt $attempt failed; waiting for Android package services to settle."
+  wait_for_android
+  sleep 8
 done
 test "$installed" = "1"
-adb shell am force-stop com.hi5tz.tv
-adb shell am start -W -n com.hi5tz.tv/.MainActivity
+
+timeout 20s "${ADB[@]}" logcat -c || true
+timeout 20s "${ADB[@]}" shell am force-stop com.hi5tz.tv || true
+timeout 30s "${ADB[@]}" shell am start -n com.hi5tz.tv/.MainActivity > /tmp/hi5tz-smoke/launch.txt 2>&1 || true
+
+# Keep a live logcat stream so emulator diagnostics survive slow or intermittent ADB responses.
+"${ADB[@]}" logcat -v time -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I HI5TZ_TV_PIP:I HI5TZ_VLC:I > /tmp/hi5tz-smoke/hi5tz-tv-smoke.log 2>&1 &
+LOGCAT_PID=$!
+cleanup() {
+  kill "$LOGCAT_PID" >/dev/null 2>&1 || true
+  wait "$LOGCAT_PID" >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
 for second in $(seq 1 1300); do
-  adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I HI5TZ_TV_PIP:I HI5TZ_VLC:I > /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
   if [ ! -f /tmp/hi5tz-smoke/pip-verified.txt ] && grep -Eq 'CHANNEL_PLAYBACK_OK_[0-9]+=' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log; then
-    adb shell input keyevent 3
-    sleep 3
-    adb logcat -d -s HI5TZ_TV_PIP:I > /tmp/hi5tz-smoke/pip.log
-    if grep -q 'ENTERED' /tmp/hi5tz-smoke/pip.log; then touch /tmp/hi5tz-smoke/pip-verified.txt; fi
-    adb shell am start -W -n com.hi5tz.tv/.MainActivity || true
+    timeout 20s "${ADB[@]}" shell input keyevent 3 || true
+    sleep 4
+    if grep -q 'HI5TZ_TV_PIP.*ENTERED' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log; then
+      touch /tmp/hi5tz-smoke/pip-verified.txt
+    fi
+    timeout 25s "${ADB[@]}" shell am start -n com.hi5tz.tv/.MainActivity || true
   fi
   if grep -q 'CHANNEL_PLAYBACK_COMPLETE=50' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log; then break; fi
   sleep 1
 done
-adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I HI5TZ_TV_PIP:I HI5TZ_VLC:I > /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
-adb shell dumpsys activity activities > /tmp/hi5tz-smoke/activities.txt
-adb shell dumpsys webviewupdate > /tmp/hi5tz-smoke/webview.txt || true
+
+cleanup
+trap - EXIT
+timeout 20s "${ADB[@]}" dumpsys activity activities > /tmp/hi5tz-smoke/activities.txt 2>&1 || true
+timeout 20s "${ADB[@]}" dumpsys webviewupdate > /tmp/hi5tz-smoke/webview.txt 2>&1 || true
+cat /tmp/hi5tz-smoke/launch.txt
 cat /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
 grep -Eq 'PAGE_FINISHED:https://' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
 grep -Eq 'CARDS=[1-9][0-9]*' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log

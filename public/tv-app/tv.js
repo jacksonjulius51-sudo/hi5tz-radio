@@ -67,9 +67,11 @@ function channelDiscoveryScore(x){const n=String(x.name||"");const known=/\b(bbc
 function renderLocalRegionShelves(){
   if(!localRegions.length)return "";
   const out=[];
+  const query=$("#search")?$("#search").value.trim().toLowerCase():"";
   for(const region of localRegions){
     const countryBlocks=(region.countries||[]).map(country=>{
-      const items=regionalTestChannels.filter(x=>x.countryCode===country.code);
+      const items=regionalTestChannels.filter(x=>x.countryCode===country.code&&(!query||String(x.name||"").toLowerCase().includes(query)||country.name.toLowerCase().includes(query)||region.name.toLowerCase().includes(query)));
+      if(query&&!items.length&&!country.name.toLowerCase().includes(query)&&!region.name.toLowerCase().includes(query))return "";
       const cards=items.length?items.map(x=>x.streamUrl
         ? '<button class="shelf-card local-region-card" data-local-test-id="'+encodeURIComponent(x.appId)+'">'+logoMarkup(x,"shelf-logo")+'<span class="shelf-card-title">'+safeName(x.name)+'</span><small>TEST ONLY · RIGHTS UNCONFIRMED</small><small>'+safeName(x.technicalStatus)+'</small></button>'
         : '<div class="shelf-card tanzania-unavailable"><span class="channel-logo-fallback shelf-logo">'+initials(x.name)+'</span><span class="shelf-card-title">'+safeName(x.name)+'</span><small>NO VERIFIED PLAYABLE FEED</small><small>'+safeName(x.note||"Official stream needed")+'</small></div>'
@@ -77,6 +79,7 @@ function renderLocalRegionShelves(){
       : '<div class="local-country-empty">No verified public candidate currently recorded. Broadcaster feed and distribution permission still need checking.</div>';
       return '<section class="local-country-block"><div class="local-country-heading"><b>'+safeName(country.name)+'</b><small>'+items.length+' candidate channel(s)</small></div><div class="shelf-track">'+cards+'</div></section>';
     }).join("");
+    if(query&&!countryBlocks)continue;
     out.push('<section class="channel-shelf local-region-shelf"><div class="shelf-heading"><div><span class="shelf-kicker">LOCAL & NATIONAL BROADCASTERS · DISCOVERY / TEST INTAKE</span><h3>'+safeName(region.name)+'</h3></div></div>'+countryBlocks+'</section>');
   }
   return out.join("");

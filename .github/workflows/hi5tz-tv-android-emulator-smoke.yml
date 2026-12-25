@@ -70,6 +70,7 @@ jobs:
           profile: pixel_2
           emulator-boot-timeout: 1200
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics -memory 2048 -cores 2
+          disable-animations: false
           script: bash .github/scripts/hi5tz-tv-emulator-smoke.sh
 
       - name: Upload emulator diagnostics

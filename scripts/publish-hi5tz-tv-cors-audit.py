@@ -137,6 +137,12 @@ def main():
             continue
         if width < 1280 or height < 720:
             continue
+        # Android WebView's broadly supported HLS path is H.264 video + AAC audio.
+        # FFmpeg can decode more formats than the Android device/browser can play,
+        # so do not publish feeds whose sampled codec is not browser-compatible.
+        codecs = item.get("sampleCodecs") or {}
+        if codecs.get("video") != "h264" or codecs.get("audio") not in (None, "aac"):
+            continue
         if not url.startswith("https://") or geo_pattern.search(str(item.get("name", ""))):
             continue
         territories = item.get("territories") or ["*"]

@@ -1,0 +1,37 @@
+name: HI5TZ TV Tanzania local channel audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "public/tv-candidates.json"
+      - "scripts/audit-tanzania-tv-candidates.py"
+      - ".github/workflows/tanzania-tv-candidate-audit.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  audit-tanzania:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Audit Tanzania channel candidates
+        run: python scripts/audit-tanzania-tv-candidates.py
+      - name: Save Tanzania channel audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: HI5TZ-Tanzania-TV-Audit
+          path: tanzania-tv-audit-results.json
+          if-no-files-found: warn
+          retention-days: 30

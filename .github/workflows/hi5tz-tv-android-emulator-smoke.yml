@@ -10,6 +10,7 @@ on:
       - "public/tv-app/**"
       - "public/tv-catalog.json"
       - ".github/workflows/hi5tz-tv-android-emulator-smoke.yml"
+      - ".github/scripts/hi5tz-tv-emulator-smoke.sh"
 
 permissions:
   contents: read

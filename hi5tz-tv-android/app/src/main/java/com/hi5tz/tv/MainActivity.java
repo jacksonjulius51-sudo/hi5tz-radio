@@ -1,6 +1,11 @@
 package com.hi5tz.tv;
 
 import android.app.Activity;
+import android.Manifest;
+import android.content.Intent;
+import android.content.ActivityNotFoundException;
+import android.content.pm.PackageManager;
+import android.speech.RecognizerIntent;
 import android.app.PictureInPictureParams;
 import android.content.pm.ApplicationInfo;
 import android.content.res.Configuration;
@@ -22,11 +27,14 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import org.json.JSONObject;
+import java.util.ArrayList;
 import android.webkit.CookieManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
@@ -34,6 +42,9 @@ public class MainActivity extends Activity {
     private WebView webView;
     private FrameLayout appRoot;
     private View splashView;
+    private static final int VOICE_REQUEST_CODE = 4102;
+    private static final int AUDIO_PERMISSION_REQUEST_CODE = 4103;
+    private String pendingVoiceLanguage = "en-US";
     private int smokePolls = 0;
     private int smokeChannelAttempts = 0;
     private int smokePlaybackPolls = 0;
@@ -78,6 +89,7 @@ public class MainActivity extends Activity {
         settings.setBuiltInZoomControls(false);
         settings.setSupportZoom(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        webView.addJavascriptInterface(new NativeBridge(), "HI5TZNative");
         CookieManager.getInstance().setAcceptCookie(true);
 
         appRoot = new FrameLayout(this);
@@ -98,6 +110,75 @@ public class MainActivity extends Activity {
         webView.requestFocus(View.FOCUS_DOWN);
     }
 
+
+
+    // Android speech recognition makes Voice Search available inside WebView,
+    // where the browser SpeechRecognition API is not consistently exposed.
+    private final class NativeBridge {
+        @JavascriptInterface
+        public void startVoiceSearch(String language) {
+            runOnUiThread(() -> startNativeVoiceSearch(language));
+        }
+    }
+
+    private void startNativeVoiceSearch(String language) {
+        pendingVoiceLanguage = (language == null || language.trim().isEmpty()) ? "en-US" : language;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+            checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, AUDIO_PERMISSION_REQUEST_CODE);
+            return;
+        }
+        launchVoiceRecognition();
+    }
+
+    private void launchVoiceRecognition() {
+        try {
+            Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, pendingVoiceLanguage);
+            intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, pendingVoiceLanguage);
+            intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+            intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak a channel name");
+            startActivityForResult(intent, VOICE_REQUEST_CODE);
+        } catch (ActivityNotFoundException error) {
+            sendVoiceError();
+        }
+    }
+
+    private void sendVoiceError() {
+        if (webView != null) webView.evaluateJavascript(
+            "if(window.hi5tzNativeVoiceError)window.hi5tzNativeVoiceError();", null
+        );
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == AUDIO_PERMISSION_REQUEST_CODE) {
+            if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+                launchVoiceRecognition();
+            } else {
+                sendVoiceError();
+            }
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != VOICE_REQUEST_CODE) return;
+        if (resultCode == RESULT_OK && data != null) {
+            ArrayList<String> matches = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if (matches != null && !matches.isEmpty() && webView != null) {
+                webView.evaluateJavascript(
+                    "if(window.hi5tzNativeVoiceResult)window.hi5tzNativeVoiceResult(" +
+                    JSONObject.quote(matches.get(0)) + ");", null
+                );
+                return;
+            }
+        }
+        sendVoiceError();
+    }
 
     // Branded native launch screen using the exact official HI5TZ TV launcher artwork.
     private View createSplashScreen() {

@@ -503,3 +503,6 @@ body.hi5tz-mini-mode>.sticky-stage #video{max-height:150px!important}
 .live-score-card small{display:block;color:#e7bd69;font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
 .live-score-card div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:5px 0;font-weight:600}
 .live-score-card b{font-variant-numeric:tabular-nums;font-size:18px;color:#e7bd69}
+
+/* HI5TZ Premium feature hub */
+.premium-intro{color:#d7e4f5;line-height:1.65;max-width:850px}.premium-feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:18px 0}.premium-feature-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;min-height:112px;padding:16px;border:1px solid rgba(220,185,104,.28);border-radius:14px;background:linear-gradient(145deg,rgba(18,45,76,.96),rgba(7,20,37,.98));color:#fff;cursor:pointer}.premium-feature-grid button:hover,.premium-feature-grid button:focus-visible{border-color:#e3bd68;outline:2px solid rgba(227,189,104,.35);outline-offset:2px}.premium-feature-grid button b{color:#f0cf83;font-size:1rem}.premium-feature-grid button small{color:#c3d0df;line-height:1.5}

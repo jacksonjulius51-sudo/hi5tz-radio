@@ -1,4 +1,4 @@
-# Release verification rerun against the latest main-branch catalogue.
+# Release verification against the latest main-branch catalogue.
 name: HI5TZ TV Android emulator install smoke test
 
 on:
@@ -23,7 +23,7 @@ concurrency:
 jobs:
   install-and-load:
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 40
     env:
       ANDROID_I_WANT_MY_TCG: "yes"
     steps:
@@ -68,9 +68,9 @@ jobs:
           api-level: 35
           target: google_apis
           arch: x86_64
-          profile: pixel_6
-          emulator-boot-timeout: 1200
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics -memory 2048 -cores 2
+          profile: pixel_2
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -no-metrics -memory 3072 -cores 2
           disable-animations: false
           script: bash .github/scripts/hi5tz-tv-emulator-smoke.sh
 

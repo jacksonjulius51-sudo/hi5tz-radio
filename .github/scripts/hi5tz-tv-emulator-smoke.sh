@@ -1,14 +1,32 @@
 #!/usr/bin/env bash
 set -euo pipefail
 mkdir -p /tmp/hi5tz-smoke
-adb wait-for-device
-adb shell 'until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 5; done'
+wait_for_android() {
+  local ready=0
+  for attempt in $(seq 1 90); do
+    adb start-server >/dev/null 2>&1 || true
+    adb reconnect offline >/dev/null 2>&1 || true
+    local state
+    state="$(adb get-state 2>/dev/null || true)"
+    if [ "$state" = "device" ] && adb shell 'test "$(getprop sys.boot_completed)" = "1"' >/dev/null 2>&1; then
+      ready=1
+      break
+    fi
+    if [ "$state" = "offline" ] && [ "$attempt" -eq 15 ]; then
+      adb kill-server || true
+      sleep 2
+      adb start-server || true
+    fi
+    sleep 2
+  done
+  test "$ready" = "1"
+}
+wait_for_android
 adb logcat -c
 APK="hi5tz-tv-android/app/build/outputs/apk/debug/app-debug.apk"
 installed=0
 for attempt in 1 2 3 4 5; do
-  adb wait-for-device
-  adb shell 'until [ "$(getprop sys.boot_completed)" = "1" ]; do sleep 5; done'
+  wait_for_android
   if adb shell pm path android >/dev/null 2>&1 && adb install --no-streaming -r "$APK"; then
     installed=1
     break

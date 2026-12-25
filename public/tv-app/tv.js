@@ -130,7 +130,6 @@ $("#teletext-open")?.addEventListener("click",async()=>{showFeaturePanel("HI5TZ 
 document.addEventListener("keydown",e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if(/^\d$/.test(e.key)){numberBuffer+=e.key;clearTimeout(numberTimer);numberTimer=setTimeout(()=>{if(numberBuffer)tuneNumber(numberBuffer);numberBuffer=""},1100)}else if(e.key==="PageUp"||e.key==="ChannelUp"){e.preventDefault();tuneByOffset(1)}else if(e.key==="PageDown"||e.key==="ChannelDown"){e.preventDefault();tuneByOffset(-1)}});
 video.addEventListener("playing",addOnScreenInfo);video.addEventListener("loadedmetadata",addOnScreenInfo);
 
-}
 /* HI5TZ TV expanded viewer features: profiles, collections, reminders,
    stream diagnostics, trending, ambient mode and local device controls. */
 const EXTRA_KEYS={profiles:"hi5tz-profiles-v1",groups:"hi5tz-custom-groups-v1",reminders:"hi5tz-programme-reminders-v1"};

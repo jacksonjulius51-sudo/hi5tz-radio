@@ -51,7 +51,7 @@ jobs:
           gradle-version: "8.11.1"
 
       - name: Validate television player JavaScript
-        run: node --check public/tv-app/tv.js
+        run: node --check public/tv-app/tv.js && node --check public/tv-app/sw.js
 
       - name: Build Android debug APK
         run: gradle -p hi5tz-tv-android assembleDebug

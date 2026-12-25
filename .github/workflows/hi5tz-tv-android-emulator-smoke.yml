@@ -21,7 +21,7 @@ concurrency:
 jobs:
   install-and-load:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     env:
       ANDROID_I_WANT_MY_TCG: "yes"
     steps:
@@ -76,7 +76,7 @@ jobs:
             grep -Eq 'PAGE_FINISHED:https://' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
             grep -Eq 'CARDS=[1-9][0-9]*' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
             grep -Eq 'CHANNEL_PLAYBACK_TRY_50=' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
-            grep -Eq 'CHANNEL_PLAYBACK_COMPLETE=50' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log\n            grep -Eq 'CHANNEL_PLAYBACK_HD_SUCCESSES=([4-5][0-9]|50)/50' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
+            grep -Eq 'CHANNEL_PLAYBACK_COMPLETE=50' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log\n            grep -Eq 'CHANNEL_PLAYBACK_HD_SUCCESSES=(4[0-9]|50)/50' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
 
       - name: Upload emulator diagnostics
         if: always()

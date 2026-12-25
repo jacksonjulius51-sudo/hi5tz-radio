@@ -64,7 +64,7 @@ if(window.Hls&&Hls.isSupported()){hls=new Hls({enableWorker:true,lowLatencyMode:
 }
 function channelDiscoveryScore(x){const n=String(x.name||"");const known=/\b(bbc|cnn|al jazeera|bloomberg|abc news|pbs|discovery|cartoon network|espn|eurosport|zee cinema|africa 24|afro.?land|mbc|ki\w+|the weather channel|weather channel|food network|bbc food|cnbc|dw |deutsche welle|france 24|sky news|euronews|fox news|national geographic|nat geo|history channel|animal planet|nickelodeon|disney|mtv|trace|tbn|3abn|qvc|hgtv|fashiontv)\b/i.test(n);const hd=/\b(2160p|4k)\b/i.test(n)?4:/\b(1080p|1080i)\b/i.test(n)?3:/\b(720p)\b/i.test(n)?2:1;const africa=/\b(africa|african|swahili|east africa|west africa|south africa|kenya|uganda|tanzania|ghana|nigeria|rwanda|congo|senegal|zambia|zimbabwe)\b/i.test(n);return(known?100:0)+(africa?18:0)+hd}
 
-function renderLocalRegionShelves(){
+function officialLinkMarkup(x){const url=String(x.officialWebsite||"");if(!/^https:\/\/[a-z0-9.-]+(?::\\d+)?(?:\\/[^\\s"'<>]*)?(?:\\?[^\\s"'<>]*)?$/i.test(url))return "";return '<a class="local-official-link" href="'+url.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'" rel="noopener noreferrer">OPEN OFFICIAL WATCH PAGE ↗</a>'}\nfunction renderLocalRegionShelves(){
   if(!localRegions.length)return "";
   const out=[];
   const query=$("#search")?$("#search").value.trim().toLowerCase():"";
@@ -74,7 +74,7 @@ function renderLocalRegionShelves(){
       if(query&&!items.length&&!country.name.toLowerCase().includes(query)&&!region.name.toLowerCase().includes(query))return "";
       const cards=items.length?items.map(x=>x.streamUrl
         ? '<button class="shelf-card local-region-card" data-local-test-id="'+encodeURIComponent(x.appId)+'">'+logoMarkup(x,"shelf-logo")+'<span class="shelf-card-title">'+safeName(x.name)+'</span><small>TEST ONLY · RIGHTS UNCONFIRMED</small><small>'+safeName(x.technicalStatus)+'</small></button>'
-        : '<div class="shelf-card tanzania-unavailable"><span class="channel-logo-fallback shelf-logo">'+initials(x.name)+'</span><span class="shelf-card-title">'+safeName(x.name)+'</span><small>NO VERIFIED PLAYABLE FEED</small><small>'+safeName(x.note||"Official stream needed")+'</small></div>'
+        : '<div class="shelf-card tanzania-unavailable"><span class="channel-logo-fallback shelf-logo">'+initials(x.name)+'</span><span class="shelf-card-title">'+safeName(x.name)+'</span><small>NO VERIFIED PLAYABLE FEED</small><small>'+safeName(x.note||"Official stream needed")+'</small>'+officialLinkMarkup(x)+'</div>'
       ).join("")
       : '<div class="local-country-empty">No verified public candidate currently recorded. Broadcaster feed and distribution permission still need checking.</div>';
       return '<section class="local-country-block"><div class="local-country-heading"><b>'+safeName(country.name)+'</b><small>'+items.length+' candidate channel(s)</small></div><div class="shelf-track">'+cards+'</div></section>';

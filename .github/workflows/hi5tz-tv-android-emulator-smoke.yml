@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: hi5tz-tv-android-emulator-smoke
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   install-and-load:

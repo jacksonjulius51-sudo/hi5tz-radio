@@ -47,7 +47,7 @@ jobs:
           gradle-version: '8.11.1'
 
       - name: Validate TV player JavaScript
-        run: node --check public/tv-app/tv.js && node --check public/tv-app/sw.js
+        run: node --check public/tv-app/tv.js && node --check public/tv-app/sw.js && node --check public/tv-app/playback-controls.js
 
       - name: Build HI5TZ TV debug APK
         run: gradle -p hi5tz-tv-android assembleDebug
@@ -93,7 +93,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="hi5tz-tv-premium-2026-12-26"
+          TAG="hi5tz-tv-premium-playback-2026-12-26"
           APK="hi5tz-tv-android/app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
           if gh release view "$TAG" >/dev/null 2>&1; then

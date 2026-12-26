@@ -93,7 +93,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="hi5tz-tv-premium-player-controls-bbc-2026-12-26"
+          TAG="hi5tz-tv-premium-bbc-hls-controls-2026-12-26-v1"
           APK="hi5tz-tv-android/app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
           if gh release view "$TAG" >/dev/null 2>&1; then

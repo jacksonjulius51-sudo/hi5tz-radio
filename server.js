@@ -172,15 +172,6 @@ app.use(session({
   resave: false, saveUninitialized: false,
   cookie: { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" }
 }));
-app.use((req, res, next) => {
-  // Android TV devices, smart-TV browsers and QA browsers use different user agents.
-  // Do not hide the app or catalogue based on a user-agent string.
-  if (req.path.startsWith("/tv-app/") || req.path === "/tv-catalog.json") {
-    res.set("Cache-Control", "no-store, no-cache, must-revalidate");
-  }
-  next();
-});
-
 // Store aggregate daily audience counts, country codes and referrer categories only.
 const ANALYTICS_FILE = path.join(__dirname, "storage", "audience-stats.json");
 if (!fs.existsSync(ANALYTICS_FILE)) fs.writeFileSync(ANALYTICS_FILE, JSON.stringify({ days: {} }));
@@ -259,121 +250,6 @@ app.get("/sitemap.xml", (req, res) => {
 });
 app.get("/admin", (req, res) => res.sendFile(path.join(__dirname, "public", "admin.html")));
 
-// HI5TZ TV catalogue lives on Railway's persistent volume. Merge every newly
-// deployed public-directory channel into that volume at startup so deployments
-// cannot leave the app stuck on an older catalogue. Preserve admin-added entries.
-const TV_CATALOG_FILE = path.join(__dirname, "storage", "tv-catalog.json");
-const TV_PUBLIC_CATALOG = path.join(__dirname, "public", "tv-catalog.json");
-const readTvCatalog = () => JSON.parse(fs.readFileSync(TV_CATALOG_FILE, "utf8"));
-const writeTvCatalog = value => fs.writeFileSync(TV_CATALOG_FILE, JSON.stringify(value, null, 2));
-function syncPublishedTvCatalog() {
-  const published = JSON.parse(fs.readFileSync(TV_PUBLIC_CATALOG, "utf8"));
-  const stored = fs.existsSync(TV_CATALOG_FILE) ? readTvCatalog() : { categories: [] };
-  const groups = new Map((stored.categories || []).map(category => [category.id, category]));
-  for (const incoming of published.categories || []) {
-    let target = groups.get(incoming.id);
-    if (!target) {
-      target = { id: incoming.id, label: incoming.label || incoming.id, channels: [] };
-      groups.set(incoming.id, target);
-    }
-    if (!Array.isArray(target.channels)) target.channels = [];
-    // Never expose feeds explicitly identified as geo-blocked. The public
-    // directory's "*" territory marker is not proof of Tanzania availability.
-    target.channels = target.channels.filter(channel => !/geo.?blocked/i.test(String(channel.name || "")));
-    const known = new Map(target.channels.map(channel => [channel.streamUrl || channel.id, channel]).filter(([key]) => Boolean(key)));
-    for (const channel of incoming.channels || []) {
-      if (/geo.?blocked/i.test(String(channel.name || ""))) continue;
-      const key = channel.streamUrl || channel.id;
-      if (!key) continue;
-      const existing = known.get(key);
-      if (!existing) {
-        target.channels.push(channel);
-        known.set(key, channel);
-      } else {
-        // Refresh published audit metadata on existing persistent-volume entries.
-        // Keep admin-only fields not present in the public channel record.
-        Object.assign(existing, channel);
-      }
-    }
-  }
-  const order = (published.categories || []).map(category => category.id);
-  for (const category of stored.categories || []) if (!order.includes(category.id)) order.push(category.id);
-  stored.categories = order.map(id => groups.get(id)).filter(Boolean);
-  stored.updatedAt = published.updatedAt || stored.updatedAt || new Date().toISOString().slice(0, 10);
-  stored.policy = { ...(stored.policy || {}), ...(published.policy || {}) };
-  writeTvCatalog(stored);
-  console.log("HI5TZ TV catalogue synchronized:", stored.categories.reduce((n, c) => n + (c.channels || []).length, 0), "channels across", stored.categories.length, "categories.");
-}
-syncPublishedTvCatalog();
-app.get("/tv-catalog.json", (req, res) => {
-  res.set("Cache-Control", "no-store").json(readTvCatalog());
-});
-
-const HI5TZ_EPG_CACHE_MS = 5 * 60 * 1000;
-let hi5tzEpgCache = { at: 0, programmes: [], error: null };
-function decodeXmltvText(value) {
-  return String(value || "")
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
-    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
-    .replace(/<[^>]*>/g, "").trim();
-}
-function xmltvDateToIso(value) {
-  const match = String(value || "").match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?\s*([+-]\d{4})?/);
-  if (!match) return null;
-  const offset = match[7] || "+0000";
-  const offsetMinutes = (offset[0] === "-" ? -1 : 1) * (Number(offset.slice(1, 3)) * 60 + Number(offset.slice(3, 5)));
-  const utc = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), Number(match[4]), Number(match[5]), Number(match[6] || 0)) - offsetMinutes * 60000;
-  return new Date(utc).toISOString();
-}
-function parseHi5tzXmltv(xml) {
-  const channelNames = new Map();
-  const channelPattern = /<channel\b([^>]*)>([\s\S]*?)<\/channel>/gi;
-  let match;
-  while ((match = channelPattern.exec(xml))) {
-    const id = (match[1].match(/\bid=["']([^"']+)["']/i) || [])[1];
-    const name = (match[2].match(/<display-name\b[^>]*>([\s\S]*?)<\/display-name>/i) || [])[1];
-    if (id) channelNames.set(id, decodeXmltvText(name) || id);
-  }
-  const programmes = [];
-  const programmePattern = /<programme\b([^>]*)>([\s\S]*?)<\/programme>/gi;
-  while ((match = programmePattern.exec(xml)) && programmes.length < 2000) {
-    const attrs = match[1];
-    const body = match[2];
-    const attr = name => { const found = attrs.match(/[a-zA-Z-]+=("([^"]*)"|'([^']*)')/g) || []; const item = found.find(value => value.slice(0, value.indexOf("=")).toLowerCase() === name); return item ? item.slice(item.indexOf("=") + 2, -1) : ""; };
-    const start = xmltvDateToIso(attr("start"));
-    const stop = xmltvDateToIso(attr("stop"));
-    const channelId = attr("channel");
-    const titleMatch = body.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
-    const descMatch = body.match(/<desc\b[^>]*>([\s\S]*?)<\/desc>/i);
-    const title = decodeXmltvText(titleMatch && titleMatch[1]);
-    if (!start || !title) continue;
-    programmes.push({ channel: channelNames.get(channelId) || channelId || "TV channel", title, description: decodeXmltvText(descMatch && descMatch[1]), start, stop });
-  }
-  return programmes.sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
-}
-app.get("/epg.json", async (req, res) => {
-  res.set("Cache-Control", "no-store");
-  const source = String(process.env.EPG_SOURCE_URL || "").trim();
-  if (!source) return res.json({ configured: false, updatedAt: null, programmes: [], message: "Set EPG_SOURCE_URL to an XMLTV programme guide feed." });
-  if (Date.now() - hi5tzEpgCache.at < HI5TZ_EPG_CACHE_MS) return res.json({ configured: true, updatedAt: new Date(hi5tzEpgCache.at).toISOString(), programmes: hi5tzEpgCache.programmes, error: hi5tzEpgCache.error });
-  try {
-    const parsed = new URL(source);
-    if (parsed.protocol !== "https:") throw new Error("EPG_SOURCE_URL must use HTTPS.");
-    const response = await fetch(parsed, { headers: { "User-Agent": "HI5TZ-TV/1.0" }, signal: AbortSignal.timeout(12000) });
-    if (!response.ok) throw new Error("EPG provider returned HTTP " + response.status);
-    const xml = await response.text();
-    if (xml.length > 8 * 1024 * 1024) throw new Error("EPG feed exceeds the 8 MB safety limit.");
-    const programmes = parseHi5tzXmltv(xml);
-    hi5tzEpgCache = { at: Date.now(), programmes, error: null };
-    return res.json({ configured: true, updatedAt: new Date(hi5tzEpgCache.at).toISOString(), programmes });
-  } catch (error) {
-    if (hi5tzEpgCache.programmes.length) return res.json({ configured: true, updatedAt: new Date(hi5tzEpgCache.at).toISOString(), programmes: hi5tzEpgCache.programmes, error: error.message, stale: true });
-    return res.status(502).json({ configured: true, programmes: [], error: error.message });
-  }
-});
 const HI5TZ_SCORE_LEAGUES = [
   ["eng.1","English Premier League"],["esp.1","Spanish La Liga"],
   ["ger.1","German Bundesliga"],["ita.1","Italian Serie A"],
@@ -387,7 +263,7 @@ app.get("/api/sports/scores", async (req, res) => {
   if (now - hi5tzScoreCache.at < 60000) return res.json({ ...hi5tzScoreCache, cached: true });
   const settled = await Promise.allSettled(HI5TZ_SCORE_LEAGUES.map(async ([league, name]) => {
     const response = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/" + league + "/scoreboard", {
-      headers: { "User-Agent": "HI5TZ-TV/1.0" }, signal: AbortSignal.timeout(9000)
+      headers: { "User-Agent": "HI5TZ-Radio/1.0" }, signal: AbortSignal.timeout(9000)
     });
     if (!response.ok) throw new Error(name + " returned HTTP " + response.status);
     const data = await response.json();
@@ -467,66 +343,6 @@ app.get("/api/seo", (req, res) => res.set("Cache-Control", "no-store").json(read
 const requireAdmin = (req, res, next) =>
   (req.session.admin || req.session.staffRole) ? next() : res.status(401).json({ error: "Admin login required" });
 
-// HI5TZ TV channel intake and rights-review workflow. New entries remain drafts until
-// an administrator records separate playback evidence for TZ and US and approves them.
-const TV_CATEGORIES = ["sports","movies","entertainment","news","kids","documentary","music","african"];
-const isHttpsUrl = value => { try { return new URL(String(value || "")).protocol === "https:"; } catch { return false; } };
-app.get("/api/admin/tv/catalog", requireAdmin, (req,res) => {
-  res.set("Cache-Control","no-store").json(readTvCatalog());
-});
-app.post("/api/admin/tv/channels", requireAdmin, (req,res) => {
-  const body=req.body||{};
-  const name=String(body.name||"").trim().slice(0,100);
-  const category=String(body.category||"");
-  const streamUrl=String(body.streamUrl||"").trim();
-  const language=String(body.language||"").trim().slice(0,60);
-  const quality=String(body.quality||"Adaptive").trim().slice(0,40);
-  const rightsHolder=String(body.rightsHolder||"").trim().slice(0,160);
-  const licensee=String(body.licensee||"").trim().slice(0,160);
-  const licenseEvidence=String(body.licenseEvidence||"").trim();
-  if(!name||!TV_CATEGORIES.includes(category)||!isHttpsUrl(streamUrl)||!language||!rightsHolder||!licensee||!isHttpsUrl(licenseEvidence))
-    return res.status(400).json({error:"Complete all fields and provide HTTPS stream and written-rights evidence links."});
-  const catalog=readTvCatalog(),group=catalog.categories.find(x=>x.id===category);
-  if(!group)return res.status(400).json({error:"Unknown channel category."});
-  const item={id:crypto.randomUUID(),name,category,streamUrl,language,quality,rightsHolder,licensee,licenseEvidence,
-    territories:["TZ","US"],status:"draft",rightsStatus:"pending",playbackChecks:{TZ:{status:"pending"},US:{status:"pending"}},
-    createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
-  group.channels.push(item);writeTvCatalog(catalog);
-  res.status(201).json({ok:true,channel:item,message:"Channel saved as a draft. It is not visible to viewers until rights and playback checks are approved."});
-});
-app.put("/api/admin/tv/channels/:id/check", requireAdmin, (req,res) => {
-  const region=String(req.body?.region||"").toUpperCase();
-  const result=String(req.body?.result||"");
-  const evidenceUrl=String(req.body?.evidenceUrl||"").trim();
-  const note=String(req.body?.note||"").trim().slice(0,300);
-  if(!["TZ","US"].includes(region)||!["passed","failed"].includes(result)||!isHttpsUrl(evidenceUrl))
-    return res.status(400).json({error:"Choose TZ or US, a test result, and an HTTPS link to the playback-test evidence."});
-  const catalog=readTvCatalog(),group=catalog.categories.find(x=>(x.channels||[]).some(y=>y.id===req.params.id));
-  const item=group?.channels.find(y=>y.id===req.params.id);
-  if(!item)return res.status(404).json({error:"Channel not found."});
-  item.playbackChecks=item.playbackChecks||{};
-  item.playbackChecks[region]={status:result,verifiedAt:new Date().toISOString(),evidenceUrl,note};
-  item.status="draft";item.rightsStatus="pending";item.updatedAt=new Date().toISOString();
-  writeTvCatalog(catalog);
-  res.json({ok:true,channel:item,message:region+" playback evidence recorded. Approval is still required."});
-});
-app.put("/api/admin/tv/channels/:id/approve", requireAdmin, (req,res) => {
-  const catalog=readTvCatalog(),group=catalog.categories.find(x=>(x.channels||[]).some(y=>y.id===req.params.id));
-  const item=group?.channels.find(y=>y.id===req.params.id);
-  if(!item)return res.status(404).json({error:"Channel not found."});
-  const rightsComplete=item.rightsHolder&&item.licensee&&isHttpsUrl(item.licenseEvidence)&&isHttpsUrl(item.streamUrl);
-  const testsPassed=["TZ","US"].every(code=>item.playbackChecks?.[code]?.status==="passed"&&item.playbackChecks?.[code]?.verifiedAt&&isHttpsUrl(item.playbackChecks?.[code]?.evidenceUrl));
-  if(!rightsComplete||!testsPassed)return res.status(409).json({error:"Approval blocked. Written distribution rights and successful, evidenced playback checks for both Tanzania and the USA are required."});
-  item.status="approved";item.rightsStatus="licensed";item.updatedAt=new Date().toISOString();
-  writeTvCatalog(catalog);
-  res.json({ok:true,channel:item,message:"Channel approved and published to HI5TZ TV."});
-});
-app.delete("/api/admin/tv/channels/:id", requireAdmin, (req,res) => {
-  const catalog=readTvCatalog();let removed=false;
-  for(const group of catalog.categories){const before=(group.channels||[]).length;group.channels=(group.channels||[]).filter(x=>x.id!==req.params.id);if(group.channels.length!==before)removed=true;}
-  if(!removed)return res.status(404).json({error:"Channel not found."});
-  writeTvCatalog(catalog);res.json({ok:true});
-});
 
 const STAFF_ACCOUNTS_FILE = path.join(__dirname, "storage", "staff-accounts.json");
 if (!fs.existsSync(STAFF_ACCOUNTS_FILE)) fs.writeFileSync(STAFF_ACCOUNTS_FILE, "[]");

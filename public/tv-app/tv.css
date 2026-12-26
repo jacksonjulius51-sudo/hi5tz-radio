@@ -609,3 +609,11 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .channel-status-strip span{display:flex;align-items:center;gap:7px}
 .channel-status-strip b{color:#f0cf86}
 @media(max-width:650px){.channel-status-strip{justify-content:flex-start;gap:10px 16px;padding:12px 5px;font-size:9px}}
+
+
+/* Always-visible quick access to the most-used premium TV features. */
+.hi5tz-quick-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 10px}
+.hi5tz-quick-tools button{border:1px solid #d9b66b88;border-radius:999px;background:linear-gradient(145deg,#102b47,#07172b);color:#f5dfad;padding:11px 15px;font:800 10px Manrope,sans-serif;letter-spacing:.8px;cursor:pointer}
+.hi5tz-quick-tools button:hover,.hi5tz-quick-tools button:focus-visible{border-color:#e7bd69;background:linear-gradient(120deg,#e7bd69,#b98228);color:#07172b;outline:2px solid #e7bd69;outline-offset:2px}
+.hi5tz-quick-tools button:focus-visible{outline-offset:3px}
+@media(max-width:600px){.hi5tz-quick-tools{gap:6px}.hi5tz-quick-tools button{padding:10px 12px;font-size:9px}}

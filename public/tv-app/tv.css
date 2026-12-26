@@ -575,3 +575,25 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 @media(min-width:1850px){.channel-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:760px){.cinema-hero{min-height:0;padding:46px 18px 58px}.cinema-hero:before{background:linear-gradient(180deg,rgba(4,16,31,.55),rgba(4,16,31,.92) 75%)}.cinema-screen-art{transform:none;max-width:100%}.cinema-copy h1{font-size:clamp(40px,12vw,66px)}}
 @media(prefers-reduced-motion:reduce){.cinema-orbit,.cinema-screen-art{animation:none}.cinema-primary,.channel-card,.premium-feature-grid button{transition:none}.channel-card:hover{transform:none}}
+
+/* HI5TZ TV bottom channel browser — horizontal remote-friendly rail */
+.channels-heading{display:flex;align-items:end;justify-content:space-between;gap:22px;margin-bottom:14px}
+.channels-heading .section-head{margin:0;min-width:220px}
+.channels-subtitle{margin:7px 0 0;color:#9bacc0;font-size:12px;line-height:1.5}
+.channel-search{width:min(420px,42%);min-height:48px;flex:0 1 420px}
+.channel-search input{width:100%;min-width:0}
+#filters{display:flex;flex-wrap:nowrap;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;padding:7px 3px 14px;margin:0 0 12px;scrollbar-width:thin;scrollbar-color:#a9874c transparent}
+#filters .filter{flex:0 0 auto;min-width:88px;text-align:center;border-radius:999px;padding:11px 19px}
+#filters .filter[data-cat="all"]{min-width:94px}
+#channel-grid{display:flex;flex-wrap:nowrap;gap:14px;overflow-x:auto;overflow-y:hidden;padding:5px 4px 17px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#a9874c #0a1b2e}
+#channel-grid .channel-card{position:relative;flex:0 0 184px;width:184px;min-height:174px;align-items:center;justify-content:flex-start;gap:9px;padding:13px 12px;text-align:center;scroll-snap-align:start}
+#channel-grid .channel-logo{width:100%;height:82px;object-fit:contain;border-radius:9px;background:linear-gradient(145deg,#102c49,#07172a);padding:8px}
+#channel-grid .channel-logo-fallback{width:100%;height:82px;display:grid;place-items:center;border-radius:9px;background:linear-gradient(145deg,#173c61,#0a1c32);color:#f0cf86;font:800 26px Manrope}
+#channel-grid .channel-card>span:not(.channel-logo-fallback){font-size:9px;line-height:1.35;letter-spacing:.4px;color:#d6bd83;text-transform:none}
+#channel-grid .channel-card>b{font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+#channel-grid .channel-card>small{margin-top:auto;font-size:9px;color:#9eb1c8}
+#channel-grid .channel-card.is-selected{border:2px solid #f1cb70;box-shadow:0 0 0 3px #e7bd6930,0 0 25px #e7bd6960;transform:translateY(-2px)}
+#channel-grid .load-more{flex:0 0 190px;align-self:stretch;min-height:150px;margin:0}
+#channel-grid .empty{flex:1 0 100%}
+@media(max-width:760px){.channels-heading{align-items:stretch;flex-direction:column;gap:12px}.channels-heading .section-head{min-width:0}.channel-search{width:100%;flex:0 0 auto}#filters{gap:7px;padding-bottom:11px}#filters .filter{padding:10px 15px;min-width:76px}#channel-grid{gap:10px}#channel-grid .channel-card{flex-basis:148px;width:148px;min-height:154px;padding:10px}#channel-grid .channel-logo,#channel-grid .channel-logo-fallback{height:70px}#channel-grid .channel-card>b{font-size:13px}}
+@media(min-width:1100px) and (min-height:650px){#channel-grid .channel-card{flex-basis:210px;width:210px;min-height:194px;padding:16px}#channel-grid .channel-logo,#channel-grid .channel-logo-fallback{height:96px}#channel-grid .channel-card>b{font-size:18px}}

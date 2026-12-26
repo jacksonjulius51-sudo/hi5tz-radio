@@ -1,8 +1,8 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "purpose": "Third-party channel intake inventory. Imported entries are candidates only, never approved for public playback automatically.",
-  "publicationRule": "Keep discovered third-party channel candidates visible in the regional directory and allow playback testing when a stream URL exists. Do not suppress a candidate solely because rightsStatus is unconfirmed or independent verification is pending. Promote to the main quality-screened catalogue based on technical playback, stream stability, and territory checks; track source and rights metadata separately. Never claim independent rights verification without evidence, and honor credible takedown requests and legal orders.",
+  "publicationRule": "Do not copy a candidate into tv-catalog.json until HI5TZ Android in-app playback is tested from Tanzania at the claimed resolution and channel distribution status is reviewed.",
   "candidates": [
     {
       "id": "dodoma-tv",
@@ -7646,6 +7646,190 @@
         "checker": "pending",
         "note": "No authorized direct stream URL supplied. Discover only publicly exposed official embeds; never bypass DRM, login or subscription."
       }
+    },
+    {
+      "id": "eri-tv-1-576p-er",
+      "name": "ERi-TV 1 (576p)",
+      "category": "african",
+      "territories": [
+        "ER"
+      ],
+      "streamUrl": "https://jmc-live.ercdn.net/eritreatv/eritreatv.m3u8",
+      "source": "iptv-org Eritrea country playlist",
+      "discoverySources": [
+        "iptv-org Eritrea country playlist"
+      ],
+      "sourceCountry": "ER",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-26",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "maezer-semay-tv-1080p-er",
+      "name": "MaEzer Semay TV (1080p)",
+      "category": "african",
+      "territories": [
+        "ER"
+      ],
+      "streamUrl": "https://vdo6.instainternet.com:3950/live/uzbtmfpnlive.m3u8",
+      "source": "iptv-org Eritrea country playlist",
+      "discoverySources": [
+        "iptv-org Eritrea country playlist"
+      ],
+      "sourceCountry": "ER",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-26",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "nickelodeon-junior-720p-km",
+      "name": "Nickelodeon Junior (720p)",
+      "category": "kids",
+      "territories": [
+        "KM"
+      ],
+      "streamUrl": "https://r.eu.cdn-redge.media/livehls/oeu/mt/live/nickelodeon_junior/live.livx/playlist.m3u8",
+      "source": "iptv-org Comoros country playlist",
+      "discoverySources": [
+        "iptv-org Comoros country playlist",
+        "iptv-org Madagascar country playlist",
+        "iptv-org Mauritius country playlist"
+      ],
+      "sourceCountry": "KM",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-26",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "cartoon-network-cee-france-720p-mg",
+      "name": "Cartoon Network CEE France (720p)",
+      "category": "african",
+      "territories": [
+        "MG"
+      ],
+      "streamUrl": "http://edge02.cdn.omxx.net/live/no/no/cartoon_network/cartoon_network_hd/index.m3u8",
+      "source": "iptv-org Madagascar country playlist",
+      "discoverySources": [
+        "iptv-org Madagascar country playlist",
+        "iptv-org Mauritius country playlist"
+      ],
+      "sourceCountry": "MG",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-26",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "disney-channel-france-720p-mg",
+      "name": "Disney Channel (France) (720p)",
+      "category": "kids",
+      "territories": [
+        "MG"
+      ],
+      "streamUrl": "http://edge02.cdn.omxx.net/live/no/no/disney/disney_channel_hd/index.m3u8",
+      "source": "iptv-org Madagascar country playlist",
+      "discoverySources": [
+        "iptv-org Madagascar country playlist",
+        "iptv-org Mauritius country playlist"
+      ],
+      "sourceCountry": "MG",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-26",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "antenne-reunion-720p-not-24-7-mu",
+      "name": "Antenne Reunion (720p) [Not 24/7]",
+      "category": "african",
+      "territories": [
+        "MU"
+      ],
+      "streamUrl": "https://live-antenne-reunion.zeop.tv/live/c3eds/antreunihd/hls_fta/antreunihd.m3u8?location=ZEOP01",
+      "source": "iptv-org Mauritius country playlist",
+      "discoverySources": [
+        "iptv-org Mauritius country playlist"
+      ],
+      "sourceCountry": "MU",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-26",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "waffi-tv-1080p-ng",
+      "name": "Waffi TV (1080p)",
+      "category": "african",
+      "territories": [
+        "NG"
+      ],
+      "streamUrl": "https://oqgdro3xd4rm-hls-live.5centscdn.com/WaffiTVlive/bee606369574f5d5b051ed5399091798.sdp/playlist.m3u8",
+      "source": "iptv-org Nigeria country playlist",
+      "discoverySources": [
+        "iptv-org Nigeria country playlist"
+      ],
+      "sourceCountry": "NG",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-26",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "benin-tv-junior-720p-bj",
+      "name": "Benin TV Junior (720p)",
+      "category": "kids",
+      "territories": [
+        "BJ"
+      ],
+      "streamUrl": "https://srtblive.streamakaci.tv/ortb/ortb2-multi/playlist_dvr.m3u8",
+      "source": "iptv-org Benin country playlist",
+      "discoverySources": [
+        "iptv-org Benin country playlist"
+      ],
+      "sourceCountry": "BJ",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-26",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
+    },
+    {
+      "id": "tv-cidade-cv",
+      "name": "TV Cidade",
+      "category": "music",
+      "territories": [
+        "CV"
+      ],
+      "streamUrl": "https://stmv1.srvif.com/tvcidade/tvcidade/playlist.m3u8",
+      "source": "iptv-org Cabo Verde country playlist",
+      "discoverySources": [
+        "iptv-org Cabo Verde country playlist"
+      ],
+      "sourceCountry": "CV",
+      "languages": [],
+      "rightsStatus": "unconfirmed",
+      "playbackStatus": "untested",
+      "intakeStatus": "candidate-only",
+      "discoveredAt": "2026-12-26",
+      "note": "Third-party directory discovery only. Not playable until tested in HI5TZ TV from Tanzania."
     }
   ],
   "discoverySources": [
@@ -7687,8 +7871,8 @@
   ],
   "sourcePolicy": "Directory inclusion is a discovery signal, not proof of stream reliability or a rights certificate. HI5TZ TV operates as a third-party aggregator; missing independent rights verification is not an automatic listing/playback exclusion. Preserve each source and rightsStatus, do not misrepresent verification, respect territory/access controls, and act on credible rights-holder complaints or legal takedown orders.",
   "coverageCountries": [
-    "TZ",
     "KE",
+    "TZ",
     "UG",
     "RW",
     "BI",
@@ -7697,6 +7881,11 @@
     "ET",
     "SO",
     "DJ",
+    "ER",
+    "KM",
+    "MG",
+    "MU",
+    "SC",
     "ZA",
     "BW",
     "MW",
@@ -7722,6 +7911,7 @@
     "NE",
     "ML",
     "MR",
+    "CV",
     "CM",
     "CG",
     "GA",
@@ -7770,5 +7960,11 @@
       "https://www.azamtv.co.tz/"
     ],
     "publicationRule": "Official page discovery is not permission to rebroadcast. Promote only feeds with verified rights, HD decoding, WebView CORS and in-app playback."
-  }
+  },
+  "coverageRegions": [
+    "West Africa",
+    "Central Africa",
+    "East Africa",
+    "Southern Africa"
+  ]
 }

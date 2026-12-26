@@ -12549,22 +12549,29 @@
         },
         {
           "id": "bbc-news-europe-news",
-          "name": "BBC News Live (Official)",
+          "name": "BBC News (Direct HLS Test)",
           "category": "news",
-          "streamUrl": "https://www.youtube.com/@BBCNews/live",
-          "territories": [],
-          "source": "BBC News verified official YouTube channel",
-          "listingType": "official-broadcaster",
-          "technicalStatus": "official-live-page",
-          "languages": [],
-          "webviewCorsStatus": "not-applicable",
-          "note": "Uses the BBC News official live YouTube player, which resolves the current live stream dynamically. YouTube may limit availability by territory. In-app playback from Tanzania still requires device testing.",
+          "streamUrl": "https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/mobile_wifi_main_hd_abr_v2.m3u8",
+          "territories": [
+            "*"
+          ],
+          "source": "Third-party monitored public HLS listing; source origin reported as multiviewplayer; not an official distribution confirmation",
+          "listingType": "third-party-test-candidate",
+          "technicalStatus": "monitor-reported-available",
+          "languages": [
+            "English"
+          ],
+          "webviewCorsStatus": "pending",
+          "note": "Candidate direct BBC News HLS feed. A third-party monitor reported HTTP 200 and 720p/540p availability on 2026-12-25. HI5TZ TV has not yet verified Android WebView CORS, actual playback, or availability from Tanzania. Fallback is a lower-bitrate variant; source continuity is not guaranteed.",
           "playerType": "youtube-live",
           "youtubeChannelId": "UC16niRr50-MSBwiO3YDb3RA",
           "officialWebsite": "https://www.youtube.com/@BBCNews/live",
-          "playbackStatus": "official-embed-pending",
-          "territoryAvailability": "unknown",
-          "rightsStatus": "unconfirmed"
+          "playbackStatus": "pending-android-tanzania-test",
+          "territoryAvailability": "unverified",
+          "rightsStatus": "unconfirmed",
+          "fallbackStreamUrls": [
+            "https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/mobile_wifi_main_sd_abr_v2.m3u8"
+          ]
         },
         {
           "id": "bfm2-1080p-news",

@@ -10,6 +10,7 @@ on:
       - 'public/tv-local-regions.json'
       - '.github/workflows/hi5tz-tv-android-emulator-smoke.yml'
       - '.github/workflows/build-hi5tz-tv-android.yml'
+      - '.github/scripts/hi5tz-tv-emulator-smoke.sh'
 
 permissions:
   contents: write

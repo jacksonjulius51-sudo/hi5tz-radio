@@ -342,7 +342,7 @@ function parseHi5tzXmltv(xml) {
   while ((match = programmePattern.exec(xml)) && programmes.length < 2000) {
     const attrs = match[1];
     const body = match[2];
-    const attr = name => ((attrs.match(new RegExp("\\b" + name + "=[\\"']([^\\"']*)[\\"']", "i")) || [])[1] || "");
+    const attr = name => { const found = attrs.match(/[a-zA-Z-]+=("([^"]*)"|'([^']*)')/g) || []; const item = found.find(value => value.slice(0, value.indexOf("=")).toLowerCase() === name); return item ? item.slice(item.indexOf("=") + 2, -1) : ""; };
     const start = xmltvDateToIso(attr("start"));
     const stop = xmltvDateToIso(attr("stop"));
     const channelId = attr("channel");

@@ -1,7 +1,7 @@
-const CACHE="hi5tz-tv-v39";
+const CACHE="hi5tz-tv-v40";
 const CORE=[
   "/tv-app/",
-  "/tv-app/tv.css?v=39",
+  "/tv-app/tv.css?v=40",
   "/tv-app/tv.js?v=62",
   "/tv-app/playback-controls.js?v=4",
   "/tv-app/manifest.webmanifest",

@@ -69,8 +69,11 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
-                if ("https".equalsIgnoreCase(uri.getScheme()) &&
-                    "hi5tz-radio-website-production.up.railway.app".equalsIgnoreCase(uri.getHost())) {
+                String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
+                boolean appHost = "hi5tz-radio-website-production.up.railway.app".equals(host);
+                boolean youtubeHost = host.equals("youtube.com") || host.endsWith(".youtube.com") ||
+                    host.equals("youtube-nocookie.com") || host.endsWith(".youtube-nocookie.com");
+                if ("https".equalsIgnoreCase(uri.getScheme()) && (appHost || youtubeHost)) {
                     return false;
                 }
                 try {
@@ -110,6 +113,7 @@ public class MainActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         webView.addJavascriptInterface(new NativeBridge(), "HI5TZNative");
         CookieManager.getInstance().setAcceptCookie(true);
+        CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
         appRoot = new FrameLayout(this);
         appRoot.addView(webView, new FrameLayout.LayoutParams(

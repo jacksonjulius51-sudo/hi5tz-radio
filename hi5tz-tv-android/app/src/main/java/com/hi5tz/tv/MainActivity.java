@@ -158,7 +158,7 @@ public class MainActivity extends Activity {
                     Log.w("HI5TZ_TV_PIP", "Manual PiP is not supported on this Android version");
                     return;
                 }
-                webView.evaluateJavascript("(function(){var v=document.querySelector('#video')||document.querySelector('video');return !!(v&&!v.paused&&!v.ended);})()", value -> {
+                webView.evaluateJavascript("(function(){var v=document.querySelector('#video')||document.querySelector('video');return window.hi5tzYoutubeState===1||!!(v&&!v.paused&&!v.ended);})()", value -> {
                     if ("true".equals(value)) enterPipNow();
                     else Log.w("HI5TZ_TV_PIP", "Start a live channel before opening the mini player");
                 });
@@ -368,7 +368,7 @@ public class MainActivity extends Activity {
         }
         // Fallback for browser-driven playback started before the bridge reports state.
         webView.evaluateJavascript(
-            "(function(){var v=document.querySelector('#video')||document.querySelector('video');return !!(v&&!v.paused&&!v.ended);})()",
+            "(function(){var v=document.querySelector('#video')||document.querySelector('video');return window.hi5tzYoutubeState===1||!!(v&&!v.paused&&!v.ended);})()",
             value -> {
                 if ("true".equals(value) && !isFinishing()) enterPipNow();
             }

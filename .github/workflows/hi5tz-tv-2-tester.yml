@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - hi5tz-tv-2.0-tester-release
+  pull_request:
+    branches:
+      - hi5tz-tv-2.0-implementation
   workflow_dispatch:
 
 permissions:
@@ -54,7 +57,16 @@ jobs:
             adb shell dumpsys activity activities | grep -q 'com.hi5tz.tv/.MainActivity'
             adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I
 
+      - name: Upload tester APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HI5TZ-TV-2.0.0-beta-${{ github.run_number }}
+          path: release-output/*.apk
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Publish public tester prerelease
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: hi5tz-tv-2.0.0-beta.${{ github.run_number }}

@@ -10,8 +10,8 @@
       "category": "african",
       "streamUrl": "https://mahaasintv.livebox.co.in/mahaasintvhls/mahaasintv.m3u8",
       "rightsStatus": "unconfirmed",
-      "auditNote": "HLS manifest and media segment reachable; WebView CORS passed; FFmpeg decoded an 8-second 1280x720 sample. Rights review is still pending.",
-      "testNote": "TEST ONLY — HLS, Android WebView CORS and an 8-second FFmpeg sample passed at 1280×720. Broadcast rights are not yet confirmed; this is not an approved channel."
+      "auditNote": "HLS manifest and media segment reachable; WebView CORS passed; FFmpeg decoded an 8-second 1280x720 sample. Rights status is recorded separately; Android in-app playback still needs confirmation.",
+      "testNote": "TEST ONLY — HLS, Android WebView CORS and an 8-second FFmpeg sample passed at 1280×720. Rights status is recorded separately and does not block candidate playback testing."
     },
     {
       "id": "tbc1",

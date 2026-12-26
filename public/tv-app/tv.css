@@ -763,3 +763,66 @@ footer{background:#030914;border-color:rgba(0,130,255,.25);color:#9eafc4}
 @media(prefers-reduced-motion:reduce){
   .cinema-eyebrow i{animation:none}
 }
+
+
+
+/* Reference-layout navigation: compact gold/blue rail plus floating cinema dock. */
+.cinema-rail{
+  position:fixed;z-index:1001;left:10px;top:50%;transform:translateY(-50%);
+  width:76px;min-height:64vh;padding:14px 8px;display:flex;flex-direction:column;
+  align-items:center;gap:9px;border:1px solid rgba(240,201,111,.32);
+  border-radius:26px;background:linear-gradient(180deg,rgba(8,26,48,.97),rgba(3,10,21,.98));
+  box-shadow:0 16px 44px #0009,0 0 24px rgba(0,115,255,.13);backdrop-filter:blur(18px)
+}
+.rail-brand{width:48px;height:48px;display:grid;place-items:center;margin-bottom:10px}
+.rail-brand img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 8px #087bff55)}
+.rail-link{width:100%;min-height:65px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-decoration:none;color:#c2cfdd;border:1px solid transparent;border-radius:15px;transition:all .18s}
+.rail-link>span{font-size:23px;line-height:1;color:#d9e5f2}
+.rail-link small{font-size:10px;font-weight:700}
+.rail-link.active,.rail-link:hover,.rail-link:focus-visible{color:#f5d78f;border-color:rgba(240,201,111,.45);background:linear-gradient(145deg,#17385b,#0a1c32);box-shadow:inset 0 0 16px rgba(0,124,255,.13)}
+.rail-link.active>span,.rail-link:hover>span{color:#f0c96f}
+.rail-spacer{flex:1}
+.rail-emblem{width:42px;height:42px;border:1px solid rgba(240,201,111,.5);border-radius:50%;display:grid;place-items:center;color:#f0c96f;font-size:20px;background:#0b2440}
+.cinema-dock{
+  position:fixed;z-index:1002;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);
+  width:min(680px,calc(100vw - 118px));min-height:72px;padding:8px 14px;
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+  border:1px solid rgba(240,201,111,.35);border-radius:28px;
+  background:linear-gradient(110deg,rgba(7,18,34,.97),rgba(12,34,58,.97));
+  box-shadow:0 16px 42px #000b,0 0 25px rgba(0,120,255,.13);backdrop-filter:blur(20px)
+}
+.dock-link{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#c2cfdd;border-radius:17px}
+.dock-link>span{font-size:22px;line-height:1}
+.dock-link small{font-size:10px;font-weight:700;white-space:nowrap}
+.dock-link.active,.dock-link:hover,.dock-link:focus-visible{color:#f2d28e;background:rgba(240,201,111,.08)}
+.dock-link.active>span{color:#f0c96f}
+body{padding-bottom:100px}
+.sticky-stage,main,footer{margin-left:88px}
+.cinema-hero{margin-left:88px}
+@media(max-width:760px){
+  .cinema-rail{left:5px;top:50%;width:58px;min-height:58vh;padding:9px 5px;gap:5px;border-radius:20px}
+  .rail-brand{width:38px;height:38px;margin-bottom:4px}
+  .rail-link{min-height:57px;border-radius:12px;gap:4px}
+  .rail-link>span{font-size:19px}
+  .rail-link small{font-size:8px}
+  .rail-emblem{width:34px;height:34px;font-size:16px}
+  .sticky-stage,main,footer{margin-left:68px}
+  .cinema-hero{margin-left:68px;padding:28px 12px 26px}
+  .cinema-dock{width:calc(100vw - 82px);left:auto;right:7px;transform:none;min-height:64px;padding:7px 6px;border-radius:22px;gap:2px}
+  .dock-link>span{font-size:19px}
+  .dock-link small{font-size:8px}
+  body{padding-bottom:88px}
+  .sticky-stage .topbar{padding-left:10px;padding-right:8px}
+  .player-section{padding-left:9px;padding-right:9px}
+  .channels{padding-left:9px;padding-right:9px}
+}
+@media(max-width:390px){
+  .cinema-rail{width:53px;left:4px}
+  .sticky-stage,main,footer{margin-left:61px}
+  .cinema-hero{margin-left:61px}
+  .cinema-dock{width:calc(100vw - 73px);right:5px}
+  .dock-link small{font-size:7px}
+}
+@media(min-width:761px){
+  .cinema-dock{left:calc(50% + 44px)}
+}

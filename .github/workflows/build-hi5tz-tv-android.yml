@@ -102,13 +102,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="hi5tz-tv-premium-cinematic-controls-2026-12-26-v1"
+          TAG="hi5tz-tv-premium-${GITHUB_SHA:0:12}"
           APK="hi5tz-tv-android/app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$APK" --clobber
-          else
-            gh release create "$TAG" "$APK" \
-              --title "HI5TZ TV Premium Android" \
-              --notes "Signed HI5TZ TV Premium Android APK build. Install on Android devices. Build source commit: $GITHUB_SHA"
-          fi
+          gh release create "$TAG" "$APK" \
+            --title "HI5TZ TV Premium Android ${GITHUB_SHA:0:12}" \
+            --notes "Signed HI5TZ TV Premium Android APK build. Install on Android devices. Build source commit: $GITHUB_SHA"

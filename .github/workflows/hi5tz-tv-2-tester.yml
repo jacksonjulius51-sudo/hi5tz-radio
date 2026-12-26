@@ -48,7 +48,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: HI5TZ-TV-2.0.0-beta-${{ github.run_number }}
-          path: release-output/*.apk
+          path: |
+            release-output/*.apk
+            release-output/emulator-smoke.log
+            release-output/HI5TZ-TV-emulator-screen.png
           if-no-files-found: error
           retention-days: 14
 
@@ -71,10 +74,25 @@ jobs:
             test "$(adb shell getprop sys.boot_completed | tr -d '\\r')" = "1"
             adb install --no-streaming -r "release-output/HI5TZ-TV-2.0.0-beta-${GITHUB_RUN_NUMBER}.apk"
             adb shell am force-stop com.hi5tz.tv || true
+            adb logcat -c
             adb shell am start -W -n com.hi5tz.tv/.MainActivity
-            sleep 15
             adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | grep -q 'com.hi5tz.tv'
-            adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I
+            # Do not pass on Activity launch alone: wait for the actual TV page and channel cards.
+            for attempt in $(seq 1 120); do
+              if adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I | grep -Eq 'CARDS=[1-9][0-9]*'; then
+                break
+              fi
+              if adb logcat -d -s HI5TZ_TV_WEB:E | grep -Eq 'MAIN_FRAME_LOAD_ERROR|MAIN_FRAME_HTTP_ERROR|STARTUP_TIMEOUT'; then
+                echo "HI5TZ TV page failed to load:"
+                adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I
+                exit 1
+              fi
+              sleep 1
+            done
+            adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I | tee release-output/emulator-smoke.log
+            adb logcat -d -s HI5TZ_TV_SMOKE:I | grep -Eq 'CARDS=[1-9][0-9]*'
+            adb exec-out screencap -p > release-output/HI5TZ-TV-emulator-screen.png
+            test -s release-output/HI5TZ-TV-emulator-screen.png
 
       - name: Publish public tester prerelease
         if: github.event_name != 'pull_request'

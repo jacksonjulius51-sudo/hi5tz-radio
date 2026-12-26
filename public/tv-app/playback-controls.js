@@ -8,9 +8,9 @@ const style=document.createElement("style");
 style.textContent=`
 .player .screen{position:relative;overflow:hidden}
 #video{width:100%;height:100%;object-fit:contain}
-.hi5tz-playback-controls{position:absolute;inset:auto 0 0;z-index:20;display:flex;align-items:center;justify-content:center;gap:12px;padding:28px 12px 14px;background:linear-gradient(transparent,rgba(2,8,20,.82));transition:opacity .22s ease,transform .22s ease}
-.hi5tz-playback-controls button,.hi5tz-resume{border:1px solid rgba(218,177,75,.72);background:rgba(8,22,43,.94);color:#f6d889;border-radius:50%;width:44px;height:44px;padding:0;display:grid;place-items:center;font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 3px 14px #0008}
-.hi5tz-playback-controls button:focus,.hi5tz-resume:focus{outline:3px solid #f3ca65;outline-offset:3px}
+.hi5tz-playback-controls{position:absolute;inset:auto 0 0;z-index:20;display:flex;align-items:center;justify-content:center;gap:10px;padding:18px 10px 10px;background:linear-gradient(transparent,rgba(2,8,20,.82));transition:opacity .22s ease,transform .22s ease}
+.hi5tz-playback-controls button,.hi5tz-resume{border:1px solid rgba(218,177,75,.72);background:rgba(8,22,43,.94);color:#f6d889;border-radius:50%;width:42px;height:42px;padding:0;display:grid;place-items:center;font-size:0;font-weight:800;cursor:pointer;box-shadow:0 3px 14px #0008}
+.hi5tz-playback-controls button svg{width:19px;height:19px;display:block}.hi5tz-playback-controls button:focus,.hi5tz-resume:focus{outline:3px solid #f3ca65;outline-offset:3px}
 .hi5tz-playback-controls .hi5tz-control-main{background:#d9ae4d;color:#07172b}
 .hi5tz-playback-controls.is-hidden{opacity:0;visibility:hidden;transform:translateY(8px);pointer-events:none}
 .hi5tz-youtube-player{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;z-index:1;pointer-events:none}.hi5tz-youtube-surface{position:absolute;inset:0;z-index:2;background:transparent;touch-action:manipulation}
@@ -18,11 +18,11 @@ style.textContent=`
 .hi5tz-resume-note{color:#b9c5d7;font-size:12px}
 .player .screen.hi5tz-fullscreen{width:100vw;height:100vh;max-width:none;max-height:none;background:#000}
 body.hi5tz-fullscreen-active{overflow:hidden}
-body.watching-channel .hi5tz-volume,body.watching-channel .browse-hint,body.watching-channel #favorite-active,body.watching-channel #close-channel{display:none!important}@media(max-width:600px){.hi5tz-playback-controls{gap:10px;padding:22px 6px 10px}.hi5tz-playback-controls button{width:40px;height:40px;font-size:18px}}
+body.watching-channel .hi5tz-volume,body.watching-channel .browse-hint,body.watching-channel #favorite-active,body.watching-channel #close-channel{display:none!important}@media(max-width:600px){.hi5tz-playback-controls{gap:8px;padding:14px 6px 8px}.hi5tz-playback-controls button{width:38px;height:38px}}
 `;
 document.head.appendChild(style);
 const controls=document.createElement("div");controls.className="hi5tz-playback-controls";controls.setAttribute("aria-label","Live TV playback controls");
-controls.innerHTML='<button type="button" data-action="previous" aria-label="Previous channel" title="Previous channel">‹</button><button type="button" class="hi5tz-control-main" data-action="play" aria-label="Play or pause" title="Play or pause">Ⅱ</button><button type="button" data-action="next" aria-label="Next channel" title="Next channel">›</button><button type="button" data-action="fullscreen" aria-label="Full screen" title="Full screen">⛶</button><button type="button" data-action="exit" aria-label="Close player" title="Close player">×</button>';
+controls.innerHTML='<button type="button" data-action="previous" aria-label="Previous channel" title="Previous channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5 9 12l9 7M6 5v14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="hi5tz-control-main" data-action="play" aria-label="Play or pause" title="Play or pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></button><button type="button" data-action="next" aria-label="Next channel" title="Next channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 5 9 7-9 7M18 5v14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-action="fullscreen" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" data-action="exit" aria-label="Close player" title="Close player"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>';
 controls.classList.add("is-hidden");screen.appendChild(controls);
 
 function visible(){controlsVisible=true;controls.classList.remove("is-hidden");clearTimeout(hideTimer);if((!video.paused&&!video.ended)||externalPlaying)hideTimer=setTimeout(hide,4000)}

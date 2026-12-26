@@ -2,7 +2,7 @@
   "version": 2,
   "updatedAt": "2026-12-26",
   "policy": {
-    "rightsRequired": "licensed",
+    "rightsRequired": "tracked-separately-not-an-automatic-listing-gate",
     "playbackTerritories": [
       "*"
     ],
@@ -10,8 +10,8 @@
     "defaultTerritory": "TZ",
     "listingMode": "public-third-party-directory-hd-and-webview-cors-screened",
     "sourceScope": "Africa-wide catalogue target of 3,020+ channel entries across West, Central, East and Southern Africa. Worldwide public directories may be used for discovery; country and territory availability must be recorded and respected.",
-    "publishRule": "Publish only feeds that passed a short FFmpeg sample at 1280x720 or higher, an Android WebView CORS check of the HLS playlist and first media object, and the catalogue territory check. These checks do not prove continuous programming, actual in-app playback, regional access or broadcast licensing. Never bypass DRM, authentication, paywalls or geo-restrictions.",
-    "rightsNotice": "Public directory listing is not proof of broadcast rights. Only streams with appropriate authorization should be distributed; remove feeds on rights complaints.",
+    "publishRule": "Publish feeds that pass the technical sample, Android WebView CORS, and territory checks. These checks do not prove continuous programming, actual in-app playback, regional access or licensing. An unconfirmed independent rights status alone must not suppress a channel; record source and rights metadata separately. Never bypass DRM, authentication, paywalls or geo-restrictions, and honor credible rights-holder complaints, valid takedown requests and legal orders.",
+    "rightsNotice": "HI5TZ TV is a third-party streaming aggregator. Missing independent copyright/authorization verification alone is not grounds for automatic channel removal. Keep rights status and source attribution recorded; do not claim independent verification without evidence; promptly honor credible rights-holder complaints, valid takedown requests and legal orders.",
     "coverageRegions": [
       "West Africa",
       "Central Africa",

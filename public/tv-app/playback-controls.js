@@ -2,7 +2,7 @@
 const video=document.getElementById("video"),screen=document.querySelector(".player .screen"),player=document.getElementById("player");
 if(!video||!screen||!player)return;
 const RECENT="hi5tz-recent-v1";
-let hideTimer=null,lastTap=0,lastKey={key:"",time:0},controlsVisible=true,externalPlaying=false;
+let hideTimer=null,lastTap=0,lastKey={key:"",time:0},controlsVisible=false,externalPlaying=false;
 video.controls=false;
 const style=document.createElement("style");
 style.textContent=`
@@ -23,7 +23,7 @@ body.watching-channel .hi5tz-volume,body.watching-channel .browse-hint,body.watc
 document.head.appendChild(style);
 const controls=document.createElement("div");controls.className="hi5tz-playback-controls";controls.setAttribute("aria-label","Live TV playback controls");
 controls.innerHTML='<button type="button" data-action="previous" aria-label="Previous channel" title="Previous channel">‹</button><button type="button" class="hi5tz-control-main" data-action="play" aria-label="Play or pause" title="Play or pause">Ⅱ</button><button type="button" data-action="next" aria-label="Next channel" title="Next channel">›</button><button type="button" data-action="fullscreen" aria-label="Full screen" title="Full screen">⛶</button><button type="button" data-action="exit" aria-label="Close player" title="Close player">×</button>';
-screen.appendChild(controls);
+controls.classList.add("is-hidden");screen.appendChild(controls);
 
 function visible(){controlsVisible=true;controls.classList.remove("is-hidden");clearTimeout(hideTimer);if((!video.paused&&!video.ended)||externalPlaying)hideTimer=setTimeout(hide,4000)}
 function hide(){controlsVisible=false;controls.classList.add("is-hidden")}window.hi5tzSetExternalPlaying=playing=>{externalPlaying=!!playing;if(externalPlaying)visible();else{clearTimeout(hideTimer);controls.classList.remove("is-hidden");controlsVisible=true}};

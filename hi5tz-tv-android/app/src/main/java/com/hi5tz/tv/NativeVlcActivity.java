@@ -35,6 +35,7 @@ public class NativeVlcActivity extends Activity {
     public static final String EXTRA_STREAM_URL = "com.hi5tz.tv.STREAM_URL";
     public static final String EXTRA_CHANNEL_TITLE = "com.hi5tz.tv.CHANNEL_TITLE";
     public static final String EXTRA_CHANNEL_LIST_JSON = "com.hi5tz.tv.CHANNEL_LIST_JSON";
+    public static final String EXTRA_RESTORE_LAST_CHANNEL = "com.hi5tz.tv.RESTORE_LAST_CHANNEL";
     private static final String TAG = "HI5TZ_VLC";
     private static final long CONTROLS_TIMEOUT_MS = 4000L;
     private static final int MAX_RETRIES = 5;
@@ -76,7 +77,9 @@ public class NativeVlcActivity extends Activity {
             return;
         }
         loadChannels(getIntent().getStringExtra(EXTRA_CHANNEL_LIST_JSON), channelTitle, uri.toString());
-        restoreLastWatchedChannel(uri.toString());
+        if (getIntent().getBooleanExtra(EXTRA_RESTORE_LAST_CHANNEL, false)) {
+            restoreLastWatchedChannel(uri.toString());
+        }
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);

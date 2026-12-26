@@ -26,7 +26,7 @@ controls.innerHTML='<button type="button" data-action="previous" aria-label="Pre
 controls.classList.add("is-hidden");screen.appendChild(controls);
 
 function visible(){controlsVisible=true;controls.classList.remove("is-hidden");clearTimeout(hideTimer);if((!video.paused&&!video.ended)||externalPlaying)hideTimer=setTimeout(hide,4000)}
-function hide(){controlsVisible=false;controls.classList.add("is-hidden")}window.hi5tzSetExternalPlaying=playing=>{externalPlaying=!!playing;if(externalPlaying)visible();else{clearTimeout(hideTimer);controls.classList.remove("is-hidden");controlsVisible=true}};
+function hide(){controlsVisible=false;controls.classList.add("is-hidden")}window.hi5tzSetExternalPlaying=playing=>{externalPlaying=!!playing;if(externalPlaying)visible();else hide()};
 function activeId(){try{const a=JSON.parse(localStorage.getItem(RECENT)||"[]");return Array.isArray(a)?a[0]||"":""}catch(_){return""}}
 function channelButtons(){return [...document.querySelectorAll('#channel-grid [data-id],#discovery-shelves [data-id]')].filter((b,i,a)=>a.findIndex(x=>x.dataset.id===b.dataset.id)===i)}
 function switchChannel(direction){const list=channelButtons();if(!list.length)return;const current=activeId();let i=list.findIndex(b=>decodeURIComponent(b.dataset.id)===current);if(i<0)i=direction>0?-1:0;const next=list[(i+direction+list.length)%list.length];if(next){next.click();visible()}}

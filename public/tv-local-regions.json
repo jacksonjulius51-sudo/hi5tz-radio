@@ -10,7 +10,8 @@
       "West Africa"
     ],
     "countries": "Country sections across East, Southern, Central and West Africa. North African channel candidates are intentionally excluded from this local-channel directory.",
-    "publicationRule": "Never publish a candidate as approved merely because a URL exists or appears in a public directory. Confirm broadcaster authorization, territory, current manifest, Android playback, stable continuous playback, and audio/video quality. Never bypass DRM, paywalls, authentication, or geo-restrictions. Do not use YouTube downloads or unofficial restreams as channel feeds."
+    "publicationRule": "Do not hide or remove a channel solely because independent copyright/authorization verification is incomplete. Keep candidate feeds visible in their country and category sections; show technical playback status separately. A stream URL is not proof of working playback. Respect DRM, authentication, paywalls, geo-restrictions, valid takedown requests, and legal orders; never bypass access controls.",
+    "rightsHandling": "An unconfirmed or not-independently-verified rights status is metadata for operator review, not an automatic channel suppression rule. Keep candidate channels discoverable and allow technical playback testing where a stream URL exists. Do not label rights as independently verified without evidence; preserve source attribution and honor credible rights-holder complaints, valid takedown requests, legal orders, and territory restrictions."
   },
   "regions": [
     {

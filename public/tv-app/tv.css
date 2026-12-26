@@ -506,3 +506,22 @@ body.hi5tz-mini-mode>.sticky-stage #video{max-height:150px!important}
 
 /* HI5TZ Premium feature hub */
 .premium-intro{color:#d7e4f5;line-height:1.65;max-width:850px}.premium-feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:18px 0}.premium-feature-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;min-height:112px;padding:16px;border:1px solid rgba(220,185,104,.28);border-radius:14px;background:linear-gradient(145deg,rgba(18,45,76,.96),rgba(7,20,37,.98));color:#fff;cursor:pointer}.premium-feature-grid button:hover,.premium-feature-grid button:focus-visible{border-color:#e3bd68;outline:2px solid rgba(227,189,104,.35);outline-offset:2px}.premium-feature-grid button b{color:#f0cf83;font-size:1rem}.premium-feature-grid button small{color:#c3d0df;line-height:1.5}
+
+/* Expandable African country and category browsing */
+.local-region-shelf{display:block;cursor:default}
+.local-region-summary,.local-country-block>summary,.local-category-block>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.local-region-summary::-webkit-details-marker,.local-country-block>summary::-webkit-details-marker,.local-category-block>summary::-webkit-details-marker{display:none}
+.local-region-summary:after,.local-country-block>summary:after,.local-category-block>summary:after{content:"＋";color:var(--gold);font-size:18px;font-weight:800}
+.local-region-shelf[open]>.local-region-summary:after,.local-country-block[open]>summary:after,.local-category-block[open]>summary:after{content:"−"}
+.local-region-summary h3{margin:5px 0 0;color:var(--gold);font:800 22px Manrope}
+.local-region-summary>small,.local-country-heading small,.local-category-block summary small{color:#9eb1c5;font-size:11px;white-space:nowrap}
+.local-country-block{display:block;margin:12px 0;border:1px solid #29415c;border-radius:9px;background:#091b2e;overflow:hidden}
+.local-country-block>summary{padding:14px 16px;background:#102943}
+.local-country-heading b{font:800 15px Manrope,sans-serif}
+.country-flag{font-size:21px;vertical-align:-2px;margin-right:5px}
+.local-category-block{margin:8px 12px;border:1px solid #203a55;border-radius:7px;overflow:hidden}
+.local-category-block>summary{padding:10px 12px;background:#0d2239;color:#e9c77f;font-size:12px;font-weight:800}
+.local-category-block .shelf-track{padding:12px;overflow-x:auto}
+.local-region-card small{color:#d8bd82}
+.local-country-empty{margin:12px;padding:14px 16px}
+@media(max-width:600px){.local-region-summary h3{font-size:18px}.local-region-summary>small{font-size:9px}.local-country-block>summary{padding:12px}.local-country-heading b{font-size:13px}}

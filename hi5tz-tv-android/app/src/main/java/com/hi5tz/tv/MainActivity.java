@@ -408,7 +408,7 @@ public class MainActivity extends Activity {
         smokeChannelAttempts++;
         smokePlaybackPolls = 0;
         webView.evaluateJavascript(
-            "(function(){var cards=Array.from(document.querySelectorAll('.channel-card'));var priority=cards.find(function(x){return x.dataset.hi5tzSmokeTried!=='1'&&/BBC News Europe|Al Jazeera/i.test(x.innerText||'')});var b=priority||cards.find(function(x){return x.dataset.hi5tzSmokeTried!=='1'});if(!b)return 'NO_UNTRIED_CHANNEL';var id=b.dataset.id;cards.filter(function(x){return x.dataset.id===id}).forEach(function(x){x.dataset.hi5tzSmokeTried='1'});var n=(b.innerText||'').replace(/\\s+/g,' ').slice(0,100);b.click();return (priority?'PRIORITY:':'')+n;})()",
+            "(function(){var cards=Array.from(document.querySelectorAll('.channel-card'));var priority=cards.find(function(x){return x.dataset.hi5tzSmokeTried!=='1'&&/BBC News Live \\(Official\\)|BBC News Europe|Al Jazeera/i.test(x.innerText||'')});var b=priority||cards.find(function(x){return x.dataset.hi5tzSmokeTried!=='1'});if(!b)return 'NO_UNTRIED_CHANNEL';var id=b.dataset.id;cards.filter(function(x){return x.dataset.id===id}).forEach(function(x){x.dataset.hi5tzSmokeTried='1'});var n=(b.innerText||'').replace(/\\s+/g,' ').slice(0,100);b.click();return (priority?'PRIORITY:':'')+n;})()",
             value -> {
                 Log.i("HI5TZ_TV_SMOKE", "CHANNEL_PLAYBACK_TRY_" + smokeChannelAttempts + "=" + value);
                 new Handler(Looper.getMainLooper()).postDelayed(this::pollSmokePlayback, 1000);
@@ -420,9 +420,9 @@ public class MainActivity extends Activity {
         if (webView == null) return;
         smokePlaybackPolls++;
         webView.evaluateJavascript(
-            "(function(){var v=document.querySelector('#video');var s=document.querySelector('#player-status');if(v&&!v.paused&&v.videoWidth>0&&v.videoHeight>0)return (v.videoWidth>=1280&&v.videoHeight>=720?'HD_OK:':'VIDEO_OK:')+v.videoWidth+'x'+v.videoHeight;return 'WAIT:'+(v?v.videoWidth+'x'+v.videoHeight:'NO_VIDEO')+':'+(s?s.textContent:'NO_STATUS');})()",
+            "(function(){var v=document.querySelector('#video');var s=document.querySelector('#player-status');if(window.hi5tzYoutubeState===1)return 'YOUTUBE_OK:BBC_NEWS';if(window.hi5tzYoutubeError)return 'YOUTUBE_ERROR:'+window.hi5tzYoutubeError;if(v&&!v.paused&&v.videoWidth>0&&v.videoHeight>0)return (v.videoWidth>=1280&&v.videoHeight>=720?'HD_OK:':'VIDEO_OK:')+v.videoWidth+'x'+v.videoHeight;return 'WAIT:'+(v?v.videoWidth+'x'+v.videoHeight:'NO_VIDEO')+':'+(s?s.textContent:'NO_STATUS');})()",
             value -> {
-                if (value != null && (value.contains("VIDEO_OK:") || value.contains("HD_OK:"))) {
+                if (value != null && (value.contains("VIDEO_OK:") || value.contains("HD_OK:") || value.contains("YOUTUBE_OK:"))) {
                     smokePlaybackSuccesses++;
                     Log.i("HI5TZ_TV_SMOKE", "CHANNEL_PLAYBACK_OK_" + smokeChannelAttempts + "=" + value);
                     if (value.contains("HD_OK:")) {
@@ -455,7 +455,7 @@ public class MainActivity extends Activity {
                          keyCode == KeyEvent.KEYCODE_DPAD_LEFT ? "ArrowLeft" :
                          keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ? "ArrowRight" : "Enter";
             webView.evaluateJavascript(
-                "(function(){var k='" + key + "';var q='a,button,input,select,video,[tabindex]:not([tabindex=\\\"-1\\\"])';var els=Array.from(document.querySelectorAll(q)).filter(function(x){var r=x.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(x).visibility!=='hidden';});var cur=document.activeElement;if(k==='Enter'){if(cur&&cur!==document.body){if(cur.tagName==='VIDEO'){if(cur.paused)cur.play();else cur.pause();}else cur.click();}return;}var a=cur&&cur!==document.body?cur:els[0];if(!a){return;}var ar=a.getBoundingClientRect(),ax=ar.left+ar.width/2,ay=ar.top+ar.height/2,best=null,score=Infinity;els.forEach(function(x){if(x===a)return;var r=x.getBoundingClientRect(),dx=r.left+r.width/2-ax,dy=r.top+r.height/2-ay,forward=(k==='ArrowRight'?dx:k==='ArrowLeft'?-dx:k==='ArrowDown'?dy:-dy);if(forward<=0)return;var cross=(k==='ArrowLeft'||k==='ArrowRight'?Math.abs(dy):Math.abs(dx));var s=forward+cross*2;if(s<score){score=s;best=x;}});if(best)best.focus();})();",
+                "(function(){var k='" + key + "';if(window.hi5tzHandleRemoteKey&&window.hi5tzHandleRemoteKey(k))return;var q='a,button,input,select,video,[tabindex]:not([tabindex=\\\"-1\\\"])';var els=Array.from(document.querySelectorAll(q)).filter(function(x){var r=x.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(x).visibility!=='hidden';});var cur=document.activeElement;if(k==='Enter'){if(cur&&cur!==document.body){if(cur.tagName==='VIDEO'){if(cur.paused)cur.play();else cur.pause();}else cur.click();}return;}var a=cur&&cur!==document.body?cur:els[0];if(!a){return;}var ar=a.getBoundingClientRect(),ax=ar.left+ar.width/2,ay=ar.top+ar.height/2,best=null,score=Infinity;els.forEach(function(x){if(x===a)return;var r=x.getBoundingClientRect(),dx=r.left+r.width/2-ax,dy=r.top+r.height/2-ay,forward=(k==='ArrowRight'?dx:k==='ArrowLeft'?-dx:k==='ArrowDown'?dy:-dy);if(forward<=0)return;var cross=(k==='ArrowLeft'||k==='ArrowRight'?Math.abs(dy):Math.abs(dx));var s=forward+cross*2;if(s<score){score=s;best=x;}});if(best)best.focus();})();",
                 null
             );
             return true;

@@ -530,3 +530,8 @@ body.hi5tz-mini-mode>.sticky-stage #video{max-height:150px!important}
 body>.sticky-stage>.sticky-search-wrap{position:relative;z-index:10001;width:100%;max-width:1440px;margin:0 auto;padding:0 clamp(14px,4vw,54px) 12px;background:rgba(5,18,34,.98)}
 body>.sticky-stage .sticky-search{width:100%;min-height:42px}
 @media(max-width:600px){body>.sticky-stage>.sticky-search-wrap{padding:0 12px 8px}body>.sticky-stage .sticky-search{min-height:40px}}
+
+/* Page-wide pinned search: sibling of the player stage so sticky is not parent-clipped. */
+.sticky-search-wrap{position:sticky;top:0;z-index:10020;width:100%;max-width:none;margin:0;padding:10px clamp(14px,4vw,54px);background:rgba(5,18,34,.98);backdrop-filter:blur(18px);border-bottom:1px solid #d9b66b30;box-shadow:0 10px 28px #0005}
+.sticky-search{display:flex;width:100%;max-width:1400px;margin:0 auto;min-height:46px}
+@media(max-width:760px){.sticky-search-wrap{padding:8px 13px}.sticky-search{min-height:44px}}

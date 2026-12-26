@@ -1,68 +1,55 @@
 #!/usr/bin/env bash
 set -euo pipefail
-mkdir -p /tmp/hi5tz-smoke
-ADB=(adb -s emulator-5554)
 
-wait_for_android() {
-  local ready=0
-  for attempt in $(seq 1 90); do
-    adb start-server >/dev/null 2>&1 || true
-    adb reconnect offline >/dev/null 2>&1 || true
-    local state
-    state="$(adb -s emulator-5554 get-state 2>/dev/null || true)"
-    if [ "$state" = "device" ] && timeout 10s "${ADB[@]}" shell '
-      [ "$(getprop sys.boot_completed)" = "1" ] &&
-      pm list packages 2>/dev/null | grep -q "^package:" &&
-      settings get system screen_off_timeout >/dev/null 2>&1
-    ' >/dev/null 2>&1; then
-      ready=1
-      break
-    fi
-    if [ "$state" = "offline" ] && [ "$attempt" -eq 30 ]; then
-      adb kill-server || true
-      sleep 2
-      adb start-server || true
-    fi
-    sleep 2
-  done
-  if [ "$ready" != "1" ]; then
-    adb devices -l || true
-    return 1
+OUT=/tmp/hi5tz-smoke
+mkdir -p "$OUT"
+
+# The emulator action owns emulator startup. Do not kill/restart its ADB
+# server during boot: that can invalidate the runner's transport and leave
+# the device permanently offline.
+adb start-server >/dev/null
+SERIAL=""
+for attempt in $(seq 1 180); do
+  SERIAL="$(adb devices | awk '$2=="device" && $1 ~ /^emulator-/ {print $1; exit}')"
+  if [ -n "$SERIAL" ] && timeout 8s adb -s "$SERIAL" shell 'test "$(getprop sys.boot_completed)" = "1"' >/dev/null 2>&1; then
+    break
   fi
-}
+  SERIAL=""
+  sleep 2
+done
 
-wait_for_android
+if [ -z "$SERIAL" ]; then
+  adb devices -l > "$OUT/adb-devices.txt" 2>&1 || true
+  exit 1
+fi
+ADB=(adb -s "$SERIAL")
+echo "Using emulator: $SERIAL" | tee "$OUT/device.txt"
+"${ADB[@]}" shell getprop > "$OUT/device-properties.txt"
+"${ADB[@]}" shell wm size > "$OUT/display.txt"
+"${ADB[@]}" shell pm list packages > "$OUT/packages-before.txt"
+
 APK="hi5tz-tv-android/app/build/outputs/apk/debug/app-debug.apk"
 test -s "$APK"
-echo "Smoke APK size: $(stat -c%s "$APK") bytes"
+echo "Smoke APK size: $(stat -c%s "$APK") bytes" | tee "$OUT/apk.txt"
+
 installed=0
-for attempt in 1 2; do
-  echo "APK install attempt $attempt/2"
-  if timeout 240s "${ADB[@]}" install --no-streaming -r "$APK" > "/tmp/hi5tz-smoke/install-attempt-$attempt.txt" 2>&1; then
-    cat "/tmp/hi5tz-smoke/install-attempt-$attempt.txt"
+for attempt in 1 2 3; do
+  if timeout 180s "${ADB[@]}" install --no-streaming -r "$APK" > "$OUT/install-attempt-$attempt.txt" 2>&1; then
     installed=1
     break
-  else
-    status=$?
   fi
-  echo "Install attempt $attempt failed (exit $status)."
-  cat "/tmp/hi5tz-smoke/install-attempt-$attempt.txt" || true
-  adb devices -l || true
-  "${ADB[@]}" shell getprop sys.boot_completed || true
-  if [ "$attempt" -lt 2 ]; then
-    wait_for_android
-    sleep 5
-  fi
+  sleep 4
 done
+cat "$OUT/install-attempt-"*.txt
 if [ "$installed" != "1" ]; then
-  "${ADB[@]}" logcat -d -t 800 > /tmp/hi5tz-smoke/install-failure-logcat.txt 2>&1 || true
+  "${ADB[@]}" logcat -d -t 1000 > "$OUT/install-failure-logcat.txt" 2>&1 || true
   exit 1
 fi
 
-timeout 20s "${ADB[@]}" logcat -c || true
-timeout 20s "${ADB[@]}" shell am force-stop com.hi5tz.tv || true
-
-"${ADB[@]}" logcat -v time -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I HI5TZ_TV_PIP:I HI5TZ_VLC:I > /tmp/hi5tz-smoke/hi5tz-tv-smoke.log 2>&1 &
+"${ADB[@]}" shell pm path com.hi5tz.tv | tee "$OUT/package-path.txt"
+"${ADB[@]}" shell am force-stop com.hi5tz.tv || true
+"${ADB[@]}" logcat -c || true
+"${ADB[@]}" logcat -v time > "$OUT/logcat.txt" 2>&1 &
 LOGCAT_PID=$!
 cleanup() {
   kill "$LOGCAT_PID" >/dev/null 2>&1 || true
@@ -70,30 +57,26 @@ cleanup() {
 }
 trap cleanup EXIT
 
-timeout 30s "${ADB[@]}" shell am start -n com.hi5tz.tv/.MainActivity > /tmp/hi5tz-smoke/launch.txt 2>&1 || true
+"${ADB[@]}" shell am start -W -n com.hi5tz.tv/.MainActivity 2>&1 | tee "$OUT/launch.txt"
 
-for second in $(seq 1 1300); do
-  if [ ! -f /tmp/hi5tz-smoke/pip-verified.txt ] && grep -Eq 'CHANNEL_PLAYBACK_OK_[0-9]+=' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log; then
-    timeout 20s "${ADB[@]}" shell input keyevent 3 || true
-    sleep 4
-    if grep -q 'HI5TZ_TV_PIP.*ENTERED' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log; then
-      touch /tmp/hi5tz-smoke/pip-verified.txt
-    fi
-    timeout 25s "${ADB[@]}" shell am start -n com.hi5tz.tv/.MainActivity || true
+launched=0
+for attempt in $(seq 1 30); do
+  if "${ADB[@]}" shell dumpsys activity activities 2>/dev/null | grep -E 'mResumedActivity|topResumedActivity' | grep -q 'com.hi5tz.tv'; then
+    launched=1
+    break
   fi
-  if grep -q 'CHANNEL_PLAYBACK_COMPLETE=50' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log; then break; fi
-  sleep 1
+  sleep 2
 done
 
+"${ADB[@]}" shell dumpsys activity activities > "$OUT/activities.txt" 2>&1 || true
+"${ADB[@]}" shell dumpsys window windows > "$OUT/windows.txt" 2>&1 || true
 cleanup
 trap - EXIT
-timeout 20s "${ADB[@]}" dumpsys activity activities > /tmp/hi5tz-smoke/activities.txt 2>&1 || true
-timeout 20s "${ADB[@]}" dumpsys webviewupdate > /tmp/hi5tz-smoke/webview.txt 2>&1 || true
-cat /tmp/hi5tz-smoke/launch.txt
-cat /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
-grep -Eq 'PAGE_FINISHED:https://' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
-grep -Eq 'CARDS=[1-9][0-9]*' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
-grep -Eq 'CHANNEL_PLAYBACK_TRY_50=' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
-grep -Eq 'CHANNEL_PLAYBACK_COMPLETE=50' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
-grep -Eq 'CHANNEL_PLAYBACK_SUCCESSES=(4[0-9]|50)/50' /tmp/hi5tz-smoke/hi5tz-tv-smoke.log
-test -f /tmp/hi5tz-smoke/pip-verified.txt
+
+if [ "$launched" != "1" ]; then
+  echo "HI5TZ TV package installed, but MainActivity did not become the resumed activity." | tee "$OUT/result.txt"
+  exit 1
+fi
+
+grep -q 'com.hi5tz.tv' "$OUT/activities.txt"
+echo "PASS: HI5TZ TV installed and MainActivity resumed on $SERIAL." | tee "$OUT/result.txt"

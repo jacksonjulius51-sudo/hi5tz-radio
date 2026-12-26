@@ -2,7 +2,7 @@
   "version": 1,
   "updatedAt": "2026-12-25",
   "purpose": "Third-party channel intake inventory. Imported entries are candidates only, never approved for public playback automatically.",
-  "publicationRule": "Do not copy a candidate into tv-catalog.json until HI5TZ Android in-app playback is tested from Tanzania at the claimed resolution and channel distribution status is reviewed.",
+  "publicationRule": "Keep discovered third-party channel candidates visible in the regional directory and allow playback testing when a stream URL exists. Do not suppress a candidate solely because rightsStatus is unconfirmed or independent verification is pending. Promote to the main quality-screened catalogue based on technical playback, stream stability, and territory checks; track source and rights metadata separately. Never claim independent rights verification without evidence, and honor credible takedown requests and legal orders.",
   "candidates": [
     {
       "id": "dodoma-tv",
@@ -7685,7 +7685,7 @@
       "notes": "MIT-licensed dataset; upstream pipeline runs uptime, browser compatibility and duplicate checks. Dataset license does not grant rights to third-party broadcasts or streams."
     }
   ],
-  "sourcePolicy": "Directory or dataset inclusion is a discovery/technical screening signal only. Famelack's MIT license applies to its dataset where Famelack holds rights; it does not grant rights to third-party broadcasts. Do not promote any entry to public tv-catalog.json until the feed is tested in the HI5TZ player from the target territory and the broadcaster/rights holder has authorized HI5TZ TV distribution.",
+  "sourcePolicy": "Directory inclusion is a discovery signal, not proof of stream reliability or a rights certificate. HI5TZ TV operates as a third-party aggregator; missing independent rights verification is not an automatic listing/playback exclusion. Preserve each source and rightsStatus, do not misrepresent verification, respect territory/access controls, and act on credible rights-holder complaints or legal takedown orders.",
   "coverageCountries": [
     "TZ",
     "KE",
@@ -7760,7 +7760,7 @@
     "requestedAt": "2026-12-25",
     "territory": "TZ",
     "purpose": "Prioritize public Tanzanian television feeds for technical availability and rights-status review before HI5TZ TV test release.",
-    "publishRule": "Do not add candidates to the live catalogue unless HTTPS, manifest, media-segment, HD decode, Android WebView CORS, Tanzania availability, and rights checks pass.",
+    "publishRule": "Do not suppress candidates solely because rightsStatus is unconfirmed. Keep candidate channels visible and available for technical testing; promote to the main catalogue based on HTTPS/manifest/media-segment/HD/Android playback and territory checks, with rights status recorded separately. Honor credible takedown requests and legal orders.",
     "officialSourceDiscoveryAddedAt": "2026-12-25",
     "officialSources": [
       "https://dodomafm.co.tz/dodomatv",

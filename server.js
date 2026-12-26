@@ -313,15 +313,15 @@ const HI5TZ_EPG_CACHE_MS = 5 * 60 * 1000;
 let hi5tzEpgCache = { at: 0, programmes: [], error: null };
 function decodeXmltvText(value) {
   return String(value || "")
-    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
     .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
-    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
     .replace(/<[^>]*>/g, "").trim();
 }
 function xmltvDateToIso(value) {
-  const match = String(value || "").match(/^(\\d{4})(\\d{2})(\\d{2})(\\d{2})(\\d{2})(\\d{2})?\\s*([+-]\\d{4})?/);
+  const match = String(value || "").match(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?\s*([+-]\d{4})?/);
   if (!match) return null;
   const offset = match[7] || "+0000";
   const offsetMinutes = (offset[0] === "-" ? -1 : 1) * (Number(offset.slice(1, 3)) * 60 + Number(offset.slice(3, 5)));
@@ -330,24 +330,24 @@ function xmltvDateToIso(value) {
 }
 function parseHi5tzXmltv(xml) {
   const channelNames = new Map();
-  const channelPattern = /<channel\\b([^>]*)>([\\s\\S]*?)<\\/channel>/gi;
+  const channelPattern = /<channel\b([^>]*)>([\s\S]*?)<\/channel>/gi;
   let match;
   while ((match = channelPattern.exec(xml))) {
-    const id = (match[1].match(/\\bid=["']([^"']+)["']/i) || [])[1];
-    const name = (match[2].match(/<display-name\\b[^>]*>([\\s\\S]*?)<\\/display-name>/i) || [])[1];
+    const id = (match[1].match(/\bid=["']([^"']+)["']/i) || [])[1];
+    const name = (match[2].match(/<display-name\b[^>]*>([\s\S]*?)<\/display-name>/i) || [])[1];
     if (id) channelNames.set(id, decodeXmltvText(name) || id);
   }
   const programmes = [];
-  const programmePattern = /<programme\\b([^>]*)>([\\s\\S]*?)<\\/programme>/gi;
+  const programmePattern = /<programme\b([^>]*)>([\s\S]*?)<\/programme>/gi;
   while ((match = programmePattern.exec(xml)) && programmes.length < 2000) {
     const attrs = match[1];
     const body = match[2];
-    const attr = name => ((attrs.match(new RegExp("\\\\b" + name + "=[\\\"']([^\\\"']*)[\\\"']", "i")) || [])[1] || "");
+    const attr = name => ((attrs.match(new RegExp("\\b" + name + "=[\\"']([^\\"']*)[\\"']", "i")) || [])[1] || "");
     const start = xmltvDateToIso(attr("start"));
     const stop = xmltvDateToIso(attr("stop"));
     const channelId = attr("channel");
-    const titleMatch = body.match(/<title\\b[^>]*>([\\s\\S]*?)<\\/title>/i);
-    const descMatch = body.match(/<desc\\b[^>]*>([\\s\\S]*?)<\\/desc>/i);
+    const titleMatch = body.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+    const descMatch = body.match(/<desc\b[^>]*>([\s\S]*?)<\/desc>/i);
     const title = decodeXmltvText(titleMatch && titleMatch[1]);
     if (!start || !title) continue;
     programmes.push({ channel: channelNames.get(channelId) || channelId || "TV channel", title, description: decodeXmltvText(descMatch && descMatch[1]), start, stop });

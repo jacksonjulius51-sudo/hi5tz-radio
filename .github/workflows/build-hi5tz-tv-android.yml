@@ -2,6 +2,15 @@ name: Build HI5TZ TV Android APK
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'hi5tz-tv-android/**'
+      - 'public/tv-app/**'
+      - 'public/tv-catalog.json'
+      - 'public/tv-local-regions.json'
+      - '.github/workflows/hi5tz-tv-android-emulator-smoke.yml'
+      - '.github/workflows/build-hi5tz-tv-android.yml'
+      - '.github/scripts/hi5tz-tv-emulator-smoke.sh'
   push:
     paths:
       - 'hi5tz-tv-android/**'
@@ -86,14 +95,14 @@ jobs:
           if-no-files-found: error
 
       - name: Publish signed Premium APK as public GitHub release
-        if: ${{ env.TV_RELEASE_KEYSTORE_BASE64 != '' && env.TV_RELEASE_STORE_PASSWORD != '' && env.TV_RELEASE_KEY_ALIAS != '' && env.TV_RELEASE_KEY_PASSWORD != '' }}
+        if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && env.TV_RELEASE_KEYSTORE_BASE64 != '' && env.TV_RELEASE_STORE_PASSWORD != '' && env.TV_RELEASE_KEY_ALIAS != '' && env.TV_RELEASE_KEY_PASSWORD != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         shell: bash
         run: |
           set -euo pipefail
-          TAG="hi5tz-tv-premium-bbc-hls-controls-2026-12-26-v1"
+          TAG="hi5tz-tv-premium-cinematic-controls-2026-12-26-v1"
           APK="hi5tz-tv-android/app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
           if gh release view "$TAG" >/dev/null 2>&1; then

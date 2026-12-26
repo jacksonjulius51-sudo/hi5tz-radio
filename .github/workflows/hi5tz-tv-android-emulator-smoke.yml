@@ -3,6 +3,14 @@ name: HI5TZ TV Android emulator install smoke test
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "hi5tz-tv-android/**"
+      - "public/tv-app/**"
+      - "public/tv-catalog.json"
+      - "public/tv-local-regions.json"
+      - ".github/workflows/hi5tz-tv-android-emulator-smoke.yml"
+      - ".github/scripts/hi5tz-tv-emulator-smoke.sh"
   push:
     branches: [main]
     paths:

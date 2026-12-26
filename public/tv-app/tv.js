@@ -219,3 +219,4 @@ const priorSaveLibrary=saveLibrary;saveLibrary=function(){priorSaveLibrary();sna
 snapshotProfile();resetAmbientTimer();
 
 })();
+/* Pinned search is rendered inside the fixed player stage in index.html. */

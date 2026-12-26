@@ -525,3 +525,8 @@ body.hi5tz-mini-mode>.sticky-stage #video{max-height:150px!important}
 .local-region-card small{color:#d8bd82}
 .local-country-empty{margin:12px;padding:14px 16px}
 @media(max-width:600px){.local-region-summary h3{font-size:18px}.local-region-summary>small{font-size:9px}.local-country-block>summary{padding:12px}.local-country-heading b{font-size:13px}}
+
+/* Search lives inside the fixed player stage, so it never scrolls away. */
+body>.sticky-stage>.sticky-search-wrap{position:relative;z-index:10001;width:100%;max-width:1440px;margin:0 auto;padding:0 clamp(14px,4vw,54px) 12px;background:rgba(5,18,34,.98)}
+body>.sticky-stage .sticky-search{width:100%;min-height:42px}
+@media(max-width:600px){body>.sticky-stage>.sticky-search-wrap{padding:0 12px 8px}body>.sticky-stage .sticky-search{min-height:40px}}

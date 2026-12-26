@@ -308,6 +308,72 @@ syncPublishedTvCatalog();
 app.get("/tv-catalog.json", (req, res) => {
   res.set("Cache-Control", "no-store").json(readTvCatalog());
 });
+
+const HI5TZ_EPG_CACHE_MS = 5 * 60 * 1000;
+let hi5tzEpgCache = { at: 0, programmes: [], error: null };
+function decodeXmltvText(value) {
+  return String(value || "")
+    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, "$1")
+    .replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&#(\\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/<[^>]*>/g, "").trim();
+}
+function xmltvDateToIso(value) {
+  const match = String(value || "").match(/^(\\d{4})(\\d{2})(\\d{2})(\\d{2})(\\d{2})(\\d{2})?\\s*([+-]\\d{4})?/);
+  if (!match) return null;
+  const offset = match[7] || "+0000";
+  const offsetMinutes = (offset[0] === "-" ? -1 : 1) * (Number(offset.slice(1, 3)) * 60 + Number(offset.slice(3, 5)));
+  const utc = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), Number(match[4]), Number(match[5]), Number(match[6] || 0)) - offsetMinutes * 60000;
+  return new Date(utc).toISOString();
+}
+function parseHi5tzXmltv(xml) {
+  const channelNames = new Map();
+  const channelPattern = /<channel\\b([^>]*)>([\\s\\S]*?)<\\/channel>/gi;
+  let match;
+  while ((match = channelPattern.exec(xml))) {
+    const id = (match[1].match(/\\bid=["']([^"']+)["']/i) || [])[1];
+    const name = (match[2].match(/<display-name\\b[^>]*>([\\s\\S]*?)<\\/display-name>/i) || [])[1];
+    if (id) channelNames.set(id, decodeXmltvText(name) || id);
+  }
+  const programmes = [];
+  const programmePattern = /<programme\\b([^>]*)>([\\s\\S]*?)<\\/programme>/gi;
+  while ((match = programmePattern.exec(xml)) && programmes.length < 2000) {
+    const attrs = match[1];
+    const body = match[2];
+    const attr = name => ((attrs.match(new RegExp("\\\\b" + name + "=[\\\"']([^\\\"']*)[\\\"']", "i")) || [])[1] || "");
+    const start = xmltvDateToIso(attr("start"));
+    const stop = xmltvDateToIso(attr("stop"));
+    const channelId = attr("channel");
+    const titleMatch = body.match(/<title\\b[^>]*>([\\s\\S]*?)<\\/title>/i);
+    const descMatch = body.match(/<desc\\b[^>]*>([\\s\\S]*?)<\\/desc>/i);
+    const title = decodeXmltvText(titleMatch && titleMatch[1]);
+    if (!start || !title) continue;
+    programmes.push({ channel: channelNames.get(channelId) || channelId || "TV channel", title, description: decodeXmltvText(descMatch && descMatch[1]), start, stop });
+  }
+  return programmes.sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+}
+app.get("/epg.json", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const source = String(process.env.EPG_SOURCE_URL || "").trim();
+  if (!source) return res.json({ configured: false, updatedAt: null, programmes: [], message: "Set EPG_SOURCE_URL to an XMLTV programme guide feed." });
+  if (Date.now() - hi5tzEpgCache.at < HI5TZ_EPG_CACHE_MS) return res.json({ configured: true, updatedAt: new Date(hi5tzEpgCache.at).toISOString(), programmes: hi5tzEpgCache.programmes, error: hi5tzEpgCache.error });
+  try {
+    const parsed = new URL(source);
+    if (parsed.protocol !== "https:") throw new Error("EPG_SOURCE_URL must use HTTPS.");
+    const response = await fetch(parsed, { headers: { "User-Agent": "HI5TZ-TV/1.0" }, signal: AbortSignal.timeout(12000) });
+    if (!response.ok) throw new Error("EPG provider returned HTTP " + response.status);
+    const xml = await response.text();
+    if (xml.length > 8 * 1024 * 1024) throw new Error("EPG feed exceeds the 8 MB safety limit.");
+    const programmes = parseHi5tzXmltv(xml);
+    hi5tzEpgCache = { at: Date.now(), programmes, error: null };
+    return res.json({ configured: true, updatedAt: new Date(hi5tzEpgCache.at).toISOString(), programmes });
+  } catch (error) {
+    if (hi5tzEpgCache.programmes.length) return res.json({ configured: true, updatedAt: new Date(hi5tzEpgCache.at).toISOString(), programmes: hi5tzEpgCache.programmes, error: error.message, stale: true });
+    return res.status(502).json({ configured: true, programmes: [], error: error.message });
+  }
+});
 const HI5TZ_SCORE_LEAGUES = [
   ["eng.1","English Premier League"],["esp.1","Spanish La Liga"],
   ["ger.1","German Bundesliga"],["ita.1","Italian Serie A"],

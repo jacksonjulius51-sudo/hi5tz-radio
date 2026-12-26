@@ -12549,29 +12549,26 @@
         },
         {
           "id": "bbc-news-europe-news",
-          "name": "BBC News (Direct HLS Test)",
+          "name": "BBC News (Direct HLS · Third-Party)",
           "category": "news",
           "streamUrl": "https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/mobile_wifi_main_hd_abr_v2.m3u8",
-          "territories": [
-            "*"
+          "fallbackStreamUrls": [
+            "https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/mobile_wifi_main_sd_abr_v2.m3u8",
+            "https://n-5-1.eu.cdn-redge.media/livehls/oeu/mt/live/bbc_news/live.livx/playlist.m3u8"
           ],
-          "source": "Third-party monitored public HLS listing; source origin reported as multiviewplayer; not an official distribution confirmation",
-          "listingType": "third-party-test-candidate",
-          "technicalStatus": "monitor-reported-available",
+          "territories": [],
+          "source": "Third-party public stream indexes; monitor reported HTTP 200 on 2026-12-25. Not broadcaster-confirmed.",
+          "listingType": "third-party-source-candidate",
+          "technicalStatus": "third-party-monitor-reported-available",
           "languages": [
             "English"
           ],
-          "webviewCorsStatus": "pending",
-          "note": "Candidate direct BBC News HLS feed. A third-party monitor reported HTTP 200 and 720p/540p availability on 2026-12-25. HI5TZ TV has not yet verified Android WebView CORS, actual playback, or availability from Tanzania. Fallback is a lower-bitrate variant; source continuity is not guaranteed.",
-          "playerType": "youtube-live",
-          "youtubeChannelId": "UC16niRr50-MSBwiO3YDb3RA",
-          "officialWebsite": "https://www.youtube.com/@BBCNews/live",
-          "playbackStatus": "pending-android-tanzania-test",
-          "territoryAvailability": "unverified",
+          "webviewCorsStatus": "not-yet-verified",
+          "note": "Direct HLS candidate with alternate-source retry. A third-party monitor reported 720p and 540p Akamai variants reachable on 2026-12-25. Tanzania access, Android WebView CORS and continuous playback are not independently verified.",
+          "playbackStatus": "candidate-pending-device-test",
+          "territoryAvailability": "unknown",
           "rightsStatus": "unconfirmed",
-          "fallbackStreamUrls": [
-            "https://vs-hls-push-ww-live.akamaized.net/x=4/i=urn:bbc:pips:service:bbc_news_channel_hd/mobile_wifi_main_sd_abr_v2.m3u8"
-          ]
+          "sourceHealthCheckedAt": "2026-12-25T04:59:43Z"
         },
         {
           "id": "bfm2-1080p-news",

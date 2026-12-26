@@ -7,176 +7,379 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.util.Rational;
+import android.view.GestureDetector;
 import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.SeekBar;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.videolan.libvlc.LibVLC;
 import org.videolan.libvlc.Media;
 import org.videolan.libvlc.MediaPlayer;
 import org.videolan.libvlc.util.VLCVideoLayout;
 
 import java.util.ArrayList;
+import java.util.List;
 
 public class NativeVlcActivity extends Activity {
     public static final String EXTRA_STREAM_URL = "com.hi5tz.tv.STREAM_URL";
     public static final String EXTRA_CHANNEL_TITLE = "com.hi5tz.tv.CHANNEL_TITLE";
+    public static final String EXTRA_CHANNEL_LIST_JSON = "com.hi5tz.tv.CHANNEL_LIST_JSON";
     private static final String TAG = "HI5TZ_VLC";
+    private static final long CONTROLS_TIMEOUT_MS = 4000L;
+    private static final int MAX_RETRIES = 5;
+
+    private static final class Channel {
+        final String name;
+        final String url;
+        Channel(String name, String url) { this.name = name; this.url = url; }
+    }
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final List<Channel> channels = new ArrayList<>();
     private LibVLC libVLC;
     private MediaPlayer mediaPlayer;
     private VLCVideoLayout videoLayout;
-    private LinearLayout topBar, bottomBar;
-    private TextView statusView;
-    private Button playPauseButton, muteButton;
-    private SeekBar volumeSeek;
+    private LinearLayout topBar, controls;
+    private TextView titleView, statusView, playPauseButton;
+    private int channelIndex;
+    private int retries;
     private int lastVolume = 100;
+    private boolean controlsVisible = true;
+    private final Runnable hideControls = this::hideControls;
+    private final Runnable retryPlayback = this::playCurrent;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        String streamUrl=getIntent().getStringExtra(EXTRA_STREAM_URL);
-        String title=getIntent().getStringExtra(EXTRA_CHANNEL_TITLE);
-        Uri uri=Uri.parse(streamUrl==null?"":streamUrl);
-        if(!"https".equalsIgnoreCase(uri.getScheme())||uri.getHost()==null){finish();return;}
+        getWindow().getDecorView().setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+            View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_STABLE |
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+        );
 
-        FrameLayout root=new FrameLayout(this);
+        String streamUrl = getIntent().getStringExtra(EXTRA_STREAM_URL);
+        String channelTitle = getIntent().getStringExtra(EXTRA_CHANNEL_TITLE);
+        Uri uri = Uri.parse(streamUrl == null ? "" : streamUrl);
+        if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null) {
+            finish();
+            return;
+        }
+        loadChannels(getIntent().getStringExtra(EXTRA_CHANNEL_LIST_JSON), channelTitle, uri.toString());
+
+        FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
-        videoLayout=new VLCVideoLayout(this);
+        videoLayout = new VLCVideoLayout(this);
         videoLayout.setBackgroundColor(Color.BLACK);
-        root.addView(videoLayout,new FrameLayout.LayoutParams(-1,-1));
+        root.addView(videoLayout, new FrameLayout.LayoutParams(-1, -1));
 
-        topBar=new LinearLayout(this);
+        topBar = new LinearLayout(this);
         topBar.setGravity(Gravity.CENTER_VERTICAL);
-        topBar.setPadding(dp(18),dp(12),dp(18),dp(12));
-        topBar.setBackgroundColor(0xDD07172B);
-        TextView titleView=new TextView(this);
-        titleView.setText(title==null||title.trim().isEmpty()?"HI5TZ TV":title);
-        titleView.setTextColor(0xFFE7BD69);titleView.setTextSize(17);
-        titleView.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);
-        topBar.addView(titleView,new LinearLayout.LayoutParams(0,-2,1f));
-        Button close=makeButton("CLOSE");close.setOnClickListener(v->finish());topBar.addView(close);
-        root.addView(topBar,new FrameLayout.LayoutParams(-1,-2,Gravity.TOP));
+        topBar.setPadding(dp(14), dp(8), dp(14), dp(8));
+        topBar.setBackgroundColor(0xB807172B);
+        titleView = text(channelTitle == null ? "HI5TZ TV" : channelTitle, 15);
+        titleView.setTextColor(0xFFE7BD69);
+        titleView.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
+        topBar.addView(titleView, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView close = icon("×", "Close player");
+        close.setOnClickListener(v -> finish());
+        topBar.addView(close, iconParams());
+        root.addView(topBar, new FrameLayout.LayoutParams(-1, -2, Gravity.TOP));
 
-        bottomBar=new LinearLayout(this);
-        bottomBar.setGravity(Gravity.CENTER_VERTICAL);
-        bottomBar.setPadding(dp(18),dp(12),dp(18),dp(12));
-        bottomBar.setBackgroundColor(0xDD07172B);
-        statusView=new TextView(this);
-        statusView.setText("CONNECTING · NATIVE PLAYER");
-        statusView.setTextColor(0xFFE7BD69);statusView.setTextSize(12);
-        bottomBar.addView(statusView,new LinearLayout.LayoutParams(0,-2,1f));
-        playPauseButton=makeButton("PAUSE");playPauseButton.setOnClickListener(v->togglePlayback());
-        bottomBar.addView(playPauseButton);
-        volumeSeek=new SeekBar(this);
-        volumeSeek.setMax(100);
-        volumeSeek.setProgress(100);
-        volumeSeek.setContentDescription("Volume");
-        volumeSeek.setFocusable(true);
-        volumeSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
-            @Override public void onProgressChanged(SeekBar seekBar,int progress,boolean fromUser){
-                if(fromUser&&mediaPlayer!=null){
-                    mediaPlayer.setVolume(progress);
-                    if(progress>0)lastVolume=progress;
-                    if(muteButton!=null)muteButton.setText(progress==0?"UNMUTE":"MUTE");
-                }
+        controls = new LinearLayout(this);
+        controls.setGravity(Gravity.CENTER);
+        controls.setOrientation(LinearLayout.HORIZONTAL);
+        controls.setPadding(dp(10), dp(5), dp(10), dp(5));
+        controls.setBackground(roundPanel());
+        playPauseButton = icon("Ⅱ", "Pause or play");
+        playPauseButton.setOnClickListener(v -> togglePlayback());
+        controls.addView(playPauseButton, iconParams());
+        TextView previous = icon("‹", "Previous channel");
+        previous.setOnClickListener(v -> switchChannel(-1));
+        controls.addView(previous, iconParams());
+        TextView next = icon("›", "Next channel");
+        next.setOnClickListener(v -> switchChannel(1));
+        controls.addView(next, iconParams());
+        FrameLayout.LayoutParams controlsParams = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        controlsParams.bottomMargin = dp(28);
+        root.addView(controls, controlsParams);
+
+        statusView = text("CONNECTING · NATIVE PLAYER", 11);
+        statusView.setTextColor(0xFFE7BD69);
+        statusView.setGravity(Gravity.CENTER);
+        FrameLayout.LayoutParams statusParams = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM);
+        statusParams.bottomMargin = dp(8);
+        root.addView(statusView, statusParams);
+
+        GestureDetector gestures = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
+            @Override public boolean onSingleTapConfirmed(MotionEvent e) {
+                toggleControls();
+                return true;
             }
-            @Override public void onStartTrackingTouch(SeekBar seekBar){}
-            @Override public void onStopTrackingTouch(SeekBar seekBar){}
-        });
-        bottomBar.addView(volumeSeek,new LinearLayout.LayoutParams(dp(128),dp(48)));
-        muteButton=makeButton("MUTE");
-        muteButton.setOnClickListener(v->{
-            if(mediaPlayer==null||volumeSeek==null)return;
-            if(mediaPlayer.getVolume()>0){
-                lastVolume=Math.max(1,mediaPlayer.getVolume());
-                mediaPlayer.setVolume(0);volumeSeek.setProgress(0);muteButton.setText("UNMUTE");
-            }else{
-                mediaPlayer.setVolume(lastVolume);volumeSeek.setProgress(lastVolume);muteButton.setText("MUTE");
+            @Override public boolean onDoubleTap(MotionEvent e) {
+                if (e.getX() < videoLayout.getWidth() / 2f) switchChannel(-1);
+                else switchChannel(1);
+                return true;
             }
         });
-        bottomBar.addView(muteButton);
-        root.addView(bottomBar,new FrameLayout.LayoutParams(-1,-2,Gravity.BOTTOM));
+        videoLayout.setOnTouchListener((v, event) -> gestures.onTouchEvent(event));
+        root.setFocusableInTouchMode(true);
         setContentView(root);
 
         try {
-            ArrayList<String> options=new ArrayList<>();
-            options.add("--network-caching=2500");options.add("--live-caching=2500");
-            options.add("--file-caching=1500");options.add("--avcodec-hw=any");
+            ArrayList<String> options = new ArrayList<>();
+            options.add("--network-caching=2500");
+            options.add("--live-caching=2500");
+            options.add("--file-caching=1500");
+            options.add("--avcodec-hw=any");
             options.add("--clock-jitter=0");
-            libVLC=new LibVLC(this,options);
-            mediaPlayer=new MediaPlayer(libVLC);
-            mediaPlayer.setEventListener(event->runOnUiThread(()->updatePlayerStatus(event.type)));
-            mediaPlayer.attachViews(videoLayout,null,false,false);
-            Media media=new Media(libVLC,uri);
-            media.addOption(":network-caching=2500");
-            media.addOption(":live-caching=2500");
-            media.addOption(":http-reconnect");
-            mediaPlayer.setMedia(media);media.release();mediaPlayer.play();
-            Log.i(TAG,"OPEN "+uri.getHost());
-        } catch(RuntimeException error) {
-            Log.e(TAG,"Native player initialization failed",error);
+            libVLC = new LibVLC(this, options);
+            mediaPlayer = new MediaPlayer(libVLC);
+            mediaPlayer.setEventListener(event -> runOnUiThread(() -> updatePlayerStatus(event.type)));
+            mediaPlayer.attachViews(videoLayout, null, false, false);
+            playCurrent();
+            showControls();
+        } catch (RuntimeException error) {
+            Log.e(TAG, "Native player initialization failed", error);
             statusView.setText("NATIVE PLAYER UNAVAILABLE");
         }
     }
 
-    private Button makeButton(String label){
-        Button button=new Button(this);button.setText(label);button.setTextColor(0xFF07172B);
-        button.setTextSize(11);button.setAllCaps(true);
-        button.setBackgroundTintList(android.content.res.ColorStateList.valueOf(0xFFE7BD69));
-        button.setFocusable(true);return button;
+    private void loadChannels(String json, String fallbackName, String fallbackUrl) {
+        try {
+            JSONObject root = new JSONObject(json == null ? "{}" : json);
+            JSONArray items = root.optJSONArray("items");
+            if (items != null) {
+                for (int i = 0; i < items.length(); i++) {
+                    JSONObject item = items.optJSONObject(i);
+                    if (item == null) continue;
+                    String url = item.optString("url", "");
+                    Uri uri = Uri.parse(url);
+                    if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null) continue;
+                    channels.add(new Channel(item.optString("name", "HI5TZ TV"), url));
+                }
+                channelIndex = Math.max(0, Math.min(root.optInt("index", 0), channels.size() - 1));
+            }
+        } catch (Exception error) {
+            Log.w(TAG, "Channel switching list unavailable", error);
+        }
+        if (channels.isEmpty()) channels.add(new Channel(
+            fallbackName == null ? "HI5TZ TV" : fallbackName, fallbackUrl
+        ));
+        channelIndex = Math.max(0, Math.min(channelIndex, channels.size() - 1));
     }
-    private void togglePlayback(){
-        if(mediaPlayer==null)return;
-        if(mediaPlayer.isPlaying()){mediaPlayer.pause();playPauseButton.setText("PLAY");}
-        else{mediaPlayer.play();playPauseButton.setText("PAUSE");}
-    }
-    private void updatePlayerStatus(int type){
-        if(statusView==null)return;
-        switch(type){
-            case MediaPlayer.Event.Opening:statusView.setText("OPENING STREAM");break;
-            case MediaPlayer.Event.Buffering:statusView.setText("BUFFERING");break;
-            case MediaPlayer.Event.Playing:
-                statusView.setText("PLAYING · NATIVE DECODER");
-                if(playPauseButton!=null)playPauseButton.setText("PAUSE");
-                updatePipParams();Log.i(TAG,"PLAYING");break;
-            case MediaPlayer.Event.Paused:
-                statusView.setText("PAUSED");if(playPauseButton!=null)playPauseButton.setText("PLAY");break;
-            case MediaPlayer.Event.EndReached:statusView.setText("STREAM ENDED");Log.i(TAG,"END_REACHED");break;
-            case MediaPlayer.Event.EncounteredError:statusView.setText("STREAM COULD NOT BE DECODED");Log.e(TAG,"PLAYBACK_ERROR");break;
-            case MediaPlayer.Event.Stopped:statusView.setText("STOPPED");break;
-            default:break;
+
+    private void playCurrent() {
+        if (mediaPlayer == null || channels.isEmpty()) return;
+        handler.removeCallbacks(retryPlayback);
+        Channel channel = channels.get(channelIndex);
+        if (titleView != null) titleView.setText(channel.name);
+        if (statusView != null) statusView.setText("CONNECTING · " + channel.name);
+        try {
+            mediaPlayer.stop();
+            Media media = new Media(libVLC, Uri.parse(channel.url));
+            media.addOption(":network-caching=2500");
+            media.addOption(":live-caching=2500");
+            media.addOption(":http-reconnect");
+            mediaPlayer.setMedia(media);
+            media.release();
+            mediaPlayer.play();
+        } catch (RuntimeException error) {
+            Log.e(TAG, "Could not start channel " + channel.name, error);
+            scheduleRetry();
         }
     }
-    private int dp(int value){return Math.round(value*getResources().getDisplayMetrics().density);}
-    private void updatePipParams(){
-        if(Build.VERSION.SDK_INT<Build.VERSION_CODES.O||isFinishing())return;
-        try{setPictureInPictureParams(new PictureInPictureParams.Builder().setAspectRatio(new Rational(16,9)).build());}
-        catch(IllegalStateException|IllegalArgumentException error){Log.w(TAG,"PiP parameters unavailable",error);}
+
+    private void switchChannel(int direction) {
+        if (channels.size() < 2) {
+            if (statusView != null) statusView.setText("NO OTHER CHANNELS IN THIS PLAYBACK SESSION");
+            showControls();
+            return;
+        }
+        channelIndex = (channelIndex + direction + channels.size()) % channels.size();
+        retries = 0;
+        handler.removeCallbacks(retryPlayback);
+        playCurrent();
+        showControls();
     }
-    @Override public void onUserLeaveHint(){
+
+    private void scheduleRetry() {
+        if (retries++ >= MAX_RETRIES) {
+            if (statusView != null) statusView.setText("CHANNEL UNAVAILABLE · TRY ANOTHER");
+            Log.e(TAG, "Retry limit reached for current channel");
+            return;
+        }
+        if (statusView != null) statusView.setText("RECONNECTING · ATTEMPT " + retries);
+        handler.postDelayed(retryPlayback, Math.min(15000L, 2000L * retries));
+    }
+
+    private void updatePlayerStatus(int type) {
+        if (statusView == null) return;
+        switch (type) {
+            case MediaPlayer.Event.Opening:
+                statusView.setText("OPENING STREAM"); break;
+            case MediaPlayer.Event.Buffering:
+                statusView.setText("BUFFERING"); break;
+            case MediaPlayer.Event.Playing:
+                retries = 0;
+                statusView.setText("PLAYING · NATIVE DECODER");
+                if (playPauseButton != null) playPauseButton.setText("Ⅱ");
+                updatePipParams();
+                scheduleHide();
+                Log.i(TAG, "PLAYING");
+                break;
+            case MediaPlayer.Event.Paused:
+                statusView.setText("PAUSED");
+                if (playPauseButton != null) playPauseButton.setText("▶");
+                showControls();
+                break;
+            case MediaPlayer.Event.EndReached:
+            case MediaPlayer.Event.EncounteredError:
+                statusView.setText("STREAM INTERRUPTED · RECONNECTING");
+                Log.w(TAG, "Playback interrupted");
+                scheduleRetry();
+                break;
+            case MediaPlayer.Event.Stopped:
+                statusView.setText("STOPPED"); break;
+            default: break;
+        }
+    }
+
+    private void togglePlayback() {
+        if (mediaPlayer == null) return;
+        if (mediaPlayer.isPlaying()) mediaPlayer.pause();
+        else mediaPlayer.play();
+        showControls();
+    }
+
+    private void toggleControls() {
+        if (controlsVisible) hideControls();
+        else showControls();
+    }
+
+    private void showControls() {
+        controlsVisible = true;
+        if (topBar != null) topBar.setVisibility(View.VISIBLE);
+        if (controls != null) controls.setVisibility(View.VISIBLE);
+        if (statusView != null) statusView.setVisibility(View.VISIBLE);
+        scheduleHide();
+    }
+
+    private void hideControls() {
+        controlsVisible = false;
+        if (topBar != null) topBar.setVisibility(View.GONE);
+        if (controls != null) controls.setVisibility(View.GONE);
+        if (statusView != null) statusView.setVisibility(View.GONE);
+        handler.removeCallbacks(hideControls);
+    }
+
+    private void scheduleHide() {
+        handler.removeCallbacks(hideControls);
+        if (mediaPlayer != null && mediaPlayer.isPlaying()) {
+            handler.postDelayed(hideControls, CONTROLS_TIMEOUT_MS);
+        }
+    }
+
+    private TextView icon(String glyph, String description) {
+        TextView view = text(glyph, 25);
+        view.setGravity(Gravity.CENTER);
+        view.setContentDescription(description);
+        view.setFocusable(true);
+        view.setClickable(true);
+        view.setTextColor(0xFFFFFFFF);
+        return view;
+    }
+
+    private LinearLayout.LayoutParams iconParams() {
+        return new LinearLayout.LayoutParams(dp(52), dp(48));
+    }
+
+    private TextView text(String value, int size) {
+        TextView view = new TextView(this);
+        view.setText(value);
+        view.setTextSize(size);
+        view.setTextColor(Color.WHITE);
+        return view;
+    }
+
+    private android.graphics.drawable.GradientDrawable roundPanel() {
+        android.graphics.drawable.GradientDrawable drawable = new android.graphics.drawable.GradientDrawable();
+        drawable.setColor(0xCC07172B);
+        drawable.setCornerRadius(dp(18));
+        drawable.setStroke(dp(1), 0x66E7BD69);
+        return drawable;
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
+    @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_CHANNEL_UP) {
+            switchChannel(1); return true;
+        }
+        if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN || keyCode == KeyEvent.KEYCODE_CHANNEL_DOWN) {
+            switchChannel(-1); return true;
+        }
+        if (keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER) {
+            toggleControls(); return true;
+        }
+        if (keyCode == KeyEvent.KEYCODE_BACK) { finish(); return true; }
+        if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+            showControls(); return true;
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    private void updatePipParams() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || isFinishing()) return;
+        try {
+            setPictureInPictureParams(new PictureInPictureParams.Builder()
+                .setAspectRatio(new Rational(16, 9)).build());
+        } catch (IllegalStateException | IllegalArgumentException error) {
+            Log.w(TAG, "PiP parameters unavailable", error);
+        }
+    }
+
+    @Override public void onUserLeaveHint() {
         super.onUserLeaveHint();
-        if(Build.VERSION.SDK_INT<Build.VERSION_CODES.O||mediaPlayer==null||!mediaPlayer.isPlaying()||isInPictureInPictureMode())return;
-        try{enterPictureInPictureMode(new PictureInPictureParams.Builder().setAspectRatio(new Rational(16,9)).build());}
-        catch(IllegalStateException|IllegalArgumentException error){Log.w(TAG,"Could not enter PiP",error);}
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || mediaPlayer == null ||
+            !mediaPlayer.isPlaying() || isInPictureInPictureMode()) return;
+        try {
+            enterPictureInPictureMode(new PictureInPictureParams.Builder()
+                .setAspectRatio(new Rational(16, 9)).build());
+        } catch (IllegalStateException | IllegalArgumentException error) {
+            Log.w(TAG, "Could not enter PiP", error);
+        }
     }
-    @Override public void onPictureInPictureModeChanged(boolean inPip,Configuration config){
-        super.onPictureInPictureModeChanged(inPip,config);
-        if(topBar!=null)topBar.setVisibility(inPip?View.GONE:View.VISIBLE);
-        if(bottomBar!=null)bottomBar.setVisibility(inPip?View.GONE:View.VISIBLE);
-        Log.i(TAG,inPip?"PIP_ENTERED":"PIP_EXITED");
+
+    @Override public void onPictureInPictureModeChanged(boolean inPip, Configuration config) {
+        super.onPictureInPictureModeChanged(inPip, config);
+        if (inPip) hideControls();
+        else showControls();
+        Log.i(TAG, inPip ? "PIP_ENTERED" : "PIP_EXITED");
     }
-    @Override public void onBackPressed(){finish();}
-    @Override protected void onDestroy(){
-        if(mediaPlayer!=null){try{mediaPlayer.stop();mediaPlayer.detachViews();mediaPlayer.release();}
-            catch(RuntimeException error){Log.w(TAG,"Player shutdown warning",error);}mediaPlayer=null;}
-        if(libVLC!=null){libVLC.release();libVLC=null;}
+
+    @Override public void onBackPressed() { finish(); }
+
+    @Override protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        if (mediaPlayer != null) {
+            try { mediaPlayer.stop(); mediaPlayer.detachViews(); mediaPlayer.release(); }
+            catch (RuntimeException error) { Log.w(TAG, "Player shutdown warning", error); }
+            mediaPlayer = null;
+        }
+        if (libVLC != null) { libVLC.release(); libVLC = null; }
         super.onDestroy();
     }
 }

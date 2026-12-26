@@ -84,3 +84,22 @@ jobs:
           name: HI5TZ-TV-Signed-Release
           path: hi5tz-tv-android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+
+      - name: Publish signed Premium APK as public GitHub release
+        if: ${{ env.TV_RELEASE_KEYSTORE_BASE64 != '' && env.TV_RELEASE_STORE_PASSWORD != '' && env.TV_RELEASE_KEY_ALIAS != '' && env.TV_RELEASE_KEY_PASSWORD != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="hi5tz-tv-premium-2026-12-26"
+          APK="hi5tz-tv-android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" \
+              --title "HI5TZ TV Premium Android" \
+              --notes "Signed HI5TZ TV Premium Android APK build. Install on Android devices. Build source commit: $GITHUB_SHA"
+          fi

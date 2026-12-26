@@ -43,20 +43,7 @@ jobs:
           mkdir -p release-output
           cp hi5tz-tv-android/app/build/outputs/apk/debug/app-debug.apk "release-output/HI5TZ-TV-2.0.0-beta-${GITHUB_RUN_NUMBER}.apk"
 
-      - name: Install and launch on Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 35
-          arch: x86_64
-          profile: pixel_2
-          emulator-options: -no-window -no-audio -no-boot-anim
-          script: |
-            adb install -r "release-output/HI5TZ-TV-2.0.0-beta-${GITHUB_RUN_NUMBER}.apk"
-            adb shell am start -n com.hi5tz.tv/.MainActivity
-            sleep 15
-            adb shell dumpsys activity activities | grep -q 'com.hi5tz.tv/.MainActivity'
-            adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I
-
+      # Preserve the fresh APK even if the hosted emulator is unavailable.
       - name: Upload tester APK artifact
         uses: actions/upload-artifact@v4
         with:
@@ -64,6 +51,30 @@ jobs:
           path: release-output/*.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Install and launch on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-audio -no-boot-anim -no-metrics -memory 4096 -cores 4
+          disable-animations: false
+          script: |
+            adb wait-for-device
+            for attempt in $(seq 1 180); do
+              if [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\\r')" = "1" ]; then break; fi
+              sleep 2
+            done
+            test "$(adb shell getprop sys.boot_completed | tr -d '\\r')" = "1"
+            adb install --no-streaming -r "release-output/HI5TZ-TV-2.0.0-beta-${GITHUB_RUN_NUMBER}.apk"
+            adb shell am force-stop com.hi5tz.tv || true
+            adb shell am start -W -n com.hi5tz.tv/.MainActivity
+            sleep 15
+            adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' | grep -q 'com.hi5tz.tv'
+            adb logcat -d -s HI5TZ_TV_SMOKE:I HI5TZ_TV_WEB:I
 
       - name: Publish public tester prerelease
         if: github.event_name != 'pull_request'

@@ -76,6 +76,7 @@ public class NativeVlcActivity extends Activity {
             return;
         }
         loadChannels(getIntent().getStringExtra(EXTRA_CHANNEL_LIST_JSON), channelTitle, uri.toString());
+        restoreLastWatchedChannel(uri.toString());
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.BLACK);
@@ -179,10 +180,30 @@ public class NativeVlcActivity extends Activity {
         channelIndex = Math.max(0, Math.min(channelIndex, channels.size() - 1));
     }
 
+    private void restoreLastWatchedChannel(String fallbackUrl) {
+        android.content.SharedPreferences prefs = getSharedPreferences("hi5tz_tv_playback", MODE_PRIVATE);
+        String savedUrl = prefs.getString("last_channel_url", fallbackUrl);
+        for (int i = 0; i < channels.size(); i++) {
+            if (channels.get(i).url.equals(savedUrl)) {
+                channelIndex = i;
+                return;
+            }
+        }
+    }
+
+    private void saveLastWatchedChannel(Channel channel) {
+        getSharedPreferences("hi5tz_tv_playback", MODE_PRIVATE).edit()
+            .putString("last_channel_url", channel.url)
+            .putString("last_channel_name", channel.name)
+            .putInt("last_channel_index", channelIndex)
+            .apply();
+    }
+
     private void playCurrent() {
         if (mediaPlayer == null || channels.isEmpty()) return;
         handler.removeCallbacks(retryPlayback);
         Channel channel = channels.get(channelIndex);
+        saveLastWatchedChannel(channel);
         if (titleView != null) titleView.setText(channel.name);
         if (statusView != null) statusView.setText("CONNECTING · " + channel.name);
         try {

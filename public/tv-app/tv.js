@@ -138,7 +138,7 @@ syncPinnedStage();
 /* HI5TZ premium utilities: local favourites/history, honest EPG, sports discovery,
    parental PIN gate, data saver and English/Kiswahili interface labels. */
 const MY_FAV_KEY="hi5tz-my-favourites-v1", MY_RECENT_KEY="hi5tz-recent-v1", MY_PIN_KEY="hi5tz-parental-pin-v1", MY_SAVER_KEY="hi5tz-data-saver-v1";
-let libraryMode="all", favorites=new Set(JSON.parse(localStorage.getItem(MY_FAV_KEY)||"[]")), recent=JSON.parse(localStorage.getItem(MY_RECENT_KEY)||"[]"), dataSaver=localStorage.getItem(MY_SAVER_KEY)==="1", swahili=false;
+let libraryMode="all", favorites=new Set(JSON.parse(localStorage.getItem(MY_FAV_KEY)||"[]")), recent=JSON.parse(localStorage.getItem(MY_RECENT_KEY)||"[]"), dataSaver=localStorage.getItem(MY_SAVER_KEY)==="1", swahili=localStorage.getItem("hi5tz-language-v1")==="sw";
 const featurePanel=$("#hi5tz-feature-panel");
 function saveLibrary(){try{localStorage.setItem(MY_FAV_KEY,JSON.stringify([...favorites]));localStorage.setItem(MY_RECENT_KEY,JSON.stringify(recent.slice(0,30)))}catch(_){}}
 function rememberChannel(x){recent=[x.appId,...recent.filter(id=>id!==x.appId)].slice(0,30);saveLibrary();syncFeatureTools()}
@@ -158,7 +158,40 @@ if(volumeMute)volumeMute.addEventListener("click",()=>{video.muted=!video.muted;
 function openParentalGuide(){const pin=localStorage.getItem(MY_PIN_KEY);showFeaturePanel("PARENTAL GUIDE",'<p>Protect adult and mature-category channels on this device with a 4–8 digit PIN. This is a local device control, not an account-level lock.</p><div class="settings-row"><div><b>Parental PIN</b><p>'+(pin?"A PIN is active on this device.":"No PIN is set yet.")+'</p></div><button id="parental-pin-set" type="button">'+(pin?"CHANGE PIN":"SET PIN")+'</button></div><div class="settings-row"><div><b>Restricted categories</b><p>Adult, mature and XXX-labelled channels require the PIN.</p></div><b>LOCKED</b></div><button id="parental-pin-remove" type="button" '+(!pin?"disabled":"")+'>REMOVE PIN</button><p class="settings-note">Anyone who knows the device PIN can unlock restricted channels. Use Android device-level parental controls for stronger protection.</p>');$("#parental-pin-set").onclick=()=>{const old=localStorage.getItem(MY_PIN_KEY);if(old&&prompt("Enter current parental PIN")!==old){alert("Incorrect PIN.");return}const next=prompt("Create a 4–8 digit parental PIN");if(!next)return;if(!/^\d{4,8}$/.test(next)){alert("PIN must contain 4–8 digits.");return}localStorage.setItem(MY_PIN_KEY,next);openParentalGuide()};$("#parental-pin-remove").onclick=()=>{const old=localStorage.getItem(MY_PIN_KEY);if(old&&prompt("Enter current parental PIN")===old){localStorage.removeItem(MY_PIN_KEY);openParentalGuide()}else if(old)alert("Incorrect PIN.")}}
 $("#parental-open")?.addEventListener("click",openParentalGuide);
 $("#settings-open")?.addEventListener("click",()=>{showFeaturePanel("HI5TZ SETTINGS",'<div class="settings-row"><div><b>Data saver</b><p>Reduce stream buffering and cap quality where the source supports adaptive HLS.</p></div><button type="button" id="data-saver-toggle">'+(dataSaver?"ON":"OFF")+'</button></div><div class="settings-row"><div><b>Parental PIN</b><p>Set or change a local PIN for adult-category access on this device.</p></div><button type="button" id="parental-pin-set">SET PIN</button></div><p class="settings-note">The PIN is stored on this device only; it is not an account-level security system.</p>');$("#data-saver-toggle").onclick=()=>{dataSaver=!dataSaver;localStorage.setItem(MY_SAVER_KEY,dataSaver?"1":"0");$("#data-saver-toggle").textContent=dataSaver?"ON":"OFF"};$("#parental-pin-set").onclick=()=>{const old=localStorage.getItem(MY_PIN_KEY);if(old&&prompt("Enter current parental PIN")!==old)return;const pin=prompt("Set a new 4–8 digit PIN");if(!pin)return;if(!/^\d{4,8}$/.test(pin)){alert("Use 4 to 8 digits.");return}localStorage.setItem(MY_PIN_KEY,pin);alert("Parental PIN saved on this device.")}});
-$("#language-toggle")?.addEventListener("click",()=>{swahili=!swahili;document.documentElement.lang=swahili?"sw":"en";$("#search").placeholder=swahili?"Tafuta chaneli…":"Search channels…";$("#player-note").textContent=swahili?"Chagua chaneli ili kuanza kutazama.":"Select a channel below to start watching.";$("#language-toggle").textContent=swahili?"SW / EN":"EN / SW";document.querySelector(".channels-heading h2").textContent=swahili?"Chaneli za moja kwa moja":"Live channels";});
+function applyLanguageUI(){
+  document.documentElement.lang=swahili?"sw":"en";
+  const t=swahili?{
+    "restore-channels":"REJESHA CHANELI ZILIZOFICHWA","favorite-active":"♡ HIFADHI CHANELI","close-channel":"✕ FUNGA CHANELI",
+    "hi5tz-mute":"NYAMAZISHA","guide-open":"▤ RATIBA YA TV","sports-open":"⚽ MICHEZO","settings-open":"⚙ MIPANGILIO","parental-open":"▣ UDHIBITI WA WAZAZI",
+    "continue-open":"▶ ENDELEA KUTAZAMA","voice-search":"🎙 TAFUTA KWA SAUTI","mini-toggle":"▣ KICHEZAJI KIDOGO",
+    "recommend-open":"✦ KWA AJILI YAKO","cast-open":"▱ TUMA KWENYE TV","tracks-open":"♫ SAUTI / MANUKUU",
+    "classic-guide-open":"▦ RATIBA YA ZAMANI","channel-number-open":"# NAMBA YA CHANELI","info-bar-toggle":"ⓘ TAARIFA",
+    "surf-prev":"◀ CH−","surf-next":"CH+ ▶","sleep-open":"◷ KIPIMA MUDA","teletext-open":"▤ HABARI",
+    "premium-hub-open":"✦ HI5TZ PREMIUM","profiles-open":"◉ WASIFU","groups-open":"▦ MAKUNDI YANGU",
+    "reminders-open":"◷ VIKUMBUSHO","health-open":"♥ HALI YA MTIRIRIKO","trending-open":"↗ ZINAZOPENDWA",
+    "device-open":"▣ KIFAA","screensaver-open":"✧ MWONEKANO TULIVU"
+  }:{
+    "restore-channels":"RESTORE HIDDEN CHANNELS","favorite-active":"♡ SAVE CHANNEL","close-channel":"✕ CLOSE CHANNEL",
+    "hi5tz-mute":"MUTE","guide-open":"▤ TV GUIDE","sports-open":"⚽ SPORTS CENTRE","settings-open":"⚙ SETTINGS","parental-open":"▣ PARENTAL GUIDE",
+    "continue-open":"▶ CONTINUE WATCHING","voice-search":"🎙 VOICE SEARCH","mini-toggle":"▣ MINI PLAYER",
+    "recommend-open":"✦ FOR YOU","cast-open":"▱ CAST","tracks-open":"♫ AUDIO / SUBTITLES",
+    "classic-guide-open":"▦ CLASSIC GUIDE","channel-number-open":"# CHANNEL NUMBER","info-bar-toggle":"ⓘ INFO BAR",
+    "surf-prev":"◀ CH−","surf-next":"CH+ ▶","sleep-open":"◷ SLEEP TIMER","teletext-open":"▤ TELETEXT",
+    "premium-hub-open":"✦ HI5TZ PREMIUM","profiles-open":"◉ PROFILES","groups-open":"▦ MY GROUPS",
+    "reminders-open":"◷ REMINDERS","health-open":"♥ STREAM HEALTH","trending-open":"↗ TRENDING",
+    "device-open":"▣ DEVICE","screensaver-open":"✧ AMBIENT MODE"
+  };
+  Object.keys(t).forEach(id=>{const el=$("#"+id);if(el)el.textContent=t[id]});
+  document.querySelectorAll("[data-library]").forEach(b=>{const k=b.dataset.library;b.textContent=swahili?({all:"CHANELI ZOTE",favorites:"♥ ZILIZOHIFADHIWA",recent:"◷ ZILIZOTAZAMWA HIVI KARIBUNI"}[k]||b.textContent):({all:"ALL CHANNELS",favorites:"♥ MY FAVOURITES",recent:"◷ RECENTLY WATCHED"}[k]||b.textContent)});
+  const search=$("#search"),note=$("#player-note"),heading=document.querySelector(".channels-heading h2"),region=document.querySelector(".region");
+  if(search)search.placeholder=swahili?"Tafuta chaneli…":"Search channels…";
+  if(note)note.textContent=swahili?"Chagua chaneli hapa chini ili kuanza kutazama.":"Select a channel below to start watching.";
+  if(heading)heading.textContent=swahili?"Chaneli za moja kwa moja":"Live channels";
+  if(region)region.textContent=swahili?"CHANELI DUNIANI KOTE":"WORLDWIDE CHANNELS";
+  const toggle=$("#language-toggle");if(toggle)toggle.textContent=swahili?"SW / EN":"EN / SW";
+}
+$("#language-toggle")?.addEventListener("click",()=>{swahili=!swahili;try{localStorage.setItem("hi5tz-language-v1",swahili?"sw":"en")}catch(_){}applyLanguageUI()});
+applyLanguageUI();
 $("#filters")?.addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;const restricted=["adult","xxx","mature"].includes(b.dataset.cat);const pin=localStorage.getItem(MY_PIN_KEY);if(restricted&&pin&&prompt("Parental PIN required")!==pin){e.stopImmediatePropagation();e.preventDefault();alert("Access restricted by parental control.")}},true);
 syncFeatureTools();
 

@@ -305,7 +305,7 @@
       "rightsStatus": "unconfirmed",
       "source": "iptv-org/iptv streams/tz.m3u",
       "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline.",
-      "officialWebsite": "https://www.tbc.go.tz/"
+      "officialWebsite": "https://www.tbc.go.tz/tbc1/"
     },
     {
       "id": "tbc2",
@@ -343,7 +343,8 @@
       "technicalStatus": "not-verified",
       "rightsStatus": "unconfirmed",
       "source": "iptv-org/iptv streams/tz.m3u; discoverable through Famelack",
-      "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline."
+      "note": "No valid HLS manifest detected by automated probe; may be non-HLS, blocked, or offline.",
+      "officialWebsite": "https://www.tbc.go.tz/tbc1/"
     },
     {
       "id": "tbc2-tz-hd-tz",
@@ -1207,7 +1208,8 @@
       "technicalStatus": "not-checked",
       "rightsStatus": "unconfirmed",
       "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
-      "note": "Directory marks this stream as not 24/7"
+      "note": "Directory marks this stream as not 24/7",
+      "officialWebsite": "https://www.rba.co.rw/tv.php"
     },
     {
       "id": "rwandatv-rw-sd-rw",
@@ -1219,7 +1221,8 @@
       "technicalStatus": "manifest-reachable",
       "rightsStatus": "unconfirmed",
       "source": "iptv-org/iptv streams/rw.m3u; discoverable through Famelack",
-      "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification."
+      "note": "HLS response returned HTTP success and #EXTM3U. This is not in-player playback verification.",
+      "officialWebsite": "https://www.rba.co.rw/tv.php"
     },
     {
       "id": "tv1-rw-sd-rw",
@@ -4637,7 +4640,7 @@
       "technicalStatus": "official-page-available",
       "rightsStatus": "unconfirmed",
       "source": "Official broadcaster website",
-      "officialWebsite": "https://www.tbc.go.tz/",
+      "officialWebsite": "https://www.tbc.go.tz/tbc1/",
       "note": "Official Tanzania Broadcasting Corporation website; no direct authorized stream URL is recorded."
     },
     {
@@ -4663,7 +4666,7 @@
       "technicalStatus": "official-page-available",
       "rightsStatus": "unconfirmed",
       "source": "Official broadcaster website",
-      "officialWebsite": "https://www.itv.co.tz/",
+      "officialWebsite": "https://www.itv.co.tz/itv-popote",
       "note": "Official ITV Tanzania website; direct stream availability and distribution rights need confirmation."
     },
     {
@@ -4678,6 +4681,19 @@
       "source": "Official broadcaster website",
       "officialWebsite": "https://www.azamtv.co.tz/",
       "note": "Official Azam TV website; service may require an account or paid package."
+    },
+    {
+      "id": "ubc-tv-ug-official-intake",
+      "name": "UBC TV",
+      "countryCode": "UG",
+      "country": "Uganda",
+      "region": "East Africa",
+      "streamUrl": null,
+      "technicalStatus": "official-page-available",
+      "rightsStatus": "unconfirmed",
+      "source": "Official Uganda Broadcasting Corporation website",
+      "note": "Official UBC television page. No direct stream URL is approved in HI5TZ TV yet.",
+      "officialWebsite": "https://ubc.go.ug/tv/"
     }
   ]
 }

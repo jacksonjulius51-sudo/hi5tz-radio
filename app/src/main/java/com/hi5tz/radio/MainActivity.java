@@ -4,6 +4,11 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.ComponentName;
 import android.content.Intent;
+import android.content.ActivityNotFoundException;
+import android.app.PictureInPictureParams;
+import android.content.res.Configuration;
+import android.speech.RecognizerIntent;
+import android.util.Rational;
 import android.graphics.Color;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
@@ -24,6 +29,8 @@ public class MainActivity extends Activity {
     private ListenableFuture<MediaController> controllerFuture;
     private static final int MIC_PERMISSION_REQUEST = 5107;
     private String pendingMicCallback;
+    private static final int VOICE_SEARCH_REQUEST = 5108;
+    private boolean pipPlaybackActive = false;
     private static final String SITE = "https://hi5tz-radio-website-production.up.railway.app/";
 
     @Override public void onCreate(Bundle state) {
@@ -81,6 +88,35 @@ public class MainActivity extends Activity {
             Intent intent = new Intent(MainActivity.this, PlaybackService.class).setAction(PlaybackService.ACTION_PAUSE);
             startService(intent);
         }
+        @JavascriptInterface public void setPipPlaybackActive(boolean active) { pipPlaybackActive = active; }
+        @JavascriptInterface public void requestPictureInPicture() { runOnUiThread(() -> enterPlaybackPip()); }
+        @JavascriptInterface public void openCastSettings() {
+            runOnUiThread(() -> {
+                try { startActivity(new Intent("android.settings.CAST_SETTINGS")); }
+                catch (ActivityNotFoundException ex) {
+                    if (webView != null) webView.evaluateJavascript("window.hi5tzNativeCastError && window.hi5tzNativeCastError()", null);
+                }
+            });
+        }
+        @JavascriptInterface public void startVoiceSearch(String languageTag) {
+            runOnUiThread(() -> {
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    pendingMicCallback = null;
+                    requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, MIC_PERMISSION_REQUEST);
+                    if (webView != null) webView.evaluateJavascript("window.hi5tzNativeVoiceError && window.hi5tzNativeVoiceError()", null);
+                    return;
+                }
+                try {
+                    Intent intent = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                    intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                    intent.putExtra(RecognizerIntent.EXTRA_LANGUAGE, languageTag == null ? "en-US" : languageTag);
+                    intent.putExtra(RecognizerIntent.EXTRA_PROMPT, "Search HI5TZ TV channels");
+                    startActivityForResult(intent, VOICE_SEARCH_REQUEST);
+                } catch (ActivityNotFoundException ex) {
+                    if (webView != null) webView.evaluateJavascript("window.hi5tzNativeVoiceError && window.hi5tzNativeVoiceError()", null);
+                }
+            });
+        }
     }
 
     private void notifyMicPermission(String callbackName, boolean granted) {
@@ -96,6 +132,40 @@ public class MainActivity extends Activity {
             pendingMicCallback = null;
             notifyMicPermission(callback, granted);
         }
+    }
+
+    private void enterPlaybackPip() {
+        if (android.os.Build.VERSION.SDK_INT >= 26 && pipPlaybackActive && !isInPictureInPictureMode()) {
+            try {
+                PictureInPictureParams params = new PictureInPictureParams.Builder().setAspectRatio(new Rational(16, 9)).build();
+                enterPictureInPictureMode(params);
+            } catch (IllegalStateException ignored) { }
+        }
+    }
+
+    @Override public void onUserLeaveHint() {
+        super.onUserLeaveHint();
+        if (pipPlaybackActive) enterPlaybackPip();
+    }
+
+    @Override public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == VOICE_SEARCH_REQUEST && webView != null) {
+            if (resultCode == RESULT_OK && data != null) {
+                java.util.ArrayList<String> results = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                if (results != null && !results.isEmpty()) {
+                    String quoted = org.json.JSONObject.quote(results.get(0));
+                    webView.evaluateJavascript("window.hi5tzNativeVoiceResult && window.hi5tzNativeVoiceResult(" + quoted + ")", null);
+                    return;
+                }
+            }
+            webView.evaluateJavascript("window.hi5tzNativeVoiceError && window.hi5tzNativeVoiceError()", null);
+        }
+    }
+
+    @Override public void onPictureInPictureModeChanged(boolean isInPictureInPictureMode, Configuration newConfig) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig);
+        if (webView != null) webView.evaluateJavascript("document.body.classList.toggle('hi5tz-native-pip', " + isInPictureInPictureMode + ")", null);
     }
 
     private void connectToPlaybackSession() {

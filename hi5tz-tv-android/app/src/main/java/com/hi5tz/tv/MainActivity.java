@@ -180,7 +180,8 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public boolean openNativePlayer(String streamUrl, String channelTitle, String channelListJson) {
+        public boolean openNativePlayer(String streamUrl, String channelTitle, String channelListJson,
+                                        boolean restoreLastChannel) {
             Uri uri = Uri.parse(streamUrl == null ? "" : streamUrl);
             if (!"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null) return false;
             runOnUiThread(() -> {
@@ -190,6 +191,7 @@ public class MainActivity extends Activity {
                     channelTitle == null ? "HI5TZ TV" : channelTitle);
                 intent.putExtra(NativeVlcActivity.EXTRA_CHANNEL_LIST_JSON,
                     channelListJson == null ? "{}" : channelListJson);
+                intent.putExtra(NativeVlcActivity.EXTRA_RESTORE_LAST_CHANNEL, restoreLastChannel);
                 startActivity(intent);
             });
             return true;

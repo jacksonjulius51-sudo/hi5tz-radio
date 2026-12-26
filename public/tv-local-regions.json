@@ -1,16 +1,15 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-25",
+  "updatedAt": "2026-12-26",
   "purpose": "African local and national channel discovery inventory for HI5TZ TV. All entries are candidates until official distribution permission and in-app playback are verified.",
   "policy": {
     "regions": [
       "East Africa",
       "Southern Africa",
       "Central Africa",
-      "West Africa",
-      "North Africa"
+      "West Africa"
     ],
-    "countries": "Country sections are provided across the African regional blocks. An empty country means no eligible public candidate was found in the current intake, not that the country has no broadcasters.",
+    "countries": "Country sections across East, Southern, Central and West Africa. North African channel candidates are intentionally excluded from this local-channel directory.",
     "publicationRule": "Never publish a candidate as approved merely because a URL exists or appears in a public directory. Confirm broadcaster authorization, territory, current manifest, Android playback, stable continuous playback, and audio/video quality. Never bypass DRM, paywalls, authentication, or geo-restrictions. Do not use YouTube downloads or unofficial restreams as channel feeds."
   },
   "regions": [
@@ -227,31 +226,6 @@
         {
           "code": "TG",
           "name": "Togo"
-        }
-      ]
-    },
-    {
-      "name": "North Africa",
-      "countries": [
-        {
-          "code": "DZ",
-          "name": "Algeria"
-        },
-        {
-          "code": "EG",
-          "name": "Egypt"
-        },
-        {
-          "code": "LY",
-          "name": "Libya"
-        },
-        {
-          "code": "MA",
-          "name": "Morocco"
-        },
-        {
-          "code": "TN",
-          "name": "Tunisia"
         }
       ]
     }

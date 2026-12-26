@@ -12552,22 +12552,19 @@
           "name": "BBC News Live (Official)",
           "category": "news",
           "streamUrl": "https://www.youtube.com/@BBCNews/live",
-          "territories": [
-            "*"
-          ],
+          "territories": [],
           "source": "BBC News verified official YouTube channel",
           "listingType": "official-broadcaster",
           "technicalStatus": "official-live-page",
           "languages": [],
-          "sampleResolution": "1920x1080",
           "webviewCorsStatus": "not-applicable",
-          "webviewCorsRunId": "51900340340",
-          "webviewCorsArtifactId": "17893354054",
           "note": "Uses the BBC News official live YouTube player, which resolves the current live stream dynamically. YouTube may limit availability by territory. In-app playback from Tanzania still requires device testing.",
           "playerType": "youtube-live",
           "youtubeChannelId": "UC16niRr50-MSBwiO3YDb3RA",
           "officialWebsite": "https://www.youtube.com/@BBCNews/live",
-          "playbackStatus": "official-embed-pending"
+          "playbackStatus": "official-embed-pending",
+          "territoryAvailability": "unknown",
+          "rightsStatus": "unconfirmed"
         },
         {
           "id": "bfm2-1080p-news",

@@ -28,6 +28,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Button;
 import org.json.JSONObject;
 import java.util.ArrayList;
 import android.webkit.CookieManager;
@@ -38,12 +39,16 @@ import android.webkit.WebView;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebViewClient;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceError;
 
 public class MainActivity extends Activity {
     private static final String TV_URL = "https://hi5tz-radio-website-production.up.railway.app/tv-app/";
     private WebView webView;
     private FrameLayout appRoot;
     private View splashView;
+    private View loadErrorView;
+    private boolean pageLoaded = false;
+    private final Handler startupHandler = new Handler(Looper.getMainLooper());
     private static final int VOICE_REQUEST_CODE = 4102;
     private static final int AUDIO_PERMISSION_REQUEST_CODE = 4103;
     private String pendingVoiceLanguage = "en-US";
@@ -63,6 +68,7 @@ public class MainActivity extends Activity {
         applyTvFullscreen();
 
         webView = new WebView(this);
+        webView.setBackgroundColor(Color.rgb(7, 23, 43));
         webView.setFocusable(true);
         webView.setFocusableInTouchMode(true);
         webView.setWebViewClient(new WebViewClient() {
@@ -85,12 +91,44 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                super.onPageStarted(view, url, favicon);
+                pageLoaded = false;
+                clearLoadError();
+                Log.i("HI5TZ_TV_WEB", "PAGE_STARTED:" + url);
+            }
+
+            @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                pageLoaded = true;
                 Log.i("HI5TZ_TV_SMOKE", "PAGE_FINISHED:" + url);
                 hideSplashScreen();
+                clearLoadError();
                 smokePolls = 0;
                 pollCatalogue();
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                super.onReceivedError(view, request, error);
+                if (request != null && request.isForMainFrame()) {
+                    String detail = error == null ? "Unable to load the HI5TZ TV website." :
+                        error.getDescription().toString();
+                    Log.e("HI5TZ_TV_WEB", "MAIN_FRAME_LOAD_ERROR:" + detail);
+                    showLoadError("Connection problem", detail);
+                }
+            }
+
+            @Override
+            public void onReceivedHttpError(WebView view, WebResourceRequest request,
+                                            android.webkit.WebResourceResponse response) {
+                super.onReceivedHttpError(view, request, response);
+                if (request != null && request.isForMainFrame() && response != null) {
+                    Log.e("HI5TZ_TV_WEB", "MAIN_FRAME_HTTP_ERROR:" + response.getStatusCode());
+                    showLoadError("Website unavailable",
+                        "HI5TZ TV returned an HTTP " + response.getStatusCode() + " response.");
+                }
             }
         });
         webView.setWebChromeClient(new WebChromeClient() {
@@ -116,6 +154,7 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
         appRoot = new FrameLayout(this);
+        appRoot.setBackgroundColor(Color.rgb(7, 23, 43));
         appRoot.addView(webView, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         ));
@@ -124,8 +163,15 @@ public class MainActivity extends Activity {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
         ));
         setContentView(appRoot);
-        new Handler(Looper.getMainLooper()).postDelayed(this::hideSplashScreen, 12000);
+        startupHandler.postDelayed(() -> {
+            if (!pageLoaded && loadErrorView == null) {
+                Log.e("HI5TZ_TV_WEB", "STARTUP_TIMEOUT:TV page did not finish loading within 25 seconds");
+                showLoadError("HI5TZ TV is taking too long",
+                    "Check your internet connection, then tap Retry. The app will keep your place and try again.");
+            }
+        }, 25000);
         if (savedInstanceState == null) {
+            Log.i("HI5TZ_TV_WEB", "LOADING_TV_URL:" + TV_URL);
             webView.loadUrl(TV_URL);
         } else {
             webView.restoreState(savedInstanceState);
@@ -311,7 +357,87 @@ public class MainActivity extends Activity {
         if (splashView == null || appRoot == null) return;
         View splash = splashView;
         splashView = null;
-        splash.animate().alpha(0f).setDuration(360).withEndAction(() -> appRoot.removeView(splash)).start();
+        splash.animate().alpha(0f).setDuration(220).withEndAction(() -> {
+            if (appRoot != null) appRoot.removeView(splash);
+        }).start();
+    }
+
+    private void clearLoadError() {
+        if (loadErrorView == null || appRoot == null) return;
+        View error = loadErrorView;
+        loadErrorView = null;
+        appRoot.removeView(error);
+    }
+
+    private void showLoadError(String heading, String detail) {
+        if (appRoot == null || isFinishing()) return;
+        if (loadErrorView != null) {
+            TextView message = loadErrorView.findViewWithTag("hi5tz_error_detail");
+            if (message != null) message.setText(detail);
+            return;
+        }
+        hideSplashScreen();
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setGravity(Gravity.CENTER);
+        panel.setPadding(dp(28), dp(28), dp(28), dp(28));
+        panel.setBackgroundColor(Color.rgb(7, 23, 43));
+
+        TextView title = new TextView(this);
+        title.setText("HI5TZ TV");
+        title.setTextColor(Color.rgb(231, 189, 105));
+        title.setTextSize(27);
+        title.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
+        title.setGravity(Gravity.CENTER);
+        panel.addView(title);
+
+        TextView status = new TextView(this);
+        status.setText(heading);
+        status.setTextColor(Color.WHITE);
+        status.setTextSize(19);
+        status.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        statusParams.topMargin = dp(18);
+        panel.addView(status, statusParams);
+
+        TextView explanation = new TextView(this);
+        explanation.setTag("hi5tz_error_detail");
+        explanation.setText(detail);
+        explanation.setTextColor(Color.rgb(205, 218, 232));
+        explanation.setTextSize(14);
+        explanation.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams detailParams = new LinearLayout.LayoutParams(
+            Math.min(getResources().getDisplayMetrics().widthPixels - dp(48), dp(560)),
+            ViewGroup.LayoutParams.WRAP_CONTENT);
+        detailParams.topMargin = dp(10);
+        panel.addView(explanation, detailParams);
+
+        Button retry = new Button(this);
+        retry.setText("RETRY");
+        retry.setOnClickListener(v -> {
+            clearLoadError();
+            pageLoaded = false;
+            if (webView != null) {
+                webView.setVisibility(View.VISIBLE);
+                webView.loadUrl(TV_URL);
+                startupHandler.postDelayed(() -> {
+                    if (!pageLoaded && loadErrorView == null) {
+                        showLoadError("Still unable to connect",
+                            "The HI5TZ TV service did not respond. Check your connection and try again.");
+                    }
+                }, 25000);
+            }
+        });
+        LinearLayout.LayoutParams retryParams = new LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        retryParams.topMargin = dp(22);
+        panel.addView(retry, retryParams);
+
+        loadErrorView = panel;
+        appRoot.addView(loadErrorView, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        loadErrorView.bringToFront();
     }
 
     private void applyTvFullscreen() {
